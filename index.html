@@ -3,93 +3,93 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ورود | املاک خانه سفید</title>
+    <title>املاک خانه سفید</title>
     <link href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css" rel="stylesheet" type="text/css" />
     <style>
-        * { box-sizing: border-box; font-family: 'Vazirmatn', sans-serif; margin: 0; padding: 0; }
-        body { background-color: #f3f4f6; display: flex; justify-content: center; align-items: center; height: 100vh; }
-        .login-box { background: white; padding: 40px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.05); width: 100%; max-width: 400px; }
-        h1 { text-align: center; color: #374151; margin-bottom: 30px; font-size: 24px; }
-        input { width: 100%; padding: 12px; margin-bottom: 15px; border: 1px solid #d1d5db; border-radius: 8px; font-size: 16px; outline: none; }
-        input:focus { border-color: #6b7280; }
-        button { width: 100%; padding: 12px; background-color: #374151; color: white; border: none; border-radius: 8px; font-size: 16px; cursor: pointer; }
-        button:hover { background-color: #1f2937; }
-        #errorMsg { color: red; text-align: center; margin-top: 15px; font-size: 14px; display: none; }
+        * { box-sizing: border-box; font-family: 'Vazirmatn', sans-serif; }
+        body { background-color: #f3f4f6; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .box { background: white; padding: 40px; border-radius: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); text-align: center; width: 320px; }
+        h2 { color: #374151; margin-bottom: 20px; }
+        input { width: 100%; padding: 12px; margin-bottom: 15px; border: 1px solid #d1d5db; border-radius: 6px; font-family: inherit; }
+        button { width: 100%; padding: 12px; background-color: #374151; color: white; border: none; border-radius: 6px; cursor: pointer; font-family: inherit; }
+        #msg { color: red; margin-top: 10px; font-size: 14px; }
+        .hidden { display: none; }
+        
+        .dashboard { width: 100%; height: 100vh; padding: 20px; background: #f3f4f6; overflow-y: auto; }
+        .header { display: flex; justify-content: space-between; align-items: center; background: white; padding: 15px 20px; border-radius: 12px; margin-bottom: 20px; }
+        .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; }
+        .card { background: white; padding: 30px; border-radius: 12px; text-align: center; box-shadow: 0 2px 4px rgba(0,0,0,0.05); cursor: pointer; }
+        .card:hover { transform: translateY(-3px); transition: 0.2s; }
+        .card-icon { font-size: 40px; margin-bottom: 10px; }
     </style>
 </head>
 <body>
 
-    <div class="login-box">
-        <h1>املاک خانه سفید</h1>
-        <form id="loginForm">
-            <input type="text" id="phone" placeholder="شماره تلفن" required>
-            <input type="password" id="password" placeholder="رمز عبور" required>
-            <button type="button" id="submitBtn">ورود به سیستم</button>
-        </form>
-        <div id="errorMsg"></div>
+    <div id="loginBox" class="box">
+        <h2>املاک خانه سفید</h2>
+        <input type="text" id="phone" placeholder="شماره تلفن" value="09124128388">
+        <input type="password" id="password" placeholder="رمز عبور" value="123456">
+        <button onclick="login()">ورود به سیستم</button>
+        <p id="msg"></p>
     </div>
 
-    <!-- اسکریپت اصلی Supabase -->
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <div id="dashboardBox" class="dashboard hidden">
+        <div class="header">
+            <h3>پنل اصلی | خوش آمدید</h3>
+            <button onclick="logout()" style="background: #dc2626; width: auto; padding: 8px 15px;">خروج</button>
+        </div>
+        <div class="cards">
+            <div class="card"><div class="card-icon">🏠</div><h4>خرید و فروش</h4></div>
+            <div class="card"><div class="card-icon">🔑</div><h4>رهن و اجاره</h4></div>
+            <div class="card"><div class="card-icon">🏢</div><h4>اداری و تجاری</h4></div>
+            <div class="card"><div class="card-icon">🏗️</div><h4>پیش‌فروش</h4></div>
+        </div>
+    </div>
 
-    <!-- اسکریپت برنامه -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
         const SUPABASE_URL = 'https://vvtqkxivnbaojqxlzaiq.supabase.co';
         const SUPABASE_KEY = 'sb_publishable_rNPukYFJ2wVxA0nScwVLKQ_nqNDCASo';
         const _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
-        const btn = document.getElementById('submitBtn');
-        const errorMsg = document.getElementById('errorMsg');
-
-        btn.addEventListener('click', async () => {
-            const phoneValue = document.getElementById('phone').value.trim();
-            const passValue = document.getElementById('password').value.trim();
-
-            if (!phoneValue || !passValue) {
-                showError('لطفاً شماره تلفن و رمز عبور را وارد کنید.');
-                return;
-            }
-
-            btn.innerText = 'در حال بررسی...';
-            btn.disabled = true;
-            errorMsg.style.display = 'none';
+        async function login() {
+            const phone = document.getElementById('phone').value.trim();
+            const password = document.getElementById('password').value.trim();
+            const msg = document.getElementById('msg');
+            
+            msg.innerText = 'در حال بررسی...';
+            msg.style.color = 'blue';
 
             try {
                 const { data, error } = await _supabase
                     .from('users')
                     .select('*')
-                    .eq('phone', phoneValue)
+                    .eq('phone', phone)
                     .single();
 
                 if (error) {
-                    showError('خطای دیتابیس: ' + error.message);
-                } else if (!data) {
-                    showError('کاربری با این شماره پیدا نشد.');
-                } else if (passValue !== data.password) {
-                    showError('رمز عبور اشتباه است.');
+                    msg.style.color = 'red';
+                    msg.innerText = 'خطای دیتابیس: ' + error.message;
+                    return;
+                }
+
+                if (data && data.password === password) {
+                    document.getElementById('loginBox').classList.add('hidden');
+                    document.getElementById('dashboardBox').classList.remove('hidden');
                 } else {
-                    // ورود موفق
-                    btn.style.backgroundColor = '#16a34a'; // سبز
-                    btn.innerText = 'ورود موفق! در حال انتقال...';
-                    localStorage.setItem('user', JSON.stringify(data));
-                    
-                    setTimeout(() => {
-                        window.location.replace('dashboard.html');
-                    }, 1000);
-                    return; // از تابع خارج شو تا دکمه ریست نشه
+                    msg.style.color = 'red';
+                    msg.innerText = 'رمز عبور اشتباه است!';
                 }
             } catch (err) {
-                showError('خطای شبکه: ' + err.message);
+                msg.style.color = 'red';
+                msg.innerText = 'خطای شبکه: ' + err.message;
             }
+        }
 
-            // اگر به اینجا رسید یعنی ورود موفق نبوده
-            btn.innerText = 'ورود به سیستم';
-            btn.disabled = false;
-        });
-
-        function showError(msg) {
-            errorMsg.innerText = msg;
-            errorMsg.style.display = 'block';
+        function logout() {
+            document.getElementById('dashboardBox').classList.add('hidden');
+            document.getElementById('loginBox').classList.remove('hidden');
+            document.getElementById('password').value = '';
         }
     </script>
 </body>
