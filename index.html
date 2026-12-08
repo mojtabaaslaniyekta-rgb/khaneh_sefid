@@ -51,43 +51,18 @@
         </div>
     </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script>
-        const SUPABASE_URL = 'https://vvtqkxivnbaojqxlzaiq.supabase.co';
-        const SUPABASE_KEY = 'sb_publishable_rNPukYFJ2wVxA0nScwVLKQ_nqNDCASo';
-        const _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-
-        async function login() {
-            const phone = document.getElementById('phone').value.trim();
-            const password = document.getElementById('password').value.trim();
-            const msg = document.getElementById('msg');
+        function login() {
+            var phone = document.getElementById('phone').value.trim();
+            var password = document.getElementById('password').value.trim();
+            var msg = document.getElementById('msg');
             
-            msg.innerText = 'در حال بررسی...';
-            msg.style.color = 'blue';
-
-            try {
-                const { data, error } = await _supabase
-                    .from('users')
-                    .select('*')
-                    .eq('phone', phone)
-                    .single();
-
-                if (error) {
-                    msg.style.color = 'red';
-                    msg.innerText = 'خطای دیتابیس: ' + error.message;
-                    return;
-                }
-
-                if (data && data.password === password) {
-                    document.getElementById('loginBox').classList.add('hidden');
-                    document.getElementById('dashboardBox').classList.remove('hidden');
-                } else {
-                    msg.style.color = 'red';
-                    msg.innerText = 'رمز عبور اشتباه است!';
-                }
-            } catch (err) {
-                msg.style.color = 'red';
-                msg.innerText = 'خطای شبکه: ' + err.message;
+            // لاگین ساده بدون دیتابیس
+            if (phone === '09124128388' && password === '123456') {
+                document.getElementById('loginBox').classList.add('hidden');
+                document.getElementById('dashboardBox').classList.remove('hidden');
+            } else {
+                msg.innerText = 'شماره یا رمز عبور اشتباه است!';
             }
         }
 
