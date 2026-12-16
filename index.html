@@ -72,15 +72,24 @@
     <button data-tab="clients">مشتریان</button>
     <button data-tab="files">بانک فایل</button>
     <button data-tab="requests">درخواست همکاری</button>
-    <button data-tab="reports">گزارش</button>
-    <button data-tab="rentals" id="rentalsTab">قراردادهای اجاره</button>
+    <button data-tab="reports">تابلوی عملکرد مشاوران</button>
     <button data-tab="users" id="adminTab" class="hidden">مدیریت</button>
   </nav>
 
   <main>
 
     <section id="dash">
-      <h2>داشبورد هفتگی</h2>
+      <div class="dashboard-hero">
+        <div><span class="hero-kicker">KHANEH SEFID · OFFICE WORKSPACE</span><h2>دفتر املاک خانه سفید</h2><p>دسترسی سریع به پرونده‌ها، مشتریان و عملکرد دفتر</p></div>
+        <div class="hero-emblem" aria-hidden="true"><span>⌂</span><i></i><b></b></div>
+      </div>
+      <div class="workspace-grid" aria-label="میانبر بخش‌های برنامه">
+        <button class="workspace-card card-clients" data-shortcut-tab="clients"><span class="workspace-icon">♙</span><b>مشتریان</b><small>ثبت و پیگیری پرونده‌ها</small><span class="workspace-arrow">←</span></button>
+        <button class="workspace-card card-files" data-shortcut-tab="files"><span class="workspace-icon">▣</span><b>بانک فایل‌ها</b><small>جستجو و ثبت فایل ملکی</small><span class="workspace-arrow">←</span></button>
+        <button class="workspace-card card-coop" data-shortcut-tab="requests"><span class="workspace-icon">⇄</span><b>درخواست همکاری</b><small>همکاری بین مشاوران</small><span class="workspace-arrow">←</span></button>
+        <button class="workspace-card card-rank" data-shortcut-tab="reports"><span class="workspace-icon">▥</span><b>تابلوی عملکرد</b><small>رتبه‌بندی ماهانه مشاوران</small><span class="workspace-arrow">←</span></button>
+      </div>
+      <h3 class="section-caption">خلاصه فعالیت هفتگی</h3>
       <div id="stats" class="cards"></div>
       <p class="muted">رویدادهای ۷ روز گذشته — اطلاعات هر کاربر بر اساس سطح دسترسی.</p>
     </section>
@@ -120,6 +129,7 @@
         <label>طبقه<input name="floor"></label>
         <label>دسترسی<select name="visibility"><option value="shared">فایل مشترک</option><option value="personal">فایل شخصی من</option></select></label>
         <label class="span2">توضیحات<textarea name="description"></textarea></label>
+        <label class="span2">عکس‌های واحد (حداکثر ۴ عکس)<input name="photos" type="file" accept="image/*" multiple></label>
         <button class="primary span2">ثبت فایل</button>
       </form>
 
@@ -148,62 +158,74 @@
     </section>
 
     <section id="reports" class="hidden">
-      <h2>گزارش عملکرد</h2>
+      <h2>تابلوی عملکرد مشاوران</h2>
+      <p class="muted">رتبه‌بندی ماهانه بر اساس ترکیبی از درآمد ثبت‌شده، بازدید، نشست و قرارداد است. مبلغ درآمد هیچ فردی در این تابلو نمایش داده نمی‌شود.</p>
       <div class="form filter-form">
-        <label style="margin:0">بازه زمانی<select id="reportPeriod">
-          <option value="7">۷ روز گذشته</option>
-          <option value="30">۳۰ روز گذشته</option>
-          <option value="90">۳ ماه گذشته</option>
-          <option value="all">همه زمان‌ها</option>
-        </select></label>
-        <button id="exportCsv" type="button" class="ghost-btn-dark">دریافت فایل CSV (اکسل)</button>
+        <label style="margin:0">ماه ارزیابی<input id="reportMonth" type="month"></label>
+        <span id="reportMonthLabel" class="muted"></span>
+        <button id="exportCsv" type="button" class="ghost-btn-dark">دریافت رتبه‌بندی CSV</button>
       </div>
       <div id="reportList" class="list"></div>
     </section>
 
-    <section id="rentals" class="hidden">
-      <h2>بایگانی قراردادهای اجاره</h2>
-      <p class="muted">ثبت قرارداد، پیگیری تاریخ پایان و دریافت اخطار مدیریتی ۳۰ روز پیش از سررسید.</p>
-      <form id="rentalForm" class="form">
-        <label>عنوان / مشخصات ملک<input name="property_title" required></label>
-        <label>آدرس ملک<input name="property_address"></label>
-        <label>نام موجر<input name="landlord_name"></label>
-        <label>تلفن موجر<input name="landlord_phone"></label>
-        <label>نام مستأجر<input name="tenant_name" required></label>
-        <label>تلفن مستأجر<input name="tenant_phone"></label>
-        <label>مبلغ رهن (تومان)<input name="deposit_amount" type="number" min="0" value="0"></label>
-        <label>اجاره ماهانه (تومان)<input name="monthly_rent" type="number" min="0" value="0"></label>
-        <label>تاریخ شروع<input name="start_date" type="date" required></label>
-        <label>تاریخ پایان<input name="end_date" type="date" required></label>
-        <label class="span2">توضیحات<textarea name="notes"></textarea></label>
-        <button class="primary span2">ثبت قرارداد در بایگانی</button>
-      </form>
-      <div class="form filter-form">
-        <label style="margin:0">جستجو<input id="rentalSearch" placeholder="ملک، موجر یا مستأجر"></label>
-        <label style="margin:0">وضعیت<select id="rentalStatus"><option value="active">قراردادهای فعال</option><option value="ended">پایان‌یافته</option><option value="cancelled">لغوشده</option><option value="all">همه</option></select></label>
-        <button id="refreshRentals" type="button" class="ghost-btn-dark">به‌روزرسانی</button>
-      </div>
-      <div id="rentalList" class="list"></div>
-    </section>
-
     <section id="users" class="hidden">
       <h2>مدیریت دفتر</h2>
-      <div id="adminStats" class="cards"></div>
-      <h3>افزودن مشاور جدید</h3>
-      <form id="adminCreateUserForm" class="form">
-        <label>نام و نام خانوادگی<input name="full_name" required></label>
-        <label>ایمیل ورود<input name="email" type="email" required></label>
-        <label>رمز اولیه (حداقل ۶ کاراکتر)<input name="password" type="password" minlength="6" required></label>
-        <button class="primary span2">ایجاد حساب مشاور</button>
-        <p class="muted span2">ایجاد حساب از مسیر امن سرور انجام می‌شود؛ برای فعال شدن این امکان، تابع امن همراه بسته باید در Supabase مستقر شود.</p>
-      </form>
-      <h3>کاربران</h3>
-      <div class="form filter-form">
-        <label style="margin:0">جستجو<input id="userSearch"></label>
-        <label style="margin:0">نقش<select id="roleFilter"><option value="">همه</option><option value="admin">مدیر</option><option value="agent">مشاور</option></select></label>
-        <button id="refreshUsers" type="button" class="ghost-btn-dark">به‌روزرسانی</button>
+      <p class="muted">این بخش فقط برای مدیر فعال است.</p>
+      <div class="admin-subnav admin-tile-grid">
+        <button type="button" data-admin-view="overview" class="active"><span>▦</span><b>خلاصه مدیریت</b><small>نمای کلی دفتر</small></button>
+        <button type="button" data-admin-view="properties"><span>▣</span><b>بانک اطلاعات فایل‌ها</b><small>فایل مدیر و مشاوران</small></button>
+        <button type="button" data-admin-view="rentals"><span>⌂</span><b>بایگانی اجاره</b><small>پیگیری قراردادها</small></button>
+        <button type="button" data-admin-view="clients"><span>♙</span><b>بررسی مشتریان</b><small>پرونده‌های دفتر</small></button>
+        <button type="button" data-admin-view="cooperation"><span>⇄</span><b>پیگیری همکاری‌ها</b><small>درخواست‌های بین مشاوران</small></button>
+        <button type="button" data-admin-view="performance"><span>▥</span><b>ارزیابی مشاوران</b><small>درآمد و عملکرد محرمانه</small></button>
+        <button type="button" data-admin-view="users"><span>♧</span><b>مدیریت کاربران</b><small>عضویت و دسترسی‌ها</small></button>
       </div>
-      <div id="userList" class="list"></div>
+      <div id="adminView-overview" class="admin-view"><div id="adminStats" class="cards"></div><p class="muted">از زیرمنوها برای بررسی فایل‌ها، قراردادها، مشتریان، همکاری‌ها و عملکرد استفاده کن.</p></div>
+      <div id="adminView-properties" class="admin-view hidden">
+        <h3>بانک اختصاصی مدیر</h3>
+        <p class="muted">فایل‌هایی که برج‌ها و سازندگان مستقیماً در اختیار مدیر قرار می‌دهند؛ فقط مدیر به این بانک دسترسی دارد.</p>
+        <form id="managerFileForm" class="form">
+          <label>عنوان فایل<input name="title" required></label><label>گروه معامله<select name="deal_group"><option>رهن و اجاره</option><option>خرید و فروش</option><option>اداری تجاری</option><option>پیش‌فروش</option></select></label>
+          <label>دسته‌بندی<input name="category" placeholder="آپارتمان، تجاری و ..."></label><label>برج / سازنده<input name="source_name" placeholder="نام برج یا سازنده"></label>
+          <label>محله / محدوده<input name="area" required></label><label>متراژ<input name="area_m2" type="number"></label>
+          <label>قیمت یا شرایط<input name="price_text"></label><label>خواب / طبقه<input name="details_short" placeholder="مثلاً ۲ خواب، طبقه ۸"></label>
+          <label class="span2">توضیحات<textarea name="description"></textarea></label><label class="span2">عکس‌های واحد (حداکثر ۴ عکس)<input name="photos" type="file" accept="image/*" multiple></label>
+          <button class="primary span2">ثبت در بانک اختصاصی مدیر</button>
+        </form>
+        <h3>فایل‌های اختصاصی مدیر</h3><div id="managerPropertyList" class="list"></div>
+        <h3>فایل‌های مشاوران (شخصی و مشترک)</h3><div id="adminPropertyList" class="list"></div>
+      </div>
+      <div id="adminView-rentals" class="admin-view hidden">
+        <h3>بایگانی قراردادهای اجاره</h3>
+        <p class="muted">ثبت قرارداد، پیگیری تاریخ پایان و دریافت اخطار مدیریتی ۳۰ روز پیش از سررسید.</p>
+        <form id="rentalForm" class="form">
+          <label>عنوان / مشخصات ملک<input name="property_title" required></label><label>آدرس ملک<input name="property_address"></label>
+          <label>نام موجر<input name="landlord_name"></label><label>تلفن موجر<input name="landlord_phone"></label>
+          <label>نام مستأجر<input name="tenant_name" required></label><label>تلفن مستأجر<input name="tenant_phone"></label>
+          <label>مبلغ رهن (تومان)<input name="deposit_amount" type="number" min="0" value="0"></label><label>اجاره ماهانه (تومان)<input name="monthly_rent" type="number" min="0" value="0"></label>
+          <label>تاریخ شروع<input name="start_date" type="date" required></label><label>تاریخ پایان<input name="end_date" type="date" required></label>
+          <label class="span2">توضیحات<textarea name="notes"></textarea></label><button class="primary span2">ثبت قرارداد در بایگانی</button>
+        </form>
+        <div class="form filter-form"><label style="margin:0">جستجو<input id="rentalSearch" placeholder="ملک، موجر یا مستأجر"></label><label style="margin:0">وضعیت<select id="rentalStatus"><option value="active">قراردادهای فعال</option><option value="ended">پایان‌یافته</option><option value="cancelled">لغوشده</option><option value="all">همه</option></select></label><button id="refreshRentals" type="button" class="ghost-btn-dark">به‌روزرسانی</button></div>
+        <div id="rentalList" class="list"></div>
+      </div>
+      <div id="adminView-clients" class="admin-view hidden"><h3>بررسی مشتریان ثبت‌شده</h3><div id="adminClientList" class="list"></div></div>
+      <div id="adminView-cooperation" class="admin-view hidden"><h3>پیگیری درخواست‌های همکاری</h3><div id="adminCooperationList" class="list"></div></div>
+      <div id="adminView-performance" class="admin-view hidden">
+        <h3>ارزیابی و درآمد ماهانه مشاوران</h3>
+        <p class="muted">این صفحه فقط برای مدیر است. مبلغ درآمد محرمانه می‌ماند و فقط امتیاز و رتبه بدون مبلغ در تابلوی عمومی نمایش داده می‌شود.</p>
+        <div class="form filter-form"><label>ماه ارزیابی<input type="month" id="adminPerformanceMonth"></label><span id="adminPerformanceMonthLabel" class="muted"></span><button type="button" id="runAdminReport" class="primary">به‌روزرسانی</button></div>
+        <form id="incomeForm" class="form">
+          <label>مشاور<select id="incomeConsultant" required></select></label>
+          <label>درآمد ماهانه (تومان)<input id="incomeAmount" type="number" min="0" step="1" required placeholder="مبلغ را فقط مدیر وارد می‌کند"></label>
+          <button class="primary span2">ثبت / اصلاح درآمد این ماه</button>
+        </form>
+        <h3>گزارش محرمانه مدیریت</h3><div id="adminReportList" class="list"></div>
+      </div>
+      <div id="adminView-users" class="admin-view hidden">
+        <h3>افزودن مشاور جدید</h3><form id="adminCreateUserForm" class="form"><label>نام و نام خانوادگی<input name="full_name" required></label><label>ایمیل ورود<input name="email" type="email" required></label><label>رمز اولیه (حداقل ۶ کاراکتر)<input name="password" type="password" minlength="6" required></label><button class="primary span2">ایجاد حساب مشاور</button><p class="muted span2">ایجاد حساب از مسیر امن سرور انجام می‌شود؛ تابع admin-create-user باید در Supabase مستقر شود.</p></form>
+        <h3>کاربران</h3><div class="form filter-form"><label style="margin:0">جستجو<input id="userSearch"></label><label style="margin:0">نقش<select id="roleFilter"><option value="">همه</option><option value="admin">مدیر</option><option value="agent">مشاور</option></select></label><button id="refreshUsers" type="button" class="ghost-btn-dark">به‌روزرسانی</button></div><div id="userList" class="list"></div>
+      </div>
     </section>
 
   </main>
