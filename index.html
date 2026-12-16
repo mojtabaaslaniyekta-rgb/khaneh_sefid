@@ -73,6 +73,7 @@
     <button data-tab="files">بانک فایل</button>
     <button data-tab="requests">درخواست همکاری</button>
     <button data-tab="reports">گزارش</button>
+    <button data-tab="rentals" id="rentalsTab">قراردادهای اجاره</button>
     <button data-tab="users" id="adminTab" class="hidden">مدیریت</button>
   </nav>
 
@@ -160,9 +161,42 @@
       <div id="reportList" class="list"></div>
     </section>
 
+    <section id="rentals" class="hidden">
+      <h2>بایگانی قراردادهای اجاره</h2>
+      <p class="muted">ثبت قرارداد، پیگیری تاریخ پایان و دریافت اخطار مدیریتی ۳۰ روز پیش از سررسید.</p>
+      <form id="rentalForm" class="form">
+        <label>عنوان / مشخصات ملک<input name="property_title" required></label>
+        <label>آدرس ملک<input name="property_address"></label>
+        <label>نام موجر<input name="landlord_name"></label>
+        <label>تلفن موجر<input name="landlord_phone"></label>
+        <label>نام مستأجر<input name="tenant_name" required></label>
+        <label>تلفن مستأجر<input name="tenant_phone"></label>
+        <label>مبلغ رهن (تومان)<input name="deposit_amount" type="number" min="0" value="0"></label>
+        <label>اجاره ماهانه (تومان)<input name="monthly_rent" type="number" min="0" value="0"></label>
+        <label>تاریخ شروع<input name="start_date" type="date" required></label>
+        <label>تاریخ پایان<input name="end_date" type="date" required></label>
+        <label class="span2">توضیحات<textarea name="notes"></textarea></label>
+        <button class="primary span2">ثبت قرارداد در بایگانی</button>
+      </form>
+      <div class="form filter-form">
+        <label style="margin:0">جستجو<input id="rentalSearch" placeholder="ملک، موجر یا مستأجر"></label>
+        <label style="margin:0">وضعیت<select id="rentalStatus"><option value="active">قراردادهای فعال</option><option value="ended">پایان‌یافته</option><option value="cancelled">لغوشده</option><option value="all">همه</option></select></label>
+        <button id="refreshRentals" type="button" class="ghost-btn-dark">به‌روزرسانی</button>
+      </div>
+      <div id="rentalList" class="list"></div>
+    </section>
+
     <section id="users" class="hidden">
       <h2>مدیریت دفتر</h2>
       <div id="adminStats" class="cards"></div>
+      <h3>افزودن مشاور جدید</h3>
+      <form id="adminCreateUserForm" class="form">
+        <label>نام و نام خانوادگی<input name="full_name" required></label>
+        <label>ایمیل ورود<input name="email" type="email" required></label>
+        <label>رمز اولیه (حداقل ۶ کاراکتر)<input name="password" type="password" minlength="6" required></label>
+        <button class="primary span2">ایجاد حساب مشاور</button>
+        <p class="muted span2">ایجاد حساب از مسیر امن سرور انجام می‌شود؛ برای فعال شدن این امکان، تابع امن همراه بسته باید در Supabase مستقر شود.</p>
+      </form>
       <h3>کاربران</h3>
       <div class="form filter-form">
         <label style="margin:0">جستجو<input id="userSearch"></label>
