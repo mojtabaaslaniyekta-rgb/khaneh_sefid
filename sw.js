@@ -1,4 +1,4 @@
-const CACHE_NAME = "amlak-v4-rougwood";
+const CACHE_NAME = "amlak-v5-final-20261216";
 const ASSETS = ["./", "./index.html", "./style.css", "./app.js", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png"];
 self.addEventListener("install", event => {
   self.skipWaiting();
