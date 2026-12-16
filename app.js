@@ -734,3 +734,88 @@ $("#notifPanel").onclick = async e => {
 };
 
 start();
+// ============================================
+// بایگانی قراردادهای اجاره
+// ============================================
+let rentalRows = [];
+async function rentals() {
+  if (!user) return;
+  let q = sb.from('rental_contracts').select('*,creator:profiles!rental_contracts_created_by_fkey(full_name)').order('end_date');
+  if (!admin()) q = q.eq('created_by', user.id);
+  const { data, error } = await q;
+  if (error) {
+    $('#rentalList').innerHTML = `<p class="error-text">${esc(faErr(error))}<br>اگر جدول قراردادها هنوز ساخته نشده، فایل SQL همراه بسته باید در Supabase اجرا شود.</p>`;
+    return;
+  }
+  rentalRows = data || [];
+  renderRentals();
+}
+function renderRentals() {
+  const q = ($('#rentalSearch')?.value || '').trim().toLowerCase();
+  const st = $('#rentalStatus')?.value || 'active';
+  const today = new Date(); today.setHours(0,0,0,0);
+  const rows = rentalRows.filter(r => {
+    const hay = [r.property_title,r.property_address,r.landlord_name,r.tenant_name,r.tenant_phone].join(' ').toLowerCase();
+    return (!q || hay.includes(q)) && (st === 'all' || r.status === st);
+  });
+  $('#rentalList').innerHTML = rows.map(r => {
+    const end = new Date(r.end_date + 'T00:00:00');
+    const days = Math.ceil((end - today)/86400000);
+    const label = r.status !== 'active' ? (r.status === 'ended' ? 'پایان‌یافته' : 'لغوشده') : (days < 0 ? 'سررسید گذشته' : days <= 30 ? `نزدیک سررسید · ${days} روز` : `فعال · ${days} روز مانده`);
+    return `<article><b>${esc(r.property_title)}</b><span class="badge ${r.status === 'active' && days <= 30 ? 'off' : 'won'}">${label}</span>
+      <small>مستأجر: ${esc(r.tenant_name)} · موجر: ${esc(r.landlord_name || '—')}</small>
+      <small>رهن: ${Number(r.deposit_amount||0).toLocaleString('fa-IR')} · اجاره: ${Number(r.monthly_rent||0).toLocaleString('fa-IR')}</small>
+      <small>شروع: ${new Date(r.start_date+'T00:00:00').toLocaleDateString('fa-IR')} · پایان: ${new Date(r.end_date+'T00:00:00').toLocaleDateString('fa-IR')}</small>
+      ${r.property_address ? `<small>آدرس: ${esc(r.property_address)}</small>` : ''}
+      ${admin() ? `<div class="row-actions"><button data-rental-end="${r.id}" class="ghost-btn-dark">ثبت پایان قرارداد</button><button data-rental-del="${r.id}" class="danger">حذف</button></div>` : ''}
+    </article>`;
+  }).join('') || '<p class="muted">قراردادی با این مشخصات پیدا نشد.</p>';
+}
+$('#rentalForm').onsubmit = async e => {
+  e.preventDefault();
+  const f = e.currentTarget;
+  const start = f.elements.start_date.value, end = f.elements.end_date.value;
+  if (end < start) return bad('تاریخ پایان نمی‌تواند قبل از تاریخ شروع باشد.');
+  const payload = {
+    created_by:user.id, property_title:v(f,'property_title'), property_address:v(f,'property_address'),
+    landlord_name:v(f,'landlord_name'), landlord_phone:v(f,'landlord_phone'), tenant_name:v(f,'tenant_name'),
+    tenant_phone:v(f,'tenant_phone'), deposit_amount:Number(v(f,'deposit_amount')||0), monthly_rent:Number(v(f,'monthly_rent')||0),
+    start_date:start, end_date:end, notes:v(f,'notes')
+  };
+  const { error } = await sb.from('rental_contracts').insert(payload);
+  if (error) return bad(faErr(error));
+  f.reset(); ok('قرارداد در بایگانی ثبت شد.'); await rentals();
+};
+$('#rentalSearch').addEventListener('input', renderRentals);
+$('#rentalStatus').addEventListener('change', renderRentals);
+$('#refreshRentals').onclick = rentals;
+$('#rentalList').onclick = async e => {
+  const del=e.target.closest('[data-rental-del]'), ended=e.target.closest('[data-rental-end]');
+  if (del) {
+    if (!confirm('این قرارداد از بایگانی حذف شود؟')) return;
+    const {error}=await sb.from('rental_contracts').delete().eq('id',del.dataset.rentalDel);
+    if(error) return bad(faErr(error)); ok('قرارداد حذف شد.'); await rentals();
+  }
+  if (ended) {
+    const {error}=await sb.from('rental_contracts').update({status:'ended'}).eq('id',ended.dataset.rentalEnd);
+    if(error) return bad(faErr(error)); ok('وضعیت قرارداد پایان‌یافته شد.'); await rentals();
+  }
+};
+
+// فرم افزودن کاربر از طریق Edge Function امن Supabase
+$('#adminCreateUserForm').onsubmit = async e => {
+  e.preventDefault();
+  if (!admin()) return bad('دسترسی ندارید.');
+  const f=e.currentTarget;
+  const {data:{session}}=await sb.auth.getSession();
+  const {data,error}=await sb.functions.invoke('admin-create-user', {
+    body:{full_name:v(f,'full_name'),email:v(f,'email'),password:v(f,'password')},
+    headers:{Authorization:`Bearer ${session?.access_token||''}`}
+  });
+  if(error) return bad('ایجاد حساب انجام نشد. تابع امن admin-create-user باید در Supabase مستقر شود. '+faErr(error));
+  f.reset(); ok('حساب مشاور ایجاد شد.'); await loadUsers();
+};
+
+// اتصال تب جدید به ناوبری اصلی
+const originalTab = tab;
+tab = function(name) { originalTab(name); if(name === 'rentals') rentals(); };
