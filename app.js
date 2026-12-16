@@ -3,8 +3,8 @@
 // ============================================
 // تنظیمات Supabase
 // ============================================
-const SUPABASE_URL = "https://wrtquxkpolhmpsziypkt.supabase.co";
-const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6IndydHF1eGtwb2xobXBzeml5cGt0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTcxMjA4MTAsImV4cCI6MjExMjY5NjgxMH0.oqW3afLuNq4BaqfmPMZpmbPXp02Bobs3c0IUmQ6TPDY";
+const SUPABASE_URL = "https://eeyzxfevugwigumovclw.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_xzX_sBZpYf4QD4PgA7G6gQ_GuYE0UUF";
 
 let sb = null, user = null, profile = null, pollTimer = null, notifs = [];
 let resultCtx = null;
@@ -33,8 +33,6 @@ const ERR_FA = [
   [/row-level security|permission denied/i, "دسترسی لازم برای این عملیات را ندارید."],
   [/duplicate key/i, "این مورد قبلاً ثبت شده است."],
   [/failed to fetch|network/i, "ارتباط با سرور برقرار نشد؛ اینترنت خود را بررسی کنید."],
-  [/حساب فعال نیست/i, "حساب شما فعال نیست."],
-  [/اجازه/i, "مجوز انجام این عملیات را ندارید."],
 ];
 function faErr(e) {
   if (!e) return "";
@@ -55,6 +53,10 @@ const bad = m => toast(m, "err");
 
 // ---------- شروع ----------
 async function start() {
+  if (SUPABASE_URL.startsWith("YOUR_") || SUPABASE_ANON_KEY.startsWith("YOUR_")) {
+    $("#error").textContent = "ابتدا نشانی پروژه و کلید عمومی Supabase را در app.js وارد کنید.";
+    return;
+  }
   sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
   const { data, error } = await sb.auth.getSession();
   if (error) { $("#error").textContent = faErr(error); return; }
@@ -342,8 +344,6 @@ $("#assignCancel").onclick = () => { $("#assignModal").classList.add("hidden"); 
 $("#assignConfirm").onclick = async () => {
   const newId = $("#assignSelect").value;
   if (!newId || !assignClientId) return;
-  // توجه: اول ارجاع ثبت می‌شود، بعد اعلان از مسیر امن rpc ارسال می‌شود؛
-  // تابع create_notification بررسی می‌کند که مشتری واقعاً به گیرنده اعلان واگذار شده باشد.
   const { error } = await sb.from("clients").update({ consultant_id: newId, status: "active" }).eq("id", assignClientId);
   if (error) { $("#assignModal").classList.add("hidden"); return bad(faErr(error)); }
 
@@ -352,7 +352,8 @@ $("#assignConfirm").onclick = async () => {
     p_user_id: newId,
     p_title: "مشتری به شما ارجاع شد",
     p_body: `مشتری «${client?.customer_name}» به شما ارجاع داده شد.`,
-    p_client_id: assignClientId
+    p_client_id: assignClientId,
+    p_request_id: null
   });
 
   $("#assignModal").classList.add("hidden");
@@ -363,16 +364,11 @@ $("#assignConfirm").onclick = async () => {
 };
 
 async function handleReactivate(clientId) {
-  const client = allClients.find(c => c.id === clientId);
   const { error } = await sb.from("clients").update({ status: "active", current_stage: "contact" }).eq("id", clientId);
   if (error) return bad(faErr(error));
-  // رویداد به نام مشاورِ صاحب فایل ثبت می‌شود تا گزارش عملکرد مدیر باد نکند.
-  const ev = await sb.from("activity_events").insert({
-    client_id: clientId,
-    consultant_id: client?.consultant_id || user.id,
-    event_type: "contact", outcome: "success", notes: "فعال‌سازی مجدد توسط مدیر"
+  await sb.from("activity_events").insert({
+    client_id: clientId, consultant_id: user.id, event_type: "contact", outcome: "success", notes: "فعال‌سازی مجدد توسط مدیر"
   });
-  if (ev.error) bad("فعال‌سازی انجام شد ولی رویداد ثبت نشد: " + faErr(ev.error));
   ok("مشتری دوباره فعال شد.");
   await clients();
 }
@@ -400,12 +396,10 @@ $("#fileForm").onsubmit = async e => {
 };
 
 async function files() {
-  // مطابق RLS دیتابیس: فایل مشترک برای همه، فایل شخصی فقط برای صاحبش.
   let q = sb.from("properties")
     .select("*,owner:profiles!properties_owner_consultant_id_fkey(full_name)")
     .order("created_at", { ascending: false });
-  if (!admin())
-    q = q.or(`visibility.eq.shared,owner_consultant_id.eq.${user.id}`);
+  if (!admin()) q = q.eq("owner_consultant_id", user.id);
   const { data, error } = await q;
   if (error) return bad(faErr(error));
   allFiles = data || [];
@@ -512,8 +506,6 @@ $("#requestList").onclick = async e => {
   const have = e.target.closest("[data-i-have]");
   if (have) {
     const rid = have.dataset.iHave;
-    // اول پاسخ درج می‌شود، بعد اعلان از مسیر امن rpc؛
-    // تابع بررسی می‌کند که پاسخ‌دهنده واقعاً همین کاربر باشد.
     const ins = await sb.from("cooperation_responses").insert({
       request_id: rid, consultant_id: user.id, message: "برای این درخواست فایل دارم."
     });
@@ -525,6 +517,7 @@ $("#requestList").onclick = async e => {
         p_user_id: req.requester_id,
         p_title: "پاسخ جدید به درخواست همکاری",
         p_body: `${profile.full_name} برای درخواست «${req.customer_ref}» (${req.area}) اعلام آمادگی کرد.`,
+        p_client_id: null,
         p_request_id: rid
       });
       if (nt.error) bad("اعلان ارسال نشد: " + faErr(nt.error));
@@ -642,7 +635,7 @@ async function adminStats() {
 
 async function loadUsers() {
   const { data, error } = await sb.from("profiles")
-    .select("id,full_name,email,role,is_active,created_at").order("full_name");
+    .select("id,full_name,role,is_active,created_at").order("full_name");
   if (error) return bad(faErr(error));
   allUsers = data || [];
   renderUsers();
@@ -652,24 +645,19 @@ function renderUsers() {
   const qs = ($("#userSearch")?.value || "").trim().toLowerCase();
   const roleFilter = $("#roleFilter")?.value || "";
   const filtered = allUsers.filter(u =>
-    (!qs || (u.full_name || "").toLowerCase().includes(qs) || (u.email || "").toLowerCase().includes(qs)) &&
+    (!qs || (u.full_name || "").toLowerCase().includes(qs)) &&
     (!roleFilter || u.role === roleFilter)
   );
 
-  // دکمه حذف برداشته شد: مطابق RLS، پروفایل‌ها قابل حذف نیستند (حساب auth زنده می‌ماند).
-  // کنار گذاشتن همکار فقط از مسیر «غیرفعال کردن» انجام می‌شود.
   $("#userList").innerHTML = filtered.map(u => `
     <article>
       <b>${esc(u.full_name || "بدون نام")}</b>
       <span class="badge ${u.role === "admin" ? "admin" : ""}">${u.role === "admin" ? "مدیر" : "مشاور"}</span>
       <span class="badge ${u.is_active ? "won" : "off"}">${u.is_active ? "فعال" : "غیرفعال"}</span>
-      <div class="muted">${esc(u.email || "—")}</div>
       <div class="row-actions">
-        ${!u.is_active ? `<button data-action="activate" data-id="${u.id}" class="ok">✅ فعال‌سازی</button>` : ""}
-        ${u.is_active ? `<button data-action="deactivate" data-id="${u.id}" class="danger">غیرفعال کردن</button>` : ""}
-        <button data-action="role" data-id="${u.id}" data-role="${u.role === "admin" ? "agent" : "admin"}">
-          ${u.role === "admin" ? "تبدیل به مشاور" : "ارتقا به مدیر"}
-        </button>
+        ${u.id !== user.id && !u.is_active ? `<button data-action="activate" data-id="${u.id}" class="ok">فعال‌سازی</button>` : ""}
+        ${u.id !== user.id && u.is_active ? `<button data-action="deactivate" data-id="${u.id}" class="danger">غیرفعال کردن</button>` : ""}
+        ${u.id !== user.id ? `<button data-action="role" data-id="${u.id}" data-role="${u.role === "admin" ? "agent" : "admin"}">${u.role === "admin" ? "تبدیل به مشاور" : "ارتقا به مدیر"}</button>` : ""}
       </div>
     </article>`).join("") || `<p class="muted">کاربری یافت نشد.</p>`;
 }
@@ -705,6 +693,7 @@ $("#userList").onclick = async e => {
     ok("نقش تغییر کرد.");
     await loadUsers();
   }
+
 };
 
 // ============================================
