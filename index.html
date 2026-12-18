@@ -16,7 +16,7 @@
 
     <div id="loginBox">
       <div class="brand">
-        <div class="brand-mark">🏛</div>
+        <div class="brand-mark"><img src="logo-khaneh-sefid.png" alt="لوگوی املاک خانه سفید"></div>
         <h1>املاک خانه سفید</h1>
         <p class="muted">ورود مدیر و مشاوران</p>
       </div>
@@ -33,7 +33,7 @@
 
     <div id="signupBox" class="hidden">
       <div class="brand">
-        <div class="brand-mark">🏛</div>
+        <div class="brand-mark"><img src="logo-khaneh-sefid.png" alt="لوگوی املاک خانه سفید"></div>
         <h1>ثبت‌نام مشاور</h1>
         <p class="muted">پس از ثبت‌نام، مدیر حساب شما را فعال می‌کند</p>
       </div>
@@ -56,7 +56,7 @@
 <div id="app" class="hidden">
 
   <header class="topbar">
-    <div class="brand-mini"><span class="brand-mark-sm">🏛</span><b>املاک خانه سفید</b></div>
+    <div class="brand-mini"><span class="brand-mark-sm"><img src="logo-khaneh-sefid.png" alt="لوگو"></span><b>املاک خانه سفید</b></div>
     <div class="topbar-actions">
       <span id="who" class="who"></span>
       <div class="notif-wrap">
@@ -81,7 +81,7 @@
     <section id="dash">
       <div class="dashboard-hero">
         <div><span class="hero-kicker">KHANEH SEFID · OFFICE WORKSPACE</span><h2>دفتر املاک خانه سفید</h2><p>دسترسی سریع به پرونده‌ها، مشتریان و عملکرد دفتر</p></div>
-        <div class="hero-emblem" aria-hidden="true"><span>⌂</span><i></i><b></b></div>
+        <div class="hero-emblem"><img src="logo-khaneh-sefid.png" alt="لوگوی املاک خانه سفید"></div>
       </div>
       <div class="workspace-grid" aria-label="میانبر بخش‌های برنامه">
         <button class="workspace-card card-clients" data-shortcut-tab="clients"><span class="workspace-icon">♙</span><b>مشتریان</b><small>ثبت و پیگیری پرونده‌ها</small><span class="workspace-arrow">←</span></button>
@@ -165,12 +165,42 @@
         <span id="reportMonthLabel" class="muted"></span>
         <button id="exportCsv" type="button" class="ghost-btn-dark">دریافت رتبه‌بندی CSV</button>
       </div>
+      <h3>تالار افتخار · سه نفر برتر ماه</h3><div id="honorMonthly" class="list"></div>
+      <h3>قهرمان سال</h3><div id="honorYearly" class="list"></div>
       <div id="reportList" class="list"></div>
     </section>
 
     <section id="users" class="hidden">
       <h2>مدیریت دفتر</h2>
       <p class="muted">این بخش فقط برای مدیر فعال است.</p>
+      <h3>بایگانی اختصاصی مدیر · ۱۳ زونکن</h3>
+      <div class="admin-subnav admin-tile-grid manager-folders" aria-label="زونکن‌های اختصاصی مدیر">
+        <button type="button" data-folder-view="clients"><span>☎</span><b>۱. دفتر تلفن</b><small>پرونده و اطلاعات مشتریان</small></button>
+        <button type="button" data-folder-view="properties"><span>▣</span><b>۲. فایل‌های فروش</b><small>واحدهای فروش</small></button>
+        <button type="button" data-folder-view="properties"><span>⌂</span><b>۳. فایل‌های اجاره</b><small>واحدهای رهن و اجاره</small></button>
+        <button type="button" data-folder-view="properties"><span>▤</span><b>۴. اداری و تجاری</b><small>فایل‌های اداری و تجاری</small></button>
+        <button type="button" data-folder-view="properties"><span>▥</span><b>۵. پیش‌فروش</b><small>پروژه‌ها و سازندگان</small></button>
+        <button type="button" data-folder-view="clients"><span>♙</span><b>۶. متقاضیان خرید</b><small>درخواست‌های خرید</small></button>
+        <button type="button" data-folder-view="clients"><span>♧</span><b>۷. متقاضیان اجاره</b><small>درخواست‌های اجاره</small></button>
+        <button type="button" data-folder-view="clients"><span>▧</span><b>۸. پرونده مشتریان</b><small>پیگیری مراحل مشتری</small></button>
+        <button type="button" data-folder-view="rentals"><span>▣</span><b>۹. قراردادهای اجاره</b><small>بایگانی و پیگیری ۱۱ ماهه</small></button>
+        <button type="button" data-folder-view="properties"><span>▦</span><b>۱۰. بانک فایل مدیر</b><small>فایل‌های دریافتی از برج‌ها</small></button>
+        <button type="button" data-folder-view="properties"><span>▧</span><b>۱۱. فایل‌های مشاوران</b><small>شخصی و مشترک</small></button>
+        <button type="button" data-folder-view="cooperation"><span>⇄</span><b>۱۲. همکاری‌ها</b><small>درخواست‌های بین مشاوران</small></button>
+        <button type="button" data-folder-view="overview"><span>▤</span><b>۱۳. اسناد و پیگیری‌ها</b><small>خلاصه و امور مدیریتی</small></button>
+      </div>
+      <div id="managerArchivePanel" class="admin-view hidden">
+        <h3 id="managerArchiveTitle">زونکن مدیر</h3>
+        <p class="muted">این بایگانی مستقل از بانک فایل مشاوران است و فقط مدیر می‌تواند محتوا را ثبت و مشاهده کند.</p>
+        <form id="managerArchiveForm" class="form">
+          <input type="hidden" id="managerArchiveFolder" name="folder_no">
+          <label>عنوان / نام پرونده<input name="title" required maxlength="180"></label>
+          <label>شماره یا شناسه<input name="reference_no" maxlength="100"></label>
+          <label class="span2">شرح و اطلاعات پرونده<textarea name="details" maxlength="5000"></textarea></label>
+          <button class="primary span2">ثبت در این زونکن</button>
+        </form>
+        <div id="managerArchiveList" class="list"></div>
+      </div>
       <div class="admin-subnav admin-tile-grid">
         <button type="button" data-admin-view="overview" class="active"><span>▦</span><b>خلاصه مدیریت</b><small>نمای کلی دفتر</small></button>
         <button type="button" data-admin-view="properties"><span>▣</span><b>بانک اطلاعات فایل‌ها</b><small>فایل مدیر و مشاوران</small></button>
@@ -215,12 +245,19 @@
         <h3>ارزیابی و درآمد ماهانه مشاوران</h3>
         <p class="muted">این صفحه فقط برای مدیر است. مبلغ درآمد محرمانه می‌ماند و فقط امتیاز و رتبه بدون مبلغ در تابلوی عمومی نمایش داده می‌شود.</p>
         <div class="form filter-form"><label>ماه ارزیابی<input type="month" id="adminPerformanceMonth"></label><span id="adminPerformanceMonthLabel" class="muted"></span><button type="button" id="runAdminReport" class="primary">به‌روزرسانی</button></div>
-        <form id="incomeForm" class="form">
-          <label>مشاور<select id="incomeConsultant" required></select></label>
-          <label>درآمد ماهانه (تومان)<input id="incomeAmount" type="number" min="0" step="1" required placeholder="مبلغ را فقط مدیر وارد می‌کند"></label>
-          <button class="primary span2">ثبت / اصلاح درآمد این ماه</button>
+
+        <h3>ثبت و تأیید واریزی واقعی</h3>
+        <p class="muted">فقط واریزی‌های تأییدشده در تالار افتخار محاسبه می‌شوند؛ مبالغ برای مشاوران نمایش داده نمی‌شود.</p>
+        <form id="depositForm" class="form">
+          <label>مشاور<select id="depositConsultant" required></select></label>
+          <label>مبلغ واریزی (تومان)<input id="depositAmount" type="number" min="1" required></label>
+          <label>تاریخ واریزی<input id="depositDate" type="date" required></label>
+          <label>شرح / شماره رسید<input id="depositMemo" maxlength="250"></label>
+          <button class="primary span2">ثبت واریزی برای بررسی</button>
         </form>
+        <div id="depositList" class="list"></div>
         <h3>گزارش محرمانه مدیریت</h3><div id="adminReportList" class="list"></div>
+        <h3>مبالغ واریزی تأییدشده · ماه و سال</h3><div id="adminHonorReport" class="list"></div>
       </div>
       <div id="adminView-users" class="admin-view hidden">
         <h3>افزودن مشاور جدید</h3><form id="adminCreateUserForm" class="form"><label>نام و نام خانوادگی<input name="full_name" required></label><label>ایمیل ورود<input name="email" type="email" required></label><label>رمز اولیه (حداقل ۶ کاراکتر)<input name="password" type="password" minlength="6" required></label><button class="primary span2">ایجاد حساب مشاور</button><p class="muted span2">ایجاد حساب از مسیر امن سرور انجام می‌شود؛ تابع admin-create-user باید در Supabase مستقر شود.</p></form>
