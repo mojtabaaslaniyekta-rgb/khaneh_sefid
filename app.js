@@ -603,6 +603,16 @@ async function reports() {
       <small class="muted">تبدیل تماس به بازدید ${pct(m.visit,m.contact)}٪ · بازدید به نشست ${pct(m.meeting,m.visit)}٪ · نشست به قرارداد ${pct(m.contract,m.meeting)}٪</small>
     </article>`).join('') || '<p class="muted">برای این ماه هنوز عملکردی ثبت نشده است.</p>';
   $('#reportMonthLabel').textContent = monthLabel(month);
+  await loadPublicHonors();
+}
+async function loadPublicHonors(){
+ const {data,error}=await sb.rpc('get_consultant_honors');
+ if(error){ if($('#honorMonthly'))$('#honorMonthly').innerHTML='<p class="muted">تالار افتخار پس از اجرای SQL و ثبت و تأیید واریزی‌ها فعال می‌شود.</p>';return; }
+ const rows=data||[], medal=['🥇','🥈','🥉'];
+ const month=rows.filter(x=>x.monthly_rank&&Number(x.monthly_rank)<=3).sort((a,b)=>a.monthly_rank-b.monthly_rank);
+ const year=rows.filter(x=>Number(x.yearly_rank)===1);
+ $('#honorMonthly').innerHTML=month.map((x,i)=>`<article class="performance-card"><b>${medal[i]} ${esc(x.consultant_name)}</b><small>رتبه ${x.monthly_rank} ماه جاری</small></article>`).join('')||'<p class="muted">هنوز واریزی تأییدشده‌ای برای ماه جاری ثبت نشده است.</p>';
+ $('#honorYearly').innerHTML=year.map(x=>`<article class="performance-card"><b>🏆 ${esc(x.consultant_name)}</b><small>قهرمان سال بر اساس مجموع واریزی‌های تأییدشده</small></article>`).join('')||'<p class="muted">قهرمان سال پس از ثبت و تأیید واریزی مشخص می‌شود.</p>';
 }
 $('#reportMonth')?.addEventListener('change', reports);
 $('#exportCsv').onclick = () => {
@@ -719,7 +729,7 @@ function adminView(name) {
   if (name === 'properties') loadAdminProperties();
   if (name === 'clients') loadAdminClients();
   if (name === 'cooperation') loadAdminCooperation();
-  if (name === 'performance') runAdminPerformance();
+  if (name === 'performance') { runAdminPerformance(); loadDeposits(); loadDepositConsultants(); }
   if (name === 'rentals' && isSoleymani()) rentals();
   if (name === 'users') loadUsers();
 }
@@ -776,21 +786,74 @@ async function runAdminPerformance() {
       <small class="muted">تماس: ${x.contact_count} · تبدیل‌ها: ${pct(x.visit_count,x.contact_count)}٪ / ${pct(x.meeting_count,x.visit_count)}٪ / ${pct(x.contract_count,x.meeting_count)}٪</small>
     </article>`).join('')||'<p class="muted">برای این ماه مشاوری با فعالیت ثبت‌شده وجود ندارد.</p>';
   $('#adminPerformanceMonthLabel').textContent=monthLabel(month);
+  await loadAdminHonors();
+}
+async function loadAdminHonors(){
+ const {data,error}=await sb.rpc('get_admin_consultant_honors');
+ if(error){if($('#adminHonorReport'))$('#adminHonorReport').innerHTML='<p class="muted">پس از اجرای SQL و ثبت واریزی‌ها فعال می‌شود.</p>';return;}
+ $('#adminHonorReport').innerHTML=(data||[]).map(x=>`<article><b>${esc(x.consultant_name)}</b><small>واریزی تأییدشده ماه: ${Number(x.monthly_total||0).toLocaleString('fa-IR')} تومان · رتبه ماه: ${x.monthly_rank||'—'}</small><small>واریزی تأییدشده سال: ${Number(x.yearly_total||0).toLocaleString('fa-IR')} تومان · رتبه سال: ${x.yearly_rank||'—'}</small><small>بازدید: ${x.visit_count} · نشست: ${x.meeting_count}</small></article>`).join('')||'<p class="muted">داده‌ای ثبت نشده است.</p>';
 }
 $('#adminPerformanceMonth')?.addEventListener('change',runAdminPerformance);
 $('#runAdminReport')?.addEventListener('click',runAdminPerformance);
-$('#incomeForm')?.addEventListener('submit',async e=>{
-  e.preventDefault(); if(!admin()) return bad('فقط مدیر می‌تواند درآمد را ثبت کند.');
-  const month=$('#adminPerformanceMonth')?.value || new Date().toISOString().slice(0,7);
-  const consultant=$('#incomeConsultant').value;
-  const amount=Number($('#incomeAmount').value);
-  if(!consultant || !Number.isFinite(amount) || amount<0) return bad('مشاور و مبلغ معتبر را وارد کنید.');
-  const {error}=await sb.from('consultant_monthly_income').upsert({consultant_id:consultant,month_start:selectedMonthStart(month),income_amount:amount,entered_by:user.id},{onConflict:'consultant_id,month_start'});
-  if(error) return bad(faErr(error));
-  $('#incomeAmount').value=''; ok('درآمد ماهانه ثبت شد.'); await runAdminPerformance();
-});
+
 
 // ============================================
+// مدیر: میانبرهای ۱۳ زونکن بایگانی
+document.addEventListener('click', e => {
+ const b=e.target.closest('[data-folder-view]'); if(!b)return;
+ if(!admin())return toast('این بایگانی فقط برای مدیر است.');
+ const view=b.dataset.folderView;
+ if(view==='rentals'&&!isSoleymani())return toast('بایگانی اجاره فقط در اختیار سلیمانی است.');
+ const panel=$('#managerArchivePanel');
+ if(panel){
+  document.querySelectorAll('.admin-view').forEach(x=>x.classList.add('hidden'));
+  document.querySelectorAll('[data-admin-view]').forEach(x=>x.classList.remove('active'));
+  const no=Number((b.querySelector('b')?.textContent.match(/^(\d+)/)||[])[1]||0);
+  $('#managerArchiveFolder').value=String(no); $('#managerArchiveTitle').textContent=b.querySelector('b')?.textContent||'زونکن مدیر';
+  panel.classList.remove('hidden'); loadManagerArchive(no); return;
+ }
+ adminView(view);
+});
+async function loadManagerArchive(folderNo){
+ if(!admin()||!folderNo)return;
+ const {data,error}=await sb.from('manager_archive_items').select('id,title,reference_no,details,created_at').eq('folder_no',folderNo).order('created_at',{ascending:false}).limit(300);
+ if(error){$('#managerArchiveList').innerHTML='<p class="muted">برای فعال شدن زونکن‌ها، SQL تکمیلی را اجرا کنید.</p>';return;}
+ $('#managerArchiveList').innerHTML=(data||[]).map(x=>`<article><b>${esc(x.title)}</b><small>شناسه: ${esc(x.reference_no||'—')} · ${new Date(x.created_at).toLocaleDateString('fa-IR')}</small><p>${esc(x.details||'')}</p><div class="row-actions"><button class="danger" data-archive-delete="${x.id}">حذف پرونده</button></div></article>`).join('')||'<p class="muted">این زونکن هنوز پرونده‌ای ندارد.</p>';
+}
+$('#managerArchiveForm')?.addEventListener('submit',async e=>{
+ e.preventDefault();if(!admin())return bad('فقط مدیر مجاز است.');const f=e.currentTarget;
+ const folderNo=Number($('#managerArchiveFolder').value);
+ const {error}=await sb.from('manager_archive_items').insert({folder_no:folderNo,title:v(f,'title'),reference_no:v(f,'reference_no'),details:v(f,'details'),created_by:user.id});
+ if(error)return bad(faErr(error));f.reset();$('#managerArchiveFolder').value=String(folderNo);ok('پرونده در زونکن ثبت شد.');await loadManagerArchive(folderNo);
+});
+$('#managerArchiveList')?.addEventListener('click',async e=>{const b=e.target.closest('[data-archive-delete]');if(!b||!confirm('این پرونده حذف شود؟'))return;const folder=Number($('#managerArchiveFolder').value);const {error}=await sb.from('manager_archive_items').delete().eq('id',b.dataset.archiveDelete);if(error)return bad(faErr(error));await loadManagerArchive(folder);ok('پرونده حذف شد.');});
+async function loadDepositConsultants(){
+ if(!admin())return;
+ const {data,error}=await sb.from('profiles').select('id,full_name').eq('role','agent').eq('is_active',true).order('full_name');
+ if(error)return; const el=$('#depositConsultant'); if(el)el.innerHTML=(data||[]).map(x=>`<option value="${x.id}">${esc(x.full_name)}</option>`).join('');
+}
+async function loadDeposits(){
+ if(!admin()||!$('#depositList'))return;
+ const {data,error}=await sb.from('consultant_deposits').select('id,consultant_id,amount,deposit_date,memo,status').order('deposit_date',{ascending:false}).limit(100);
+ if(error){$('#depositList').innerHTML='<p class="muted">برای فعال شدن این بخش، SQL تکمیلی را اجرا کنید.</p>';return;}
+ const ids=[...new Set((data||[]).map(x=>x.consultant_id))];
+ const pr=ids.length?await sb.from('profiles').select('id,full_name').in('id',ids):{data:[]}; const names=Object.fromEntries((pr.data||[]).map(x=>[x.id,x.full_name]));
+ $('#depositList').innerHTML=(data||[]).map(x=>`<article><b>${esc(names[x.consultant_id]||'مشاور')}</b><small>${Number(x.amount).toLocaleString('fa-IR')} تومان · ${esc(x.deposit_date)} · ${esc(x.memo||'')}</small><small>وضعیت: ${x.status==='approved'?'تأییدشده':x.status==='rejected'?'ردشده':'در انتظار تأیید'}</small>${x.status==='pending'?`<div class="row-actions"><button class="primary" data-deposit-approve="${x.id}">تأیید واریزی</button><button class="danger" data-deposit-reject="${x.id}">رد</button></div>`:''}</article>`).join('')||'<p class="muted">هنوز واریزی ثبت نشده است.</p>';
+}
+$('#depositForm')?.addEventListener('submit',async e=>{
+ e.preventDefault(); if(!admin())return bad('فقط مدیر مجاز است.');
+ const consultant=$('#depositConsultant').value,amount=Number($('#depositAmount').value),date=$('#depositDate').value;
+ if(!consultant||!Number.isFinite(amount)||amount<=0||!date)return bad('اطلاعات واریزی کامل نیست.');
+ const {error}=await sb.from('consultant_deposits').insert({consultant_id:consultant,amount,deposit_date:date,memo:$('#depositMemo').value.trim(),status:'pending',entered_by:user.id});
+ if(error)return bad(faErr(error)); e.currentTarget.reset();ok('واریزی برای تأیید ثبت شد.');await loadDeposits();
+});
+$('#depositList')?.addEventListener('click',async e=>{
+ const a=e.target.closest('[data-deposit-approve]'),r=e.target.closest('[data-deposit-reject]');if(!a&&!r)return;
+ const id=a?a.dataset.depositApprove:r.dataset.depositReject;
+ const patch=a?{status:'approved',approved_by:user.id,approved_at:new Date().toISOString()}:{status:'rejected',approved_by:user.id,approved_at:new Date().toISOString()};
+ const {error}=await sb.from('consultant_deposits').update(patch).eq('id',id);if(error)return bad(faErr(error));ok(a?'واریزی تأیید شد.':'واریزی رد شد.');await loadDeposits();await loadAdminHonors();
+});
+
 // اعلان‌ها
 // ============================================
 async function loadNotifications() {
