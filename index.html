@@ -91,6 +91,15 @@
       </div>
       <h3 class="section-caption">خلاصه فعالیت هفتگی</h3>
       <div id="stats" class="cards"></div>
+      <section id="officeBankAccounts" class="bank-account-section">
+        <h3>اطلاعات واریز به حساب دفتر</h3>
+        <p class="muted">شماره کارت و شباهای رسمی دفتر در این قسمت نمایش داده می‌شوند.</p>
+        <div class="bank-account-grid">
+          <article><b>بانک بلو</b><div class="bank-copy-row"><span class="bank-card-number" id="bankBlueCard"></span><button type="button" class="bank-copy-btn" data-copy-bank="blue-card">کپی کارت</button></div><div class="bank-copy-row"><small id="bankBlueIban"></small><button type="button" class="bank-copy-btn" data-copy-bank="blue-iban">کپی شبا</button></div></article>
+          <article><b>بانک ملی</b><div class="bank-copy-row"><span class="bank-card-number" id="bankMelliCard"></span><button type="button" class="bank-copy-btn" data-copy-bank="melli-card">کپی کارت</button></div><div class="bank-copy-row"><small id="bankMelliIban"></small><button type="button" class="bank-copy-btn" data-copy-bank="melli-iban">کپی شبا</button></div></article>
+          <article><b>بانک ملت</b><div class="bank-copy-row"><span class="bank-card-number" id="bankMellatCard"></span><button type="button" class="bank-copy-btn" data-copy-bank="mellat-card">کپی کارت</button></div><div class="bank-copy-row"><small id="bankMellatIban"></small><button type="button" class="bank-copy-btn" data-copy-bank="mellat-iban">کپی شبا</button></div></article>
+        </div>
+      </section>
       <p class="muted">رویدادهای ۷ روز گذشته — اطلاعات هر کاربر بر اساس سطح دسترسی.</p>
     </section>
 
@@ -127,7 +136,6 @@
         <label>قیمت یا شرایط<input name="price_text"></label>
         <label>خواب<input name="bedrooms" type="number"></label>
         <label>طبقه<input name="floor"></label>
-        <label>دسترسی<select name="visibility"><option value="shared">فایل مشترک</option><option value="personal">فایل شخصی من</option></select></label>
         <label class="span2">توضیحات<textarea name="description"></textarea></label>
         <label class="span2">عکس‌های واحد (حداکثر ۴ عکس)<input name="photos" type="file" accept="image/*" multiple></label>
         <button class="primary span2">ثبت فایل</button>
@@ -185,20 +193,21 @@
         <button type="button" data-folder-view="clients"><span>▧</span><b>۸. پرونده مشتریان</b><small>پیگیری مراحل مشتری</small></button>
         <button type="button" data-folder-view="rentals"><span>▣</span><b>۹. قراردادهای اجاره</b><small>بایگانی و پیگیری ۱۱ ماهه</small></button>
         <button type="button" data-folder-view="properties"><span>▦</span><b>۱۰. بانک فایل مدیر</b><small>فایل‌های دریافتی از برج‌ها</small></button>
-        <button type="button" data-folder-view="properties"><span>▧</span><b>۱۱. فایل‌های مشاوران</b><small>شخصی و مشترک</small></button>
+        <button type="button" data-folder-view="properties"><span>▧</span><b>۱۱. فایل‌های مشاوران</b><small>فایل‌های ثبت‌شده در دفتر</small></button>
         <button type="button" data-folder-view="cooperation"><span>⇄</span><b>۱۲. همکاری‌ها</b><small>درخواست‌های بین مشاوران</small></button>
         <button type="button" data-folder-view="overview"><span>▤</span><b>۱۳. اسناد و پیگیری‌ها</b><small>خلاصه و امور مدیریتی</small></button>
       </div>
       <div id="managerArchivePanel" class="admin-view hidden">
         <h3 id="managerArchiveTitle">زونکن مدیر</h3>
         <p class="muted">این بایگانی مستقل از بانک فایل مشاوران است و فقط مدیر می‌تواند محتوا را ثبت و مشاهده کند.</p>
-        <form id="managerArchiveForm" class="form">
+        <form id="managerArchiveForm" class="form manager-archive-form">
           <input type="hidden" id="managerArchiveFolder" name="folder_no">
-          <label>عنوان / نام پرونده<input name="title" required maxlength="180"></label>
-          <label>شماره یا شناسه<input name="reference_no" maxlength="100"></label>
-          <label class="span2">شرح و اطلاعات پرونده<textarea name="details" maxlength="5000"></textarea></label>
-          <button class="primary span2">ثبت در این زونکن</button>
+          <input type="hidden" name="archive_id">
+          <div id="managerArchiveFields" class="manager-archive-fields"></div>
+          <label class="span2">توضیحات تکمیلی<textarea name="notes" maxlength="5000" rows="3"></textarea></label>
+          <div class="row-actions span2"><button class="primary" type="submit">ثبت پرونده</button><button class="secondary" type="button" id="managerArchiveCancel">پاک‌کردن فرم</button></div>
         </form>
+        <label class="manager-archive-search">جست‌وجو در این زونکن<input id="managerArchiveSearch" type="search" placeholder="نام، تلفن، برج، منطقه یا مشخصات پرونده"></label>
         <div id="managerArchiveList" class="list"></div>
       </div>
       <div class="admin-subnav admin-tile-grid">
@@ -223,7 +232,7 @@
           <button class="primary span2">ثبت در بانک اختصاصی مدیر</button>
         </form>
         <h3>فایل‌های اختصاصی مدیر</h3><div id="managerPropertyList" class="list"></div>
-        <h3>فایل‌های مشاوران (شخصی و مشترک)</h3><div id="adminPropertyList" class="list"></div>
+        <h3>فایل‌های ثبت‌شده مشاوران</h3><div id="adminPropertyList" class="list"></div>
       </div>
       <div id="adminView-rentals" class="admin-view hidden">
         <h3>بایگانی قراردادهای اجاره</h3>
@@ -244,7 +253,7 @@
       <div id="adminView-performance" class="admin-view hidden">
         <h3>ارزیابی و درآمد ماهانه مشاوران</h3>
         <p class="muted">این صفحه فقط برای مدیر است. مبلغ درآمد محرمانه می‌ماند و فقط امتیاز و رتبه بدون مبلغ در تابلوی عمومی نمایش داده می‌شود.</p>
-        <div class="form filter-form"><label>ماه ارزیابی<input type="month" id="adminPerformanceMonth"></label><span id="adminPerformanceMonthLabel" class="muted"></span><button type="button" id="runAdminReport" class="primary">به‌روزرسانی</button></div>
+        <div class="form filter-form"><label>از تاریخ<input type="date" id="adminPerformanceStart"></label><label>تا تاریخ<input type="date" id="adminPerformanceEnd"></label><span id="adminPerformanceMonthLabel" class="muted"></span><button type="button" id="runAdminReport" class="primary">به‌روزرسانی</button></div>
 
         <h3>ثبت و تأیید واریزی واقعی</h3>
         <p class="muted">فقط واریزی‌های تأییدشده در تالار افتخار محاسبه می‌شوند؛ مبالغ برای مشاوران نمایش داده نمی‌شود.</p>
@@ -305,6 +314,27 @@
   </div>
 </div>
 
+
+<!-- ویرایش فایل ملکی -->
+<div id="propertyEditModal" class="modal hidden">
+  <div class="modal-card">
+    <h3>ویرایش فایل ملکی</h3>
+    <form id="propertyEditForm" class="form">
+      <input type="hidden" name="id">
+      <label>عنوان فایل<input name="title" required></label>
+      <label>گروه معامله<select name="deal_group"><option>رهن و اجاره</option><option>خرید و فروش</option><option>اداری تجاری</option><option>پیش‌فروش</option></select></label>
+      <label>دسته‌بندی<select name="category"><option>آپارتمان</option><option>ویلا</option><option>کلنگی</option><option>زمین</option><option>مغازه</option><option>اداری</option><option>سایر</option></select></label>
+      <label>محله / محدوده<input name="area" required></label>
+      <label>متراژ<input name="area_m2" type="number"></label>
+      <label>قیمت یا شرایط<input name="price_text"></label>
+      <label>تعداد خواب<input name="bedrooms" type="number"></label>
+      <label>طبقه<input name="floor"></label>
+      <label class="span2">توضیحات<textarea name="description"></textarea></label>
+      <div class="modal-actions span2"><button class="primary">ذخیره تغییرات</button><button type="button" id="propertyEditCancel" class="ghost-btn-dark">انصراف</button></div>
+    </form>
+  </div>
+</div>
+
 <!-- ===== مودال لیست (تاریخچه / پاسخ‌ها) ===== -->
 <div id="listModal" class="modal hidden">
   <div class="modal-card">
@@ -319,6 +349,7 @@
 <div id="toastWrap" class="toast-wrap"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="bank-accounts.js"></script>
 <script src="app.js"></script>
 <script>if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js');</script>
 </body>
