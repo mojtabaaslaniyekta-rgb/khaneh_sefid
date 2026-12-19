@@ -459,10 +459,10 @@ $('#fileForm').onsubmit = async e => {
   const photos=form.elements.photos.files;
   if(photos.length>4) return bad('حداکثر چهار عکس انتخاب کنید.');
   const {data,error}=await sb.from('properties').insert({
-    owner_consultant_id:user.id, title:v(form,'title'), deal_group:v(form,'deal_group'),
+    owner_consultant_id:user.id, title:(v(form,'category')+' · '+v(form,'area')), deal_group:v(form,'deal_group'),
     category:v(form,'category'), area:v(form,'area'), area_m2:Number(v(form,'area_m2'))||null,
     price_text:v(form,'price_text'), bedrooms:Number(v(form,'bedrooms'))||null, floor:v(form,'floor'),
-    visibility:'shared', description:v(form,'description')
+    visibility:'private', description:v(form,'description')
   }).select('id').single();
   if(error) return bad(faErr(error));
   try { await uploadPhotos('agent',data.id,photos); }
@@ -496,7 +496,7 @@ $('#fileSearchClear').onclick=()=>{$('#fileSearch').value='';$('#fileCategoryFil
 const editModal=$('#propertyEditModal'), editForm=$('#propertyEditForm');
 function openPropertyEdit(id){ const f=allFiles.find(x=>x.id===id); if(!f)return; if(!admin()&&f.owner_consultant_id!==user.id)return bad('فقط ثبت‌کننده فایل یا مدیر می‌تواند ویرایش کند.'); for(const k of ['id','title','deal_group','category','area','area_m2','price_text','bedrooms','floor','description']) if(editForm.elements[k]) editForm.elements[k].value=f[k]??''; editModal.classList.remove('hidden'); }
 $('#propertyEditCancel').onclick=()=>editModal.classList.add('hidden');
-editForm.onsubmit=async e=>{e.preventDefault();const id=editForm.elements.id.value;const f=allFiles.find(x=>x.id===id);if(!f||(!admin()&&f.owner_consultant_id!==user.id))return bad('اجازه ویرایش این فایل را ندارید.');const patch={title:v(editForm,'title'),deal_group:v(editForm,'deal_group'),category:v(editForm,'category'),area:v(editForm,'area'),area_m2:Number(v(editForm,'area_m2'))||null,price_text:v(editForm,'price_text'),bedrooms:Number(v(editForm,'bedrooms'))||null,floor:v(editForm,'floor'),description:v(editForm,'description')};const {error}=await sb.from('properties').update(patch).eq('id',id);if(error)return bad(faErr(error));editModal.classList.add('hidden');ok('تغییرات فایل ذخیره شد.');await files();};
+editForm.onsubmit=async e=>{e.preventDefault();const id=editForm.elements.id.value;const f=allFiles.find(x=>x.id===id);if(!f||(!admin()&&f.owner_consultant_id!==user.id))return bad('اجازه ویرایش این فایل را ندارید.');const patch={title:(v(editForm,'category')+' · '+v(editForm,'area')),deal_group:v(editForm,'deal_group'),category:v(editForm,'category'),area:v(editForm,'area'),area_m2:Number(v(editForm,'area_m2'))||null,price_text:v(editForm,'price_text'),bedrooms:Number(v(editForm,'bedrooms'))||null,floor:v(editForm,'floor'),description:v(editForm,'description')};const {error}=await sb.from('properties').update(patch).eq('id',id);if(error)return bad(faErr(error));editModal.classList.add('hidden');ok('تغییرات فایل ذخیره شد.');await files();};
 $('#fileList').addEventListener('click',async e=>{const edit=e.target.closest('[data-file-edit]');if(edit){openPropertyEdit(edit.dataset.fileEdit);return;}const btn=e.target.closest('[data-file-del]');if(!btn||!confirm('این فایل حذف شود؟'))return;const {error}=await sb.from('properties').delete().eq('id',btn.dataset.fileDel);if(error)return bad(faErr(error));ok('فایل حذف شد.');await files();});
 
 // ============================================
@@ -645,8 +645,8 @@ async function loadPublicHonors(){
  const rows=data||[], medal=['🥇','🥈','🥉'];
  const month=rows.filter(x=>x.monthly_rank&&Number(x.monthly_rank)<=3).sort((a,b)=>a.monthly_rank-b.monthly_rank);
  const year=rows.filter(x=>Number(x.yearly_rank)===1);
- $('#honorMonthly').innerHTML=month.map((x,i)=>`<article class="honor-podium rank-${i+1}"><div class="honor-medal" aria-label="مدال رتبه ${i+1}">${medal[i]}</div><div class="honor-place">${['اول','دوم','سوم'][i]} ماه</div><b>${esc(x.consultant_name)}</b><small>رتبه ${x.monthly_rank} · بر اساس واریزی تأییدشده</small><div class="podium-step"><span>${i+1}</span></div></article>`).join('')||'<p class="muted">هنوز واریزی تأییدشده‌ای برای ماه جاری ثبت نشده است.</p>';
- $('#honorYearly').innerHTML=year.map(x=>`<article class="year-champion"><div class="champion-cup" aria-hidden="true">🏆</div><div><span class="champion-kicker">قهرمان سال</span><b>${esc(x.consultant_name)}</b><small>بر پایه مجموع واریزی‌های تأییدشده از ابتدای سال</small></div></article>`).join('')||'<p class="muted">قهرمان سال پس از ثبت و تأیید واریزی مشخص می‌شود.</p>';
+ $('#honorMonthly').innerHTML=month.map((x,i)=>`<article class="podium-place podium-${i+1}"><div class="podium-medal">${medal[i]}</div><b>${esc(x.consultant_name)}</b><small>رتبه ${i+1} ماه جاری</small><div class="podium-step"><strong>${i+1}</strong></div></article>`).join('')||'<p class="muted">هنوز واریزی تأییدشده‌ای برای ماه جاری ثبت نشده است.</p>';
+ $('#honorYearly').innerHTML=year.map(x=>`<article class="year-champion"><div class="champion-cup">🏆</div><div><small>قهرمان سال</small><b>${esc(x.consultant_name)}</b><span>بر اساس مجموع واریزی‌های تأییدشده</span></div></article>`).join('')||'<p class="muted">قهرمان سال پس از ثبت و تأیید واریزی مشخص می‌شود.</p>';
 }
 $('#reportMonth')?.addEventListener('change', reports);
 $('#exportCsv').onclick = () => {
@@ -770,24 +770,19 @@ function adminView(name) {
 document.addEventListener('click', e => { const b=e.target.closest('[data-admin-view]'); if(b) adminView(b.dataset.adminView); });
 async function loadAdminProperties() {
   if (!admin()) return;
-  const [agents,managers]=await Promise.all([
-    sb.from('properties').select('*,owner:profiles!properties_owner_consultant_id_fkey(full_name)').order('created_at',{ascending:false}).limit(500),
-    sb.from('manager_properties').select('*').order('created_at',{ascending:false}).limit(500)
-  ]);
-  if(agents.error) return bad(faErr(agents.error));
-  if(managers.error) return bad('بانک اختصاصی مدیر: '+faErr(managers.error)+' — ابتدا SQL تکمیلی این نسخه را اجرا کنید.');
-  $('#adminPropertyList').innerHTML=await Promise.all((agents.data||[]).map(async x=>`<article><b>${esc(x.title)}</b> <span class="badge">فایل مشاور</span><small>${esc(x.deal_group||'')} · ${esc(x.category||'')} · ${esc(x.area||'')}</small><small>متراژ: ${esc(x.area_m2||'—')} · قیمت/شرایط: ${esc(x.price_text||'—')}</small><small>ثبت‌کننده: ${esc(x.owner?.full_name||'—')}</small>${await photoMarkup('agent',x.id)}</article>`)).then(a=>a.join('')) || '<p class="muted">فایل مشاوری ثبت نشده است.</p>';
-  $('#managerPropertyList').innerHTML=await Promise.all((managers.data||[]).map(async x=>`<article><b>${esc(x.title)}</b><small>${esc(x.deal_group||'')} · ${esc(x.category||'')} · ${esc(x.area||'')} · ${esc(x.source_name||'')}</small><small>متراژ: ${esc(x.area_m2||'—')} · قیمت/شرایط: ${esc(x.price_text||'—')}</small>${await photoMarkup('manager',x.id)}<div class="row-actions"><button class="danger" data-manager-del="${x.id}">حذف</button></div></article>`)).then(a=>a.join('')) || '<p class="muted">بانک اختصاصی مدیر خالی است.</p>';
+  const {data:agents,error}=await sb.from('properties').select('*,owner:profiles!properties_owner_consultant_id_fkey(full_name)').order('created_at',{ascending:false}).limit(500);
+  if(error) return bad(faErr(error));
+  $('#adminPropertyList').innerHTML=await Promise.all((agents||[]).map(async x=>`<article><b>${esc(x.title||((x.category||'ملک')+' · '+(x.area||'')))}</b> <span class="badge">فایل مشاور</span><small>${esc(x.deal_group||'')} · ${esc(x.category||'')} · ${esc(x.area||'')}</small><small>متراژ: ${esc(x.area_m2||'—')} · قیمت/شرایط: ${esc(x.price_text||'—')}</small><small>ثبت‌کننده: ${esc(x.owner?.full_name||'—')}</small>${await photoMarkup('agent',x.id)}<div class="row-actions">${x.visibility==='shared'?'<span class="badge">ارجاع‌شده به همه مشاوران</span>':`<button type="button" class="primary" data-share-file="${x.id}">ارجاع به همه مشاوران</button>`}${x.visibility==='shared'?`<button type="button" class="secondary" data-unshare-file="${x.id}">لغو ارجاع</button>`:''}</div></article>`)).then(a=>a.join('')) || '<p class="muted">فایل مشاوری ثبت نشده است.</p>';
 }
-$('#managerFileForm').onsubmit=async e=>{
-  e.preventDefault(); if(!admin()) return bad('فقط مدیر مجاز است.');
-  const f=e.currentTarget, photos=f.elements.photos.files; if(photos.length>4)return bad('حداکثر چهار عکس انتخاب کنید.');
-  const {data,error}=await sb.from('manager_properties').insert({created_by:user.id,title:v(f,'title'),deal_group:v(f,'deal_group'),category:v(f,'category'),source_name:v(f,'source_name'),area:v(f,'area'),area_m2:Number(v(f,'area_m2'))||null,price_text:v(f,'price_text'),details_short:v(f,'details_short'),description:v(f,'description')}).select('id').single();
-  if(error)return bad(faErr(error));
-  try{await uploadPhotos('manager',data.id,photos);}catch(err){bad('فایل ثبت شد اما بارگذاری عکس کامل نشد: '+faErr(err));}
-  f.reset(); await loadAdminProperties(); ok('فایل در بانک اختصاصی مدیر ثبت شد.');
-};
-$('#adminPropertyList').addEventListener('click',async e=>{const b=e.target.closest('[data-manager-del]');if(!b||!confirm('این فایل مدیر حذف شود؟'))return;const {error}=await sb.from('manager_properties').delete().eq('id',b.dataset.managerDel);if(error)return bad(faErr(error));await loadAdminProperties();ok('فایل حذف شد.');});
+$('#adminPropertyList')?.addEventListener('click',async e=>{
+ const share=e.target.closest('[data-share-file]'),unshare=e.target.closest('[data-unshare-file]');if(!share&&!unshare)return;
+ if(!admin())return bad('فقط مدیر می‌تواند فایل را ارجاع دهد.');
+ const id=share?share.dataset.shareFile:unshare.dataset.unshareFile;
+ const {error}=await sb.from('properties').update({visibility:share?'shared':'private'}).eq('id',id);
+ if(error)return bad(faErr(error));
+ ok(share?'فایل برای همه مشاوران قابل مشاهده شد.':'ارجاع فایل لغو شد.');
+ await loadAdminProperties();
+});
 async function loadAdminClients() {
   if (!admin()) return;
   const {data,error}=await sb.from('clients').select('*').order('created_at',{ascending:false}).limit(500);
@@ -838,12 +833,9 @@ const MANAGER_FOLDER_FIELDS = {
   5:[['builder','نام سازنده'],['phone1','تلفن اول سازنده','tel'],['phone2','تلفن دوم سازنده','tel'],['project','نام پروژه'],['area','متراژ واحد (متر)','number'],['bedrooms','تعداد خواب','number'],['floor','طبقه'],['delivery','زمان تحویل'],['price','قیمت کل (تومان)','number'],['payment','شرایط پرداخت'],['address','نشانی پروژه']],
   6:[['name','نام متقاضی خرید'],['phone1','تلفن اول','tel'],['phone2','تلفن دوم','tel'],['budget','حداکثر بودجه (تومان)','number'],['area','متراژ موردنظر (متر)','number'],['bedrooms','تعداد خواب','number'],['floor','طبقه موردنظر'],['areas','مناطق موردنظر'],['property_type','نوع ملک']],
   7:[['name','نام متقاضی اجاره'],['phone1','تلفن اول','tel'],['phone2','تلفن دوم','tel'],['deposit','بودجه رهن (تومان)','number'],['rent','بودجه اجاره ماهانه (تومان)','number'],['area','متراژ موردنظر (متر)','number'],['bedrooms','تعداد خواب','number'],['areas','مناطق موردنظر']],
-  8:[['name','نام مشتری'],['phone1','تلفن اول','tel'],['phone2','تلفن دوم','tel'],['customer_type','نوع مشتری'],['requirement','خواسته / نیاز مشتری'],['budget','بودجه (تومان)','number'],['areas','مناطق موردنظر'],['follow_up','تاریخ پیگیری']],
+
   9:[['tenant','نام مستأجر'],['owner','نام موجر'],['phone1','تلفن اول','tel'],['phone2','تلفن دوم','tel'],['address','نشانی ملک'],['area','متراژ (متر)','number'],['deposit','مبلغ رهن (تومان)','number'],['rent','اجاره ماهانه (تومان)','number'],['contract_date','تاریخ قرارداد'],['end_date','تاریخ پایان قرارداد'],['reminder_date','تاریخ یادآوری']],
-  10:[['owner','نام مالک / معرف برج'],['phone1','تلفن اول','tel'],['phone2','تلفن دوم','tel'],['property_type','نوع ملک'],['area','متراژ (متر)','number'],['bedrooms','تعداد خواب','number'],['floor','طبقه','number'],['tower','نام برج'],['price','قیمت فروش (تومان)','number'],['deposit','رهن (تومان)','number'],['rent','اجاره (تومان)','number'],['address','نشانی']],
-  11:[['agent','نام مشاور ثبت‌کننده'],['owner','نام مالک'],['phone1','تلفن اول','tel'],['phone2','تلفن دوم','tel'],['property_type','نوع ملک'],['area','متراژ (متر)','number'],['bedrooms','تعداد خواب','number'],['floor','طبقه'],['tower','نام برج'],['price','قیمت فروش (تومان)','number'],['deposit','رهن (تومان)','number'],['rent','اجاره (تومان)','number'],['address','نشانی']],
-  12:[['name','نام طرف همکاری / مشاور'],['phone1','تلفن اول','tel'],['phone2','تلفن دوم','tel'],['property','موضوع همکاری / ملک'],['terms','شرایط همکاری'],['status','وضعیت پیگیری']],
-  13:[['title','عنوان سند / موضوع'],['name','نام شخص مرتبط'],['phone1','تلفن اول','tel'],['phone2','تلفن دوم','tel'],['document_date','تاریخ سند'],['follow_up','تاریخ پیگیری'],['status','وضعیت']]
+
 };
 const managerArchiveCache = new Map();
 const managerField = (key,label,type='text') => `<label>${esc(label)}<input name="${key}" type="${type}" ${type==='number'?'min="0" step="any"':''} ${type==='tel'?'inputmode="tel"':''}></label>`;
@@ -863,7 +855,7 @@ document.addEventListener('click', e => {
  const panel=$('#managerArchivePanel'); if(!panel)return;
  document.querySelectorAll('.admin-view').forEach(x=>x.classList.add('hidden'));
  document.querySelectorAll('[data-admin-view]').forEach(x=>x.classList.remove('active'));
- const no=Number((b.querySelector('b')?.textContent.match(/^(\d+)/)||[])[1]||0);
+ const no=Number(b.dataset.folderNo||0);
  $('#managerArchiveFolder').value=String(no); $('#managerArchiveTitle').textContent=b.querySelector('b')?.textContent||'زونکن مدیر';
  buildManagerArchiveForm(no); clearManagerArchiveForm(); panel.classList.remove('hidden');
  const search=$('#managerArchiveSearch');if(search)search.value=''; loadManagerArchive(no); return;
@@ -916,8 +908,8 @@ $('#depositForm')?.addEventListener('submit',async e=>{
  e.preventDefault(); if(!admin())return bad('فقط مدیر مجاز است.');
  const consultant=$('#depositConsultant').value,amount=Number($('#depositAmount').value),date=$('#depositDate').value;
  if(!consultant||!Number.isFinite(amount)||amount<=0||!date)return bad('اطلاعات واریزی کامل نیست.');
- const {error}=await sb.from('consultant_deposits').insert({consultant_id:consultant,amount,deposit_date:date,memo:$('#depositMemo').value.trim(),status:'pending',entered_by:user.id});
- if(error)return bad(faErr(error)); e.currentTarget.reset();ok('واریزی برای تأیید ثبت شد.');await loadDeposits();
+ const {error}=await sb.from('consultant_deposits').insert({consultant_id:consultant,amount,deposit_date:date,memo:$('#depositMemo').value.trim(),status:'approved',entered_by:user.id,approved_by:user.id,approved_at:new Date().toISOString()});
+ if(error)return bad(faErr(error)); e.currentTarget.reset();ok('درآمد تأییدشده ثبت شد و در رتبه‌بندی محاسبه می‌شود.');await loadDeposits();await runAdminPerformance();await loadAdminHonors();
 });
 $('#depositList')?.addEventListener('click',async e=>{
  const a=e.target.closest('[data-deposit-approve]'),r=e.target.closest('[data-deposit-reject]');if(!a&&!r)return;
