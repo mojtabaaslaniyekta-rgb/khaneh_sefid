@@ -73,12 +73,17 @@
     <button data-tab="files">بانک فایل</button>
     <button data-tab="requests">درخواست همکاری</button>
     <button data-tab="reports">تابلوی عملکرد مشاوران</button>
-    <button data-tab="users" id="adminTab" class="hidden">مدیریت</button>
+    <button data-tab="users" id="adminTab" class="hidden">مدیریت اصلی</button>
+    <button data-tab="internalFiles" id="internalManagerTab" class="hidden">مدیریت فایل‌ها</button>
   </nav>
 
   <main>
 
     <section id="dash">
+      <section class="profile-phone-card">
+        <h3>شماره تماس من</h3>
+        <form id="myPhoneForm" class="form"><label>شماره موبایل<input id="myPhone" type="tel" inputmode="tel" placeholder="۰۹۱۲..." maxlength="20"></label><button class="primary" type="submit">ذخیره شماره تماس</button></form>
+      </section>
       <div class="dashboard-hero">
         <div><span class="hero-kicker">KHANEH SEFID · OFFICE WORKSPACE</span><h2>دفتر املاک خانه سفید</h2><p>دسترسی سریع به پرونده‌ها، مشتریان و عملکرد دفتر</p></div>
         <div class="hero-emblem"><img src="logo-khaneh-sefid.png" alt="لوگوی املاک خانه سفید"></div>
@@ -89,6 +94,7 @@
         <button class="workspace-card card-coop" data-shortcut-tab="requests"><span class="workspace-icon">⇄</span><b>درخواست همکاری</b><small>همکاری بین مشاوران</small><span class="workspace-arrow">←</span></button>
         <button class="workspace-card card-rank" data-shortcut-tab="reports"><span class="workspace-icon">▥</span><b>تابلوی عملکرد</b><small>رتبه‌بندی ماهانه مشاوران</small><span class="workspace-arrow">←</span></button>
       </div>
+      <section class="team-directory"><h3>دفتر تماس مشاوران</h3><p class="muted">برای تماس با همکار، شماره را لمس کنید.</p><div id="teamDirectory" class="list"><p class="muted">در حال دریافت فهرست همکاران…</p></div></section>
       <h3 class="section-caption">خلاصه فعالیت هفتگی</h3>
       <div id="stats" class="cards"></div>
       <section id="officeBankAccounts" class="bank-account-section">
@@ -109,6 +115,7 @@
         <label>نام مشتری<input name="customer_name" required></label>
         <label>شماره تماس<input name="phone" placeholder="۰۹۱۲..."></label>
         <label>منبع<select name="source"><option value="phone">تلفنی</option><option value="walk_in">حضوری</option><option value="referral">معرفی</option></select></label>
+        <label>منبع فایل<select name="lead_source"><option value="office_visit">مراجعه حضوری</option><option value="divar">اپلیکیشن دیوار</option><option value="other">سایر منابع</option></select></label>
         <label>گروه معامله<select name="deal_group"><option>رهن و اجاره</option><option>خرید و فروش</option><option>اداری تجاری</option><option>پیش‌فروش</option></select></label>
         <label>درخواست مشتری<input name="requirement" placeholder="مثلاً ۲ خوابه"></label>
         <label>بودجه / شرایط<input name="budget" placeholder="مثلاً تا ۵ میلیارد"></label>
@@ -128,7 +135,7 @@
     <section id="files" class="hidden">
       <h2>بانک فایل‌ها</h2>
       <form id="fileForm" class="form">
-        <label>عنوان فایل<input name="title" required></label>
+        <label>عنوان فایل (اختیاری)<input name="title" placeholder="در صورت خالی بودن، خودکار ساخته می‌شود"></label>
         <label>گروه معامله<select name="deal_group"><option>رهن و اجاره</option><option>خرید و فروش</option><option>اداری تجاری</option><option>پیش‌فروش</option></select></label>
         <label>دسته‌بندی<select name="category"><option value="آپارتمان">آپارتمان</option><option value="ویلا">ویلا</option><option value="کلنگی">کلنگی</option><option value="زمین">زمین</option><option value="مغازه">مغازه</option><option value="اداری">اداری</option><option value="سایر">سایر</option></select></label>
         <label>محله / محدوده<input name="area" required></label>
@@ -176,6 +183,13 @@
       <h3>تالار افتخار · سه نفر برتر ماه</h3><div id="honorMonthly" class="honor-grid"></div>
       <h3>قهرمان سال</h3><div id="honorYearly" class="honor-grid yearly"></div>
       <div id="reportList" class="list"></div>
+    </section>
+
+    <section id="internalFiles" class="hidden">
+      <h2>مدیریت فایل‌ها · مدیر داخلی خانه سفید</h2>
+      <p class="muted">ثبت فایل حضوری یا دریافتی از دیوار، ویرایش، حذف و ارجاع به مشاوران از بخش بانک فایل انجام می‌شود. دسترسی مالی و بایگانی محرمانه مدیر اصلی در این نقش فعال نیست.</p>
+      <button type="button" class="primary" data-shortcut-tab="files">ورود به بانک فایل و ثبت / ارجاع</button>
+      <div id="internalManagerHelp" class="muted">فایل‌های ثبت‌شده با این حساب به‌صورت مشترک در بانک فایل قرار می‌گیرند.</div>
     </section>
 
     <section id="users" class="hidden">
@@ -256,7 +270,7 @@
       </div>
       <div id="adminView-users" class="admin-view hidden">
         <h3>افزودن مشاور جدید</h3><form id="adminCreateUserForm" class="form"><label>نام و نام خانوادگی<input name="full_name" required></label><label>ایمیل ورود<input name="email" type="email" required></label><label>رمز اولیه (حداقل ۶ کاراکتر)<input name="password" type="password" minlength="6" required></label><button class="primary span2">ایجاد حساب مشاور</button><p class="muted span2">ایجاد حساب از مسیر امن سرور انجام می‌شود؛ تابع admin-create-user باید در Supabase مستقر شود.</p></form>
-        <h3>کاربران</h3><div class="form filter-form"><label style="margin:0">جستجو<input id="userSearch"></label><label style="margin:0">نقش<select id="roleFilter"><option value="">همه</option><option value="admin">مدیر</option><option value="agent">مشاور</option></select></label><button id="refreshUsers" type="button" class="ghost-btn-dark">به‌روزرسانی</button></div><div id="userList" class="list"></div>
+        <h3>کاربران</h3><div class="form filter-form"><label style="margin:0">جستجو<input id="userSearch"></label><label style="margin:0">نقش<select id="roleFilter"><option value="">همه</option><option value="admin">مدیر اصلی</option><option value="internal_manager">مدیر داخلی</option><option value="agent">مشاور</option></select></label><button id="refreshUsers" type="button" class="ghost-btn-dark">به‌روزرسانی</button></div><div id="userList" class="list"></div>
       </div>
     </section>
 
