@@ -420,3 +420,50 @@ a.tel{color:var(--primary-2); font-weight:600; text-decoration:none; border-bott
 .manager-folders{border:1px solid #d8c69a;border-radius:17px;padding:12px;background:linear-gradient(145deg,#fffdf7,#f3eee1);margin-bottom:20px}
 .manager-folders button{background:linear-gradient(145deg,#fff,#f8f2e4);border-color:#e5d7b6}
 .manager-folders button>span{background:#f1e4c4;color:#80602b}
+
+/* خانه سفید: پوسته سرمه‌ای و طلایی */
+:root{
+  --bg:#081321;
+  --surface:#101f31;
+  --primary:#d5b36a;
+  --primary-2:#c6a45a;
+  --primary-3:#ebd18f;
+  --accent:#e0bf73;
+  --text:#f4f0e6;
+  --muted:#b7c0ca;
+  --border:#344256;
+  --danger:#d86b6b;
+  --danger-bg:#482b32;
+  --success:#4b9b78;
+  --warn-bg:#493d25;
+  --shadow:0 1px 2px #0005,0 8px 24px #0003;
+  --shadow-hover:0 4px 28px #0006;
+}
+body{background:radial-gradient(1000px 550px at 100% -10%,#1b3047 0%,transparent 62%),radial-gradient(900px 500px at -10% 110%,#17283a 0%,transparent 58%),var(--bg);color:var(--text)}
+h2,h3{color:var(--primary)}
+article,.card,.workspace-card,.admin-subnav button,.login-card,.modal-card,.notif-panel{background:var(--surface);color:var(--text);border-color:var(--border)}
+input,select,textarea{background:#0b1828;color:var(--text);border-color:var(--border)}
+input::placeholder,textarea::placeholder{color:#8794a5}
+button.primary,.primary{background:linear-gradient(135deg,#d9bb78,#a98642);color:#111a25}
+button.ghost-btn-dark,.ghost-btn-dark{background:#1b2b40;color:#e5c77e;border-color:#536078}
+.badge{background:#3a3325;color:#f0d48e}
+.modal{background:#020812c9}
+.modal-card{max-height:90vh;overflow:auto}
+.tel{color:#f0cd7a;text-decoration:underline;text-underline-offset:3px;font-weight:700}
+
+/* Bank transfer panel */
+.bank-account-section{margin:22px 0;padding:16px;border:1px solid #806b43;border-radius:18px;background:linear-gradient(145deg,#13243a,#0d1b2c)}
+.bank-account-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.bank-account-grid article{padding:14px;border:1px solid #8e7546;border-radius:14px;background:linear-gradient(145deg,#192c43,#101d2e)}
+.bank-account-grid b{color:#e8c879}.bank-account-grid small{display:block;color:#bdc7d2;margin-top:8px}.bank-card-number{font-weight:800;letter-spacing:1px;margin-top:10px;color:#fff0c7}
+@media(max-width:620px){.bank-account-grid{grid-template-columns:1fr}}
+
+/* دکمه‌های کپی اطلاعات بانکی */
+.bank-copy-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;min-width:0}
+.bank-copy-row .bank-card-number,.bank-copy-row small{overflow-wrap:anywhere;direction:ltr;text-align:left;min-width:0}
+.bank-copy-btn{flex:0 0 auto;border:1px solid #c5a45c;border-radius:8px;background:#263b53;color:#f5d98d;padding:7px 10px;font-size:12px;font-weight:700;cursor:pointer}
+.bank-copy-btn:active{transform:scale(.97)}
+@media(max-width:620px){.bank-copy-row{gap:6px}.bank-copy-btn{padding:7px 8px}}
+
+/* فرم‌های تخصصی بایگانی مدیر */
+.manager-archive-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:100%}.manager-archive-fields label,.manager-archive-search{display:flex;flex-direction:column;gap:6px}.manager-archive-search{margin:16px 0}.manager-archive-record{padding:14px;border:1px solid var(--border,#ddd);border-radius:14px;margin:10px 0;background:var(--card,#fff)}.archive-phones{margin:8px 0;display:flex;gap:12px;flex-wrap:wrap;direction:ltr;justify-content:flex-end}.archive-data-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}.archive-data-grid span{display:flex;flex-direction:column;padding:7px;background:rgba(127,127,127,.08);border-radius:8px;min-width:0}.archive-data-grid small{opacity:.7}.archive-data-grid b{overflow-wrap:anywhere}.manager-archive-form{padding:12px;border:1px solid var(--border,#ddd);border-radius:14px}@media(max-width:600px){.manager-archive-fields,.archive-data-grid{grid-template-columns:1fr}}
