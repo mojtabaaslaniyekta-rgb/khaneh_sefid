@@ -20,7 +20,11 @@ const tel = (n, label=null) => { const raw=String(n ?? "").trim(); const normali
 const MOJTABA_ID = "8424b8c5-a198-4478-a5fe-225e9b22b8fb";
 const SULEYMANI_ID = "fd9b4580-05cf-4a81-b70c-caebd1cb19cc";
 const isSoleymani = () => user?.id === SULEYMANI_ID && admin();
-const OFFICE_BANK_DETAILS = window.OFFICE_BANK_DETAILS || { blue:{card:"",iban:""}, melli:{card:"",iban:""}, mellat:{card:"",iban:""} };
+const OFFICE_BANK_DETAILS = window.OFFICE_BANK_DETAILS || {
+  blue:{card:"6219861907512726",iban:"IR470560611828005155780501"},
+  melli:{card:"6037997218399997",iban:"IR100170000000207530356007"},
+  mellat:{card:"6104337182777944",iban:"IR040120010000001782591078"}
+};
 const bankDigits = value => String(value || "").replace(/[^0-9]/g, "");
 const formatCard = value => bankDigits(value).replace(/(\d{4})(?=\d)/g, "$1-");
 const formatIban = value => { const raw=String(value||"").replace(/[^a-zA-Z0-9]/g, "").toUpperCase(); return raw.replace(/(.{4})/g, "$1-").replace(/-$/, ""); };
@@ -641,8 +645,8 @@ async function loadPublicHonors(){
  const rows=data||[], medal=['🥇','🥈','🥉'];
  const month=rows.filter(x=>x.monthly_rank&&Number(x.monthly_rank)<=3).sort((a,b)=>a.monthly_rank-b.monthly_rank);
  const year=rows.filter(x=>Number(x.yearly_rank)===1);
- $('#honorMonthly').innerHTML=month.map((x,i)=>`<article class="performance-card"><b>${medal[i]} ${esc(x.consultant_name)}</b><small>رتبه ${x.monthly_rank} ماه جاری</small></article>`).join('')||'<p class="muted">هنوز واریزی تأییدشده‌ای برای ماه جاری ثبت نشده است.</p>';
- $('#honorYearly').innerHTML=year.map(x=>`<article class="performance-card"><b>🏆 ${esc(x.consultant_name)}</b><small>قهرمان سال بر اساس مجموع واریزی‌های تأییدشده</small></article>`).join('')||'<p class="muted">قهرمان سال پس از ثبت و تأیید واریزی مشخص می‌شود.</p>';
+ $('#honorMonthly').innerHTML=month.map((x,i)=>`<article class="honor-podium rank-${i+1}"><div class="honor-medal" aria-label="مدال رتبه ${i+1}">${medal[i]}</div><div class="honor-place">${['اول','دوم','سوم'][i]} ماه</div><b>${esc(x.consultant_name)}</b><small>رتبه ${x.monthly_rank} · بر اساس واریزی تأییدشده</small><div class="podium-step"><span>${i+1}</span></div></article>`).join('')||'<p class="muted">هنوز واریزی تأییدشده‌ای برای ماه جاری ثبت نشده است.</p>';
+ $('#honorYearly').innerHTML=year.map(x=>`<article class="year-champion"><div class="champion-cup" aria-hidden="true">🏆</div><div><span class="champion-kicker">قهرمان سال</span><b>${esc(x.consultant_name)}</b><small>بر پایه مجموع واریزی‌های تأییدشده از ابتدای سال</small></div></article>`).join('')||'<p class="muted">قهرمان سال پس از ثبت و تأیید واریزی مشخص می‌شود.</p>';
 }
 $('#reportMonth')?.addEventListener('change', reports);
 $('#exportCsv').onclick = () => {
