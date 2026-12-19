@@ -421,74 +421,41 @@ a.tel{color:var(--primary-2); font-weight:600; text-decoration:none; border-bott
 .manager-folders button{background:linear-gradient(145deg,#fff,#f8f2e4);border-color:#e5d7b6}
 .manager-folders button>span{background:#f1e4c4;color:#80602b}
 
-/* نمایش روشن و هماهنگ با زمینه قبلی */
-.bank-account-section{margin:22px 0;padding:16px;border:1px solid var(--border);border-radius:18px;background:linear-gradient(145deg,#fff,#f4f7f3)}
+/* تم روشن اصلی؛ رنگ طلایی فقط برای جزئیات افتخار */
+.modal-card{max-height:90vh;overflow:auto}
+.tel{color:#17634b;text-decoration:underline;text-underline-offset:3px;font-weight:700}
+
+/* کارت‌های اطلاعات بانکی در زمینه روشن */
+.bank-account-section{margin:22px 0;padding:16px;border:1px solid #dfe7df;border-radius:18px;background:linear-gradient(145deg,#fff,#f2f7f2)}
 .bank-account-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-.bank-account-grid article{padding:14px;border:1px solid #dfe7df;border-radius:14px;background:#fff;color:var(--text)}
-.bank-account-grid b{color:var(--primary)}
-.bank-account-grid small{display:block;color:var(--muted);margin-top:8px}
-.bank-card-number{font-weight:800;letter-spacing:1px;margin-top:10px;color:var(--primary)}
+.bank-account-grid article{padding:14px;border:1px solid #dfe7df;border-radius:14px;background:#fff;color:var(--text);box-shadow:0 4px 14px #153d2a0b}
+.bank-account-grid b{color:var(--primary)}.bank-account-grid small{display:block;color:var(--muted);margin-top:8px}.bank-card-number{font-weight:800;letter-spacing:1px;margin-top:10px;color:var(--text)}
+@media(max-width:620px){.bank-account-grid{grid-template-columns:1fr}}
+
+/* دکمه‌های کپی اطلاعات بانکی */
 .bank-copy-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;min-width:0}
 .bank-copy-row .bank-card-number,.bank-copy-row small{overflow-wrap:anywhere;direction:ltr;text-align:left;min-width:0}
-.bank-copy-btn{flex:0 0 auto;border:1px solid #cbd9cf;border-radius:8px;background:#edf4ef;color:#174b39;padding:7px 10px;font-size:12px;font-weight:700;cursor:pointer}
+.bank-copy-btn{flex:0 0 auto;border:1px solid #c5a45c;border-radius:8px;background:#eef5ef;color:#174d3d;padding:7px 10px;font-size:12px;font-weight:700;cursor:pointer}
 .bank-copy-btn:active{transform:scale(.97)}
-@media(max-width:620px){.bank-account-grid{grid-template-columns:1fr}.bank-copy-row{gap:6px}.bank-copy-btn{padding:7px 8px}}
+@media(max-width:620px){.bank-copy-row{gap:6px}.bank-copy-btn{padding:7px 8px}}
 
-/* تالار افتخار به‌صورت کارت‌های رتبه‌بندی */
-.honor-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0 20px}
-.honor-grid.yearly{grid-template-columns:minmax(0,1fr)}
-.honor-grid .performance-card{margin:0;min-height:112px;display:flex;flex-direction:column;justify-content:center;gap:8px;text-align:center;background:linear-gradient(145deg,#fff,#f4f8f5);border:1px solid #dce8df}
-.honor-grid .performance-card b{font-size:16px;color:var(--primary)}
-.honor-grid .performance-card small{font-size:12px;color:var(--muted)}
+/* فرم‌های تخصصی بایگانی مدیر */
+.manager-archive-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:100%}.manager-archive-fields label,.manager-archive-search{display:flex;flex-direction:column;gap:6px}.manager-archive-search{margin:16px 0}.manager-archive-record{padding:14px;border:1px solid var(--border,#ddd);border-radius:14px;margin:10px 0;background:var(--card,#fff)}.archive-phones{margin:8px 0;display:flex;gap:12px;flex-wrap:wrap;direction:ltr;justify-content:flex-end}.archive-data-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}.archive-data-grid span{display:flex;flex-direction:column;padding:7px;background:rgba(127,127,127,.08);border-radius:8px;min-width:0}.archive-data-grid small{opacity:.7}.archive-data-grid b{overflow-wrap:anywhere}.manager-archive-form{padding:12px;border:1px solid var(--border,#ddd);border-radius:14px}@media(max-width:600px){.manager-archive-fields,.archive-data-grid{grid-template-columns:1fr}}
 
-/* زونکن‌های اختصاصی مدیریت */
-.manager-folders{border:1px solid #dce5dc;border-radius:17px;padding:12px;background:linear-gradient(145deg,#fff,#f3f7f3);margin:12px 0 20px}
-.manager-folders button{background:#fff;border-color:#dfe7df;color:var(--text)}
-.manager-folders button>span{background:#e8f2eb;color:#1d654d}
-.manager-folders button b{color:var(--primary)}
-.manager-archive-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;width:100%}
-.manager-archive-fields label,.manager-archive-search{display:flex;flex-direction:column;gap:6px}
-.manager-archive-search{margin:16px 0}
-.manager-archive-record{padding:14px;border:1px solid var(--border);border-radius:14px;margin:10px 0;background:#fff}
-.archive-phones{margin:8px 0;display:flex;gap:12px;flex-wrap:wrap;direction:ltr;justify-content:flex-end}
-.archive-data-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:10px 0}
-.archive-data-grid span{display:flex;flex-direction:column;padding:7px;background:#f4f7f4;border-radius:8px;min-width:0}
-.archive-data-grid small{opacity:.7}.archive-data-grid b{overflow-wrap:anywhere}
-.manager-archive-form{padding:12px;border:1px solid var(--border);border-radius:14px}
-@media(max-width:600px){.manager-archive-fields,.archive-data-grid{grid-template-columns:1fr}.honor-grid{grid-template-columns:1fr}.honor-grid.yearly{grid-template-columns:1fr}}
+/* زونکن‌های سه‌بعدی واقعی با زمینه روشن */
+.manager-folders{border:1px solid #dce5dc;border-radius:18px;padding:16px;background:linear-gradient(145deg,#fbfdfb,#eef4ef);margin:8px 0 22px;perspective:1000px}
+.manager-folders .folder-3d{position:relative;isolation:isolate;min-height:132px;padding:16px 14px 14px 22px;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:5px;text-align:right;white-space:normal;overflow:visible;border:1px solid #c8d8cc;border-inline-start:8px solid #3c8064;border-radius:7px 13px 13px 7px;background:linear-gradient(110deg,#e8f2eb 0%,#fff 22%,#f6faf6 100%);box-shadow:inset 3px 0 5px #fff,0 7px 0 #cbd9ce,0 10px 18px #183e291a;transform:rotateY(-5deg);transition:transform .18s,box-shadow .18s}
+.manager-folders .folder-3d:before{content:"";position:absolute;z-index:-1;top:-9px;right:13px;width:62px;height:13px;border:1px solid #c8d8cc;border-bottom:0;border-radius:7px 7px 0 0;background:#e8f2eb}
+.manager-folders .folder-3d:after{content:"";position:absolute;inset:5px 5px 5px auto;width:5px;border-radius:4px;background:#d3e2d7;box-shadow:-2px 0 4px #315b3b18}
+.manager-folders .folder-3d:hover{transform:translateY(-4px) rotateY(-2deg);box-shadow:inset 3px 0 5px #fff,0 9px 0 #cbd9ce,0 16px 24px #183e2925}
+.manager-folders .folder-3d>span{display:grid;place-items:center;width:34px;height:34px;margin-bottom:4px;border-radius:9px;background:#dcece0;color:#246246;font-size:20px}
+.manager-folders .folder-3d b{font-size:13px;color:#234b37}.manager-folders .folder-3d small{font-size:10px;color:#6b7d72}
+.manager-folders .folder-3d:focus-visible{outline:3px solid #6da984;outline-offset:3px}
+@media(max-width:520px){.manager-folders{gap:12px}.manager-folders .folder-3d{min-height:120px;padding:13px 10px 12px 16px}}
 
-/* تالار افتخار: سکوهای سه‌رتبه با مدال‌های سه‌رنگ */
-#honorMonthly.honor-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:14px;padding:14px 4px 8px}
-#honorMonthly .honor-podium{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;min-width:0;padding:16px 10px 0;text-align:center;border:1px solid #e3e7e1;border-radius:17px 17px 7px 7px;background:linear-gradient(180deg,#fff,#f6f8f5);box-shadow:0 8px 18px #18382a12;overflow:hidden}
-#honorMonthly .honor-podium.rank-1{min-height:218px;border-color:#e4c66d;background:linear-gradient(180deg,#fffdf4,#fff7df);transform:translateY(-8px)}
-#honorMonthly .honor-podium.rank-2{min-height:194px;border-color:#cbd2d5}
-#honorMonthly .honor-podium.rank-3{min-height:178px;border-color:#d6ad88}
-.honor-medal{display:grid;place-items:center;width:58px;height:58px;border-radius:50%;font-size:35px;background:radial-gradient(circle at 35% 25%,#fff 0 8%,#fff8 9% 18%,transparent 19%),linear-gradient(145deg,#fff,#f4f1e7);box-shadow:0 4px 12px #1b332522}
-.rank-1 .honor-medal{box-shadow:0 0 0 4px #f4d77d55,0 5px 15px #8c691c2a}
-.rank-2 .honor-medal{box-shadow:0 0 0 4px #cbd2d555,0 5px 15px #5d68702a}
-.rank-3 .honor-medal{box-shadow:0 0 0 4px #d6ad8855,0 5px 15px #81502a2a}
-.honor-place{font-size:12px;font-weight:800;color:#866321}
-.honor-podium b{font-size:15px;overflow-wrap:anywhere;color:var(--primary)}
-.honor-podium small{font-size:10px;color:var(--muted)}
-.podium-step{display:grid;place-items:center;width:100%;height:34px;margin-top:auto;border-radius:8px 8px 0 0;color:#fff;font-weight:800;background:linear-gradient(90deg,#bd8d28,#e7c66d)}
-.rank-2 .podium-step{background:linear-gradient(90deg,#89949a,#cbd1d4)}
-.rank-3 .podium-step{background:linear-gradient(90deg,#a66c3f,#d5a176)}
-#honorYearly .year-champion{display:flex;align-items:center;justify-content:center;gap:22px;max-width:620px;min-height:150px;margin:12px auto 22px;padding:22px 30px;border:1px solid #e2c36d;border-radius:22px;background:radial-gradient(circle at 15% 20%,#fff 0 3px,transparent 4px),linear-gradient(135deg,#fffdf5,#fff4d2);box-shadow:0 12px 28px #80601b1c;text-align:right}
-.champion-cup{display:grid;place-items:center;flex:0 0 92px;width:92px;height:92px;border-radius:25px;background:linear-gradient(145deg,#fff,#f6e5ad);font-size:58px;filter:drop-shadow(0 5px 5px #8b671d35)}
-.year-champion>div:last-child{display:flex;flex-direction:column;gap:5px}
-.champion-kicker{font-size:12px;font-weight:800;color:#9a701e}
-.year-champion b{font-size:21px;color:#604817}
-.year-champion small{font-size:12px;color:#76694e}
-
-/* زونکن سه‌بعدی روی زمینه روشن */
-.manager-folders{perspective:1000px;background:transparent;border:0;padding:10px 4px 18px;gap:18px}
-.manager-folders button{position:relative;isolation:isolate;overflow:visible;min-height:132px;padding:18px 15px 14px 18px;margin-inline-start:8px;border:1px solid #d5dfd8;border-radius:5px 13px 13px 5px;background:linear-gradient(135deg,#fff 0%,#f2f6f2 72%,#e5ece6 100%);box-shadow:5px 7px 0 #d9e0da,8px 12px 18px #18382a18;transform:rotateY(-7deg);transform-style:preserve-3d;transition:transform .2s,box-shadow .2s}
-.manager-folders button:before{content:"";position:absolute;z-index:-1;top:7px;bottom:7px;right:-9px;width:9px;border-radius:0 4px 4px 0;background:linear-gradient(90deg,#d0d9d1,#aebdb1);transform:skewY(0deg)}
-.manager-folders button:after{content:"";position:absolute;top:-7px;right:13px;width:48px;height:10px;border:1px solid #d5dfd8;border-bottom:0;border-radius:7px 7px 0 0;background:#f8faf8}
-.manager-folders button:hover{transform:translateY(-5px) rotateY(-3deg);box-shadow:5px 9px 0 #d9e0da,10px 17px 22px #18382a20}
-.manager-folders button>span{width:39px;height:39px;border-radius:10px;background:linear-gradient(145deg,#e5f1e8,#cfe2d4);box-shadow:inset 0 1px #fff;color:#236548;font-size:22px}
-.manager-folders button b{font-size:13px;color:#214b38}
-.manager-folders button small{font-size:10px;color:#718177}
-.manager-folders button.active{background:linear-gradient(135deg,#e8f4eb,#d6e8db);border-color:#9bbda5;color:#1b5035;box-shadow:5px 7px 0 #b8cdbd,8px 12px 18px #18382a18}
-.manager-folders button.active:before{background:linear-gradient(90deg,#a9c5b0,#83a98e)}
-@media(max-width:600px){#honorMonthly.honor-grid{gap:7px;padding-inline:0}#honorMonthly .honor-podium{padding:12px 5px 0;min-height:158px}#honorMonthly .honor-podium.rank-1{min-height:180px}#honorMonthly .honor-podium.rank-2{min-height:168px}#honorMonthly .honor-podium.rank-3{min-height:154px}.honor-medal{width:44px;height:44px;font-size:28px}.honor-podium b{font-size:12px}.honor-podium small{font-size:9px}.year-champion{gap:12px!important;padding:16px!important}.champion-cup{flex-basis:68px;width:68px;height:68px;font-size:43px}.year-champion b{font-size:17px}}
+/* تالار افتخار و سکوهای مدال */
+.honor-grid{display:flex;align-items:flex-end;justify-content:center;gap:14px;min-height:190px;margin:12px 0 24px;padding:14px;border-radius:18px;background:linear-gradient(145deg,#fff,#f4f7f3);border:1px solid #e1e8e1}
+.podium-place{width:min(30%,190px);min-width:0;text-align:center;padding:10px 8px 0;border-radius:14px 14px 8px 8px;background:#fff;box-shadow:0 4px 16px #173c2810;border:1px solid #e5e9e4;display:flex;flex-direction:column;align-items:center;gap:5px}
+.podium-place b{font-size:13px;color:#244b37;overflow-wrap:anywhere}.podium-place small{font-size:10px;color:var(--muted)}.podium-medal{font-size:30px;line-height:1.2}.podium-step{display:grid;place-items:center;width:100%;margin-top:7px;border-radius:8px 8px 0 0;font-size:22px;font-weight:800;color:#fff}.podium-1 .podium-step{height:76px;background:linear-gradient(160deg,#d9b64e,#b58a25)}.podium-2 .podium-step{height:58px;background:linear-gradient(160deg,#c9d0d2,#89969b)}.podium-3 .podium-step{height:44px;background:linear-gradient(160deg,#c98c5d,#9c5e36)}
+.yearly{min-height:0;align-items:stretch}.year-champion{width:100%;display:flex;align-items:center;justify-content:center;gap:16px;padding:18px;border:1px solid #e6d39a;border-radius:18px;background:linear-gradient(120deg,#fffdf4,#fff);box-shadow:0 8px 22px #9a78201a}.champion-cup{font-size:54px;filter:drop-shadow(0 3px 3px #8c6a2530)}.year-champion div:last-child{display:flex;flex-direction:column;gap:3px}.year-champion small{color:#98752c;font-weight:700}.year-champion b{font-size:18px;color:#31543d}.year-champion span{font-size:11px;color:var(--muted)}
+@media(max-width:520px){.honor-grid{gap:7px;padding:8px}.podium-place{width:33%;padding:8px 4px 0}.podium-medal{font-size:25px}.podium-place b{font-size:11px}.year-champion{padding:14px}.champion-cup{font-size:44px}}
