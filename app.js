@@ -824,18 +824,16 @@ $('#runAdminReport')?.addEventListener('click',runAdminPerformance);
 
 
 // ============================================
-// فرم‌های تخصصی ۱۳ زونکن مدیر
+// فرم‌های تخصصی ۸ زونکن مدیر
 const MANAGER_FOLDER_FIELDS = {
   1:[['name','نام و نام خانوادگی'],['phone1','شماره تلفن اول','tel'],['phone2','شماره تلفن دوم','tel'],['job','شغل'],['address','نشانی']],
-  2:[['owner','نام مالک'],['phone1','تلفن اول مالک','tel'],['phone2','تلفن دوم مالک','tel'],['area','متراژ (متر)','number'],['bedrooms','تعداد خواب','number'],['floor','طبقه','number'],['tower','نام برج'],['unit_no','شماره واحد'],['price','قیمت فروش (تومان)','number'],['address','نشانی / محله']],
-  3:[['owner','نام مالک'],['phone1','تلفن اول مالک','tel'],['phone2','تلفن دوم مالک','tel'],['area','متراژ (متر)','number'],['bedrooms','تعداد خواب','number'],['floor','طبقه','number'],['tower','نام برج'],['deposit','مبلغ رهن (تومان)','number'],['rent','اجاره ماهانه (تومان)','number'],['address','نشانی / محله']],
-  4:[['owner','نام مالک / نماینده'],['phone1','تلفن اول','tel'],['phone2','تلفن دوم','tel'],['property_type','نوع ملک (اداری یا تجاری)'],['area','متراژ (متر)','number'],['floor','طبقه','number'],['frontage','برِ مغازه / عرض'],['tower','نام برج / مجتمع'],['price','قیمت فروش (تومان)','number'],['deposit','رهن (تومان)','number'],['rent','اجاره ماهانه (تومان)','number'],['address','نشانی']],
-  5:[['builder','نام سازنده'],['phone1','تلفن اول سازنده','tel'],['phone2','تلفن دوم سازنده','tel'],['project','نام پروژه'],['area','متراژ واحد (متر)','number'],['bedrooms','تعداد خواب','number'],['floor','طبقه'],['delivery','زمان تحویل'],['price','قیمت کل (تومان)','number'],['payment','شرایط پرداخت'],['address','نشانی پروژه']],
-  6:[['name','نام متقاضی خرید'],['phone1','تلفن اول','tel'],['phone2','تلفن دوم','tel'],['budget','حداکثر بودجه (تومان)','number'],['area','متراژ موردنظر (متر)','number'],['bedrooms','تعداد خواب','number'],['floor','طبقه موردنظر'],['areas','مناطق موردنظر'],['property_type','نوع ملک']],
-  7:[['name','نام متقاضی اجاره'],['phone1','تلفن اول','tel'],['phone2','تلفن دوم','tel'],['deposit','بودجه رهن (تومان)','number'],['rent','بودجه اجاره ماهانه (تومان)','number'],['area','متراژ موردنظر (متر)','number'],['bedrooms','تعداد خواب','number'],['areas','مناطق موردنظر']],
-
-  9:[['tenant','نام مستأجر'],['owner','نام موجر'],['phone1','تلفن اول','tel'],['phone2','تلفن دوم','tel'],['address','نشانی ملک'],['area','متراژ (متر)','number'],['deposit','مبلغ رهن (تومان)','number'],['rent','اجاره ماهانه (تومان)','number'],['contract_date','تاریخ قرارداد'],['end_date','تاریخ پایان قرارداد'],['reminder_date','تاریخ یادآوری']],
-
+  2:[['owner','نام مالک'],['phone1','تلفن مالک','tel'],['phone2','تلفن دوم مالک','tel'],['tower','نام برج'],['unit_no','شماره واحد'],['area','متراژ (متر)','number'],['bedrooms','تعداد خواب','number'],['floor','طبقه','number'],['price','قیمت فروش (تومان)','number'],['address','نشانی / محله']],
+  3:[['owner','نام مالک'],['phone1','تلفن مالک','tel'],['phone2','تلفن دوم مالک','tel'],['land_type','نوع زمین'],['area','متراژ (متر)','number'],['frontage','عرض بر'],['price','قیمت فروش (تومان)','number'],['address','نشانی / موقعیت']],
+  4:[['owner','نام مالک / نماینده'],['phone1','تلفن اول','tel'],['phone2','تلفن دوم','tel'],['tower','نام ساختمان'],['area','متراژ (متر)','number'],['floor','طبقه','number'],['office_type','نوع دفتر کار'],['price','قیمت فروش (تومان)','number'],['address','نشانی']],
+  5:[['owner','نام مالک'],['phone1','تلفن اول','tel'],['phone2','تلفن دوم','tel'],['shop_type','نوع مغازه'],['area','متراژ (متر)','number'],['frontage','عرض بر'],['floor','طبقه / موقعیت'],['price','قیمت فروش (تومان)','number'],['address','نشانی']],
+  6:[['owner','نام مالک'],['phone1','تلفن اول','tel'],['phone2','تلفن دوم','tel'],['land_area','مساحت زمین (متر)','number'],['built_area','زیربنای موجود (متر)','number'],['width','عرض ملک'],['price','قیمت فروش (تومان)','number'],['address','نشانی']],
+  7:[['owner','نام مالک'],['phone1','تلفن اول مالک','tel'],['phone2','تلفن دوم مالک','tel'],['tower','نام برج'],['unit_no','شماره واحد'],['area','متراژ (متر)','number'],['bedrooms','تعداد خواب','number'],['floor','طبقه','number'],['deposit','مبلغ رهن (تومان)','number'],['rent','اجاره ماهانه (تومان)','number'],['address','نشانی / محله']],
+  9:[['tenant','نام مستأجر'],['owner','نام موجر'],['phone1','تلفن اول','tel'],['phone2','تلفن دوم','tel'],['address','نشانی ملک'],['area','متراژ (متر)','number'],['deposit','مبلغ رهن (تومان)','number'],['rent','اجاره ماهانه (تومان)','number'],['contract_date','تاریخ قرارداد','date'],['end_date','تاریخ پایان قرارداد','date'],['reminder_date','تاریخ یادآوری','date']]
 };
 const managerArchiveCache = new Map();
 const managerField = (key,label,type='text') => `<label>${esc(label)}<input name="${key}" type="${type}" ${type==='number'?'min="0" step="any"':''} ${type==='tel'?'inputmode="tel"':''}></label>`;
@@ -851,11 +849,13 @@ document.addEventListener('click', e => {
  const b=e.target.closest('[data-folder-view]'); if(!b)return;
  if(!admin())return toast('این بایگانی فقط برای مدیر است.');
  const view=b.dataset.folderView;
- if(view==='rentals'&&!isSoleymani())return toast('بایگانی اجاره فقط در اختیار سلیمانی است.');
+ const selectedFolder=Number(b.dataset.folderNo);
+ if(selectedFolder===9&&!isSoleymani())return toast('زونکن قراردادهای اجاره فقط در اختیار سلیمانی است.');
  const panel=$('#managerArchivePanel'); if(!panel)return;
  document.querySelectorAll('.admin-view').forEach(x=>x.classList.add('hidden'));
  document.querySelectorAll('[data-admin-view]').forEach(x=>x.classList.remove('active'));
- const no=Number(b.dataset.folderNo||0);
+ const no=Number(b.dataset.folderNo);
+ if(!Number.isInteger(no)||!MANAGER_FOLDER_FIELDS[no])return toast('شناسه زونکن معتبر نیست.');
  $('#managerArchiveFolder').value=String(no); $('#managerArchiveTitle').textContent=b.querySelector('b')?.textContent||'زونکن مدیر';
  buildManagerArchiveForm(no); clearManagerArchiveForm(); panel.classList.remove('hidden');
  const search=$('#managerArchiveSearch');if(search)search.value=''; loadManagerArchive(no); return;
@@ -879,7 +879,7 @@ $('#managerArchiveCancel')?.addEventListener('click',clearManagerArchiveForm);
 $('#managerArchiveForm')?.addEventListener('submit',async e=>{
  e.preventDefault();if(!admin())return bad('فقط مدیر مجاز است.');const f=e.currentTarget,folderNo=Number($('#managerArchiveFolder').value);
  const data={};(MANAGER_FOLDER_FIELDS[folderNo]||[]).forEach(([k])=>{if(f.elements[k])data[k]=f.elements[k].value.trim();});data.notes=f.elements.notes.value.trim();
- const title=data.name||data.owner||data.builder||data.project||data.tenant||data.title||data.agent||data.property||'پرونده جدید';
+ const title=data.name||data.owner||data.builder||data.project||data.tenant||data.title||data.agent||data.property||data.tower||data.address||'پرونده جدید';
  const payload={folder_no:folderNo,title,reference_no:null,details:data.notes||null,data,created_by:user.id};
  const id=f.elements.archive_id.value;let result;
  if(id)result=await sb.from('manager_archive_items').update({title,details:data.notes||null,data}).eq('id',id);
