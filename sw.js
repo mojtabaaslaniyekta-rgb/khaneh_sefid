@@ -1,4 +1,4 @@
-const CACHE_NAME = "khaneh-sefid-v15-final-8folders-20261219";
+const CACHE_NAME = "khaneh-sefid-v16-8folders-cardsfix-20261219";
 const ASSETS = ["./", "./index.html", "./style.css", "./app.js", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./logo-khaneh-sefid.png", "./bank-accounts.js"];
 self.addEventListener("install", event => {
   self.skipWaiting();
