@@ -181,21 +181,16 @@
     <section id="users" class="hidden">
       <h2>مدیریت دفتر</h2>
       <p class="muted">این بخش فقط برای مدیر فعال است.</p>
-      <h3>بایگانی اختصاصی مدیر · ۱۳ زونکن</h3>
-      <div class="admin-subnav admin-tile-grid manager-folders" aria-label="زونکن‌های اختصاصی مدیر">
-        <button type="button" data-folder-view="clients"><span>☎</span><b>۱. دفتر تلفن</b><small>پرونده و اطلاعات مشتریان</small></button>
-        <button type="button" data-folder-view="properties"><span>▣</span><b>۲. فایل‌های فروش</b><small>واحدهای فروش</small></button>
-        <button type="button" data-folder-view="properties"><span>⌂</span><b>۳. فایل‌های اجاره</b><small>واحدهای رهن و اجاره</small></button>
-        <button type="button" data-folder-view="properties"><span>▤</span><b>۴. اداری و تجاری</b><small>فایل‌های اداری و تجاری</small></button>
-        <button type="button" data-folder-view="properties"><span>▥</span><b>۵. پیش‌فروش</b><small>پروژه‌ها و سازندگان</small></button>
-        <button type="button" data-folder-view="clients"><span>♙</span><b>۶. متقاضیان خرید</b><small>درخواست‌های خرید</small></button>
-        <button type="button" data-folder-view="clients"><span>♧</span><b>۷. متقاضیان اجاره</b><small>درخواست‌های اجاره</small></button>
-        <button type="button" data-folder-view="clients"><span>▧</span><b>۸. پرونده مشتریان</b><small>پیگیری مراحل مشتری</small></button>
-        <button type="button" data-folder-view="rentals"><span>▣</span><b>۹. قراردادهای اجاره</b><small>بایگانی و پیگیری ۱۱ ماهه</small></button>
-        <button type="button" data-folder-view="properties"><span>▦</span><b>۱۰. بانک فایل مدیر</b><small>فایل‌های دریافتی از برج‌ها</small></button>
-        <button type="button" data-folder-view="properties"><span>▧</span><b>۱۱. فایل‌های مشاوران</b><small>فایل‌های ثبت‌شده در دفتر</small></button>
-        <button type="button" data-folder-view="cooperation"><span>⇄</span><b>۱۲. همکاری‌ها</b><small>درخواست‌های بین مشاوران</small></button>
-        <button type="button" data-folder-view="overview"><span>▤</span><b>۱۳. اسناد و پیگیری‌ها</b><small>خلاصه و امور مدیریتی</small></button>
+      <h3>بایگانی اختصاصی مدیر · ۸ زونکن</h3>
+      <div class="admin-subnav admin-tile-grid manager-folders" aria-label="هشت زونکن اختصاصی مدیر">
+        <button type="button" class="folder-3d folder-phone" data-folder-view="archive" data-folder-no="1"><span>☎</span><b>۱. دفتر تلفن</b><small>اطلاعات تماس و نشانی اشخاص</small></button>
+        <button type="button" class="folder-3d folder-apartment" data-folder-view="archive" data-folder-no="2"><span>▣</span><b>۲. فروش آپارتمان</b><small>واحدهای مسکونی آماده فروش</small></button>
+        <button type="button" class="folder-3d folder-land" data-folder-view="archive" data-folder-no="3"><span>▤</span><b>۳. فروش زمین</b><small>زمین و قطعات قابل معامله</small></button>
+        <button type="button" class="folder-3d folder-office" data-folder-view="archive" data-folder-no="4"><span>▥</span><b>۴. فروش دفتر کار</b><small>واحدهای اداری و دفتر کار</small></button>
+        <button type="button" class="folder-3d folder-shop" data-folder-view="archive" data-folder-no="5"><span>▧</span><b>۵. فروش مغازه</b><small>مغازه و واحدهای تجاری</small></button>
+        <button type="button" class="folder-3d folder-old" data-folder-view="archive" data-folder-no="6"><span>⌂</span><b>۶. فروش کلنگی</b><small>املاک کلنگی و قابل تخریب</small></button>
+        <button type="button" class="folder-3d folder-rent" data-folder-view="archive" data-folder-no="7"><span>⌂</span><b>۷. اجاره آپارتمان</b><small>واحدهای مسکونی اجاره‌ای</small></button>
+        <button type="button" class="folder-3d folder-contract" data-folder-view="archive" data-folder-no="9"><span>▣</span><b>۹. قراردادهای اجاره</b><small>بایگانی و پیگیری قراردادها</small></button>
       </div>
       <div id="managerArchivePanel" class="admin-view hidden">
         <h3 id="managerArchiveTitle">زونکن مدیر</h3>
@@ -212,7 +207,7 @@
       </div>
       <div class="admin-subnav admin-tile-grid">
         <button type="button" data-admin-view="overview" class="active"><span>▦</span><b>خلاصه مدیریت</b><small>نمای کلی دفتر</small></button>
-        <button type="button" data-admin-view="properties"><span>▣</span><b>بانک اطلاعات فایل‌ها</b><small>فایل مدیر و مشاوران</small></button>
+        <button type="button" data-admin-view="properties"><span>▣</span><b>فایل‌های مشاوران</b><small>بررسی و ارجاع فایل‌ها</small></button>
         <button type="button" data-admin-view="rentals"><span>⌂</span><b>بایگانی اجاره</b><small>پیگیری قراردادها</small></button>
         <button type="button" data-admin-view="clients"><span>♙</span><b>بررسی مشتریان</b><small>پرونده‌های دفتر</small></button>
         <button type="button" data-admin-view="cooperation"><span>⇄</span><b>پیگیری همکاری‌ها</b><small>درخواست‌های بین مشاوران</small></button>
@@ -221,18 +216,9 @@
       </div>
       <div id="adminView-overview" class="admin-view"><div id="adminStats" class="cards"></div><p class="muted">از زیرمنوها برای بررسی فایل‌ها، قراردادها، مشتریان، همکاری‌ها و عملکرد استفاده کن.</p></div>
       <div id="adminView-properties" class="admin-view hidden">
-        <h3>بانک اختصاصی مدیر</h3>
-        <p class="muted">فایل‌هایی که برج‌ها و سازندگان مستقیماً در اختیار مدیر قرار می‌دهند؛ فقط مدیر به این بانک دسترسی دارد.</p>
-        <form id="managerFileForm" class="form">
-          <label>عنوان فایل<input name="title" required></label><label>گروه معامله<select name="deal_group"><option>رهن و اجاره</option><option>خرید و فروش</option><option>اداری تجاری</option><option>پیش‌فروش</option></select></label>
-          <label>دسته‌بندی<input name="category" placeholder="آپارتمان، تجاری و ..."></label><label>برج / سازنده<input name="source_name" placeholder="نام برج یا سازنده"></label>
-          <label>محله / محدوده<input name="area" required></label><label>متراژ<input name="area_m2" type="number"></label>
-          <label>قیمت یا شرایط<input name="price_text"></label><label>خواب / طبقه<input name="details_short" placeholder="مثلاً ۲ خواب، طبقه ۸"></label>
-          <label class="span2">توضیحات<textarea name="description"></textarea></label><label class="span2">عکس‌های واحد (حداکثر ۴ عکس)<input name="photos" type="file" accept="image/*" multiple></label>
-          <button class="primary span2">ثبت در بانک اختصاصی مدیر</button>
-        </form>
-        <h3>فایل‌های اختصاصی مدیر</h3><div id="managerPropertyList" class="list"></div>
-        <h3>فایل‌های ثبت‌شده مشاوران</h3><div id="adminPropertyList" class="list"></div>
+        <h3>فایل‌های ثبت‌شده مشاوران</h3>
+        <p class="muted">فایل‌های مدیر در زونکن‌های تخصصی بالا نگهداری می‌شوند؛ این قسمت برای بررسی و ارجاع فایل‌های مشاوران است.</p>
+        <div id="adminPropertyList" class="list"></div>
       </div>
       <div id="adminView-rentals" class="admin-view hidden">
         <h3>بایگانی قراردادهای اجاره</h3>
