@@ -512,3 +512,37 @@ a.tel{color:var(--primary-2); font-weight:600; text-decoration:none; border-bott
 #managerArchiveFormPage:not(.hidden)>#managerArchiveBack{display:block;width:min(100%,920px);margin:0 auto}
 #managerArchiveList .manager-archive-card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px;align-items:start}
 #managerArchiveList .manager-archive-record{height:100%;box-sizing:border-box}
+
+
+/* کارت فشرده پرونده‌های ۸ زونکن مدیر */
+#managerArchiveList .manager-archive-card-grid{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr))!important;gap:10px!important;align-items:start!important}
+#managerArchiveList .manager-archive-record{display:flex!important;flex-direction:column!important;gap:7px!important;min-width:0;width:100%;height:auto!important;box-sizing:border-box;padding:11px!important;margin:0!important;border:1px solid var(--border,#344256)!important;border-radius:12px!important;background:var(--surface,#101f31)!important;box-shadow:0 3px 10px #0002!important}
+.manager-archive-card-head{display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0}
+.manager-archive-card-head>b{font-size:14px;line-height:1.5;overflow-wrap:anywhere}
+.manager-archive-type{flex:0 0 auto;font-size:10px;padding:3px 7px;border-radius:20px;background:#493d25;color:#f0d48e}
+#managerArchiveList .archive-phones{margin:0!important;justify-content:flex-start!important;font-size:12px;gap:10px}
+.manager-archive-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px 7px}
+.manager-archive-fact{display:flex;align-items:baseline;gap:5px;min-width:0;padding:4px 6px;border-radius:7px;background:rgba(127,127,127,.09);line-height:1.45}
+.manager-archive-fact small{flex:0 0 auto;font-size:10px;opacity:.72}
+.manager-archive-fact b{min-width:0;font-size:11px;font-weight:700;overflow-wrap:anywhere}
+.manager-archive-fact-wide{grid-column:1/-1}
+.manager-archive-notes{margin:0;font-size:11px;line-height:1.5;white-space:pre-wrap}
+.manager-archive-created{font-size:10px;opacity:.65}
+#managerArchiveList .manager-archive-record .property-photos{margin:2px 0!important;gap:5px!important}
+#managerArchiveList .manager-archive-record .property-photos img{width:58px!important;height:48px!important;border-radius:6px!important}
+#managerArchiveList .manager-archive-record .row-actions{display:flex;gap:6px;margin-top:2px}
+#managerArchiveList .manager-archive-record .row-actions button{padding:6px 10px;font-size:11px}
+.rental-reminder{padding:6px 8px;border-radius:7px;font-size:11px;background:rgba(127,127,127,.12)}
+.rental-reminder.soon{background:#493d25;color:#f0d48e}
+.rental-reminder.overdue{background:#542d32;color:#ffd9dc}
+@media(max-width:620px){#managerArchiveList .manager-archive-card-grid{grid-template-columns:1fr!important}.manager-archive-facts{grid-template-columns:repeat(2,minmax(0,1fr))}.manager-archive-fact{padding:4px}.manager-archive-fact small{font-size:9px}.manager-archive-fact b{font-size:10px}}
+
+
+/* نسخه ۲۸: نمایش آرشیو مدیر دقیقاً با الگوی فهرست فایل‌های مشاوران */
+#managerArchiveList .manager-archive-card-grid{display:block!important}
+#managerArchiveList .manager-archive-record{display:block!important;width:100%!important;height:auto!important;min-width:0!important;margin:0 0 10px!important;padding:16px!important;border:1px solid var(--border)!important;border-radius:14px!important;background:var(--surface)!important;box-shadow:var(--shadow)!important;box-sizing:border-box!important}
+#managerArchiveList .manager-archive-record>b{display:inline-block!important;margin:0 0 5px!important;font-size:14px!important;color:var(--primary)!important}
+#managerArchiveList .manager-archive-record>.muted{display:block!important;margin-top:3px!important;font-size:13px!important;line-height:1.7!important;overflow-wrap:anywhere!important}
+#managerArchiveList .manager-archive-record .row-actions{display:flex!important;gap:6px!important;flex-wrap:wrap!important;margin-top:8px!important}
+#managerArchiveList .manager-archive-record .property-photos{display:flex!important;flex-wrap:wrap!important;gap:8px!important;margin-top:7px!important}
+#managerArchiveList .manager-archive-record .property-photos a{width:72px!important;height:58px!important}
