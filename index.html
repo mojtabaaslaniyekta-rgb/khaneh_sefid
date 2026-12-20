@@ -155,7 +155,7 @@
     <section id="requests" class="hidden">
       <h2>درخواست همکاری بین مشاوران</h2>
       <form id="requestForm" class="form">
-        <label>کد یا نام داخلی مشتری<input name="customer_ref" placeholder="بدون اطلاعات حساس" required></label>
+        <label>نام مشتری<input name="customer_ref" placeholder="نام مشتری" required></label>
         <label>گروه معامله<select name="deal_group"><option>رهن و اجاره</option><option>خرید و فروش</option><option>اداری تجاری</option><option>پیش‌فروش</option></select></label>
         <label>محله<input name="area" required></label>
         <label>متراژ<input name="area_m2"></label>
@@ -168,7 +168,7 @@
 
     <section id="reports" class="hidden">
       <h2>تابلوی عملکرد مشاوران</h2>
-      <p class="muted">رتبه‌بندی ماهانه بر اساس ترکیبی از درآمد ثبت‌شده، بازدید، نشست و قرارداد است. مبلغ درآمد هیچ فردی در این تابلو نمایش داده نمی‌شود.</p>
+      <p class="muted">رتبه‌بندی ماهانه بر اساس مجموع واریزی‌های تأییدشده است. مبلغ واریزی هیچ مشاوری در تابلوی عمومی نمایش داده نمی‌شود.</p>
       <div class="form filter-form">
         <label style="margin:0">ماه ارزیابی<input id="reportMonth" type="month"></label>
         <span id="reportMonthLabel" class="muted"></span>
@@ -256,7 +256,7 @@
         <h3>مبالغ واریزی تأییدشده · ماه و سال</h3><div id="adminHonorReport" class="list"></div>
       </div>
       <div id="adminView-users" class="admin-view hidden">
-        <h3>افزودن مشاور جدید</h3><form id="adminCreateUserForm" class="form"><label>نام و نام خانوادگی<input name="full_name" required></label><label>ایمیل ورود<input name="email" type="email" required></label><label>رمز اولیه (حداقل ۶ کاراکتر)<input name="password" type="password" minlength="6" required></label><button class="primary span2">ایجاد حساب مشاور</button><p class="muted span2">ایجاد حساب از مسیر امن سرور انجام می‌شود؛ تابع admin-create-user باید در Supabase مستقر شود.</p></form>
+        <h3>افزودن مشاور جدید</h3><form id="adminCreateUserForm" class="form"><label>نام و نام خانوادگی<input name="full_name" required></label><label>ایمیل ورود<input name="email" type="email" required></label><label>رمز اولیه (حداقل ۸ کاراکتر)<input name="password" type="password" minlength="8" required></label><button class="primary span2">ایجاد حساب مشاور</button><p class="muted span2">ایجاد حساب از مسیر امن سرور انجام می‌شود؛ تابع admin-create-user باید در Supabase مستقر شود.</p></form>
         <h3>کاربران</h3><div class="form filter-form"><label style="margin:0">جستجو<input id="userSearch"></label><label style="margin:0">نقش<select id="roleFilter"><option value="">همه</option><option value="admin">مدیر</option><option value="agent">مشاور</option><option value="internal_manager">مدیر داخلی</option></select></label><button id="refreshUsers" type="button" class="ghost-btn-dark">به‌روزرسانی</button></div><div id="userList" class="list"></div>
       </div>
     </section>
