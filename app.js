@@ -30,8 +30,8 @@ const OFFICE_BANK_DETAILS = window.OFFICE_BANK_DETAILS || {
   mellat:{card:"6104337182777944",iban:"IR040120010000001782591078"}
 };
 const bankDigits = value => String(value || "").replace(/[^0-9]/g, "");
-const formatCard = value => bankDigits(value).replace(/(\d{4})(?=\d)/g, "$1-");
-const formatIban = value => { const raw=String(value||"").replace(/[^a-zA-Z0-9]/g, "").toUpperCase(); return raw.replace(/(.{4})/g, "$1-").replace(/-$/, ""); };
+const formatCard = value => bankDigits(value).replace(/(\d{4})(?=\d)/g, "$1/");
+const formatIban = value => { const raw=String(value||"").replace(/[^a-zA-Z0-9]/g, "").toUpperCase(); return raw.replace(/(.{4})/g, "$1/").replace(/\/$/, ""); };
 async function copyBankValue(value){
   const raw=String(value||"").replace(/[^a-zA-Z0-9]/g, "").toUpperCase();
   if(!raw) return bad("شماره‌ای برای کپی وجود ندارد.");
@@ -132,7 +132,7 @@ async function enter(authUser) {
   $("#adminTab").classList.toggle("hidden", !canManageFiles());
   document.querySelectorAll('[data-admin-view="rentals"]').forEach(b => b.classList.toggle('hidden', !isSoleymani()));
   if (internalManager()) {
-    document.querySelectorAll('.manager-folders, #managerArchivePanel, [data-admin-view="overview"], [data-admin-view="rentals"], [data-admin-view="clients"], [data-admin-view="performance"], [data-admin-view="users"]').forEach(el=>el.classList.add('hidden'));
+    document.querySelectorAll('.manager-folders, #managerArchivePanel, [data-admin-view="overview"], [data-admin-view="rentals"], [data-admin-view="performance"], [data-admin-view="users"]').forEach(el=>el.classList.add('hidden'));
   } else { document.querySelectorAll('.manager-folders').forEach(el=>el.classList.remove('hidden')); }
   const currentMonth = new Date().toISOString().slice(0,7);
   if ($('#reportMonth')) $('#reportMonth').value = currentMonth;
@@ -504,7 +504,7 @@ $('#fileSearchClear').onclick=()=>{$('#fileSearch').value='';$('#fileCategoryFil
 const editModal=$('#propertyEditModal'), editForm=$('#propertyEditForm');
 function openPropertyEdit(id){ const f=allFiles.find(x=>x.id===id); if(!f)return; if(!canManageFiles()&&f.owner_consultant_id!==user.id)return bad('فقط ثبت‌کننده فایل یا مدیر می‌تواند ویرایش کند.'); for(const k of ['id','title','deal_group','category','area','area_m2','price_text','bedrooms','floor','description']) if(editForm.elements[k]) editForm.elements[k].value=f[k]??''; editModal.classList.remove('hidden'); }
 $('#propertyEditCancel').onclick=()=>editModal.classList.add('hidden');
-editForm.onsubmit=async e=>{e.preventDefault();const id=editForm.elements.id.value;const f=allFiles.find(x=>x.id===id);if(!f||(!admin()&&f.owner_consultant_id!==user.id))return bad('اجازه ویرایش این فایل را ندارید.');const patch={title:(v(editForm,'category')+' · '+v(editForm,'area')),deal_group:v(editForm,'deal_group'),category:v(editForm,'category'),area:v(editForm,'area'),area_m2:Number(v(editForm,'area_m2'))||null,price_text:v(editForm,'price_text'),bedrooms:Number(v(editForm,'bedrooms'))||null,floor:v(editForm,'floor'),description:v(editForm,'description')};const {error}=await sb.from('properties').update(patch).eq('id',id);if(error)return bad(faErr(error));editModal.classList.add('hidden');ok('تغییرات فایل ذخیره شد.');await files();};
+editForm.onsubmit=async e=>{e.preventDefault();const id=editForm.elements.id.value;const f=allFiles.find(x=>x.id===id);if(!f||(!canManageFiles()&&f.owner_consultant_id!==user.id))return bad('اجازه ویرایش این فایل را ندارید.');const patch={title:(v(editForm,'category')+' · '+v(editForm,'area')),deal_group:v(editForm,'deal_group'),category:v(editForm,'category'),area:v(editForm,'area'),area_m2:Number(v(editForm,'area_m2'))||null,price_text:v(editForm,'price_text'),bedrooms:Number(v(editForm,'bedrooms'))||null,floor:v(editForm,'floor'),description:v(editForm,'description')};const {error}=await sb.from('properties').update(patch).eq('id',id);if(error)return bad(faErr(error));editModal.classList.add('hidden');ok('تغییرات فایل ذخیره شد.');await files();};
 $('#fileList').addEventListener('click',async e=>{const edit=e.target.closest('[data-file-edit]');if(edit){openPropertyEdit(edit.dataset.fileEdit);return;}const btn=e.target.closest('[data-file-del]');if(!btn||!confirm('این فایل حذف شود؟'))return;const {error}=await sb.from('properties').delete().eq('id',btn.dataset.fileDel);if(error)return bad(faErr(error));ok('فایل حذف شد.');await files();});
 
 // ============================================
@@ -551,7 +551,8 @@ function renderRequests() {
       <article>
         <b>${esc(r.deal_group || "")} · ${esc(r.area)}</b>
         <span class="badge">${resp.length} پاسخ</span>
-        <div class="muted" style="margin-top:6px">${esc(r.area_m2 || "—")} متر · ${esc(r.budget)}${r.details ? " · " + esc(r.details) : ""}</div>
+        <div class="muted" style="margin-top:6px">نام مشتری: ${esc(r.customer_ref || "—")}</div>
+        <div class="muted">${esc(r.area_m2 || "—")} متر · ${esc(r.budget)}${r.details ? " · " + esc(r.details) : ""}</div>
         <small class="muted">درخواست‌کننده: ${esc(displayName(r.requester?.full_name) || "—")} ${r.requester?.phone?"· "+tel(r.requester.phone):""} · ${new Date(r.created_at).toLocaleDateString("fa-IR")}</small>
         <div class="row-actions">
           ${resp.length ? `<button data-show-resp="${r.id}">مشاهده پاسخ‌ها (${resp.length})</button>` : ""}
@@ -593,7 +594,7 @@ $("#requestList").onclick = async e => {
     $("#lmTitle").textContent = `پاسخ‌های درخواست «${req?.customer_ref || ""}»`;
     $("#lmBody").innerHTML = resp.map(r => `
       <div class="history-item success">
-        <b>${esc(r.responder?.full_name || "مشاور")}</b>
+        <b>${esc(displayName(r.responder?.full_name || "مشاور"))}</b> ${r.responder?.phone ? "· " + tel(r.responder.phone) : ""}
         ${r.message ? `<div class="muted">${esc(r.message)}</div>` : ""}
         <small class="muted">${new Date(r.created_at).toLocaleDateString("fa-IR")}</small>
       </div>`).join("") || `<p class="muted">پاسخی نیست.</p>`;
@@ -766,7 +767,7 @@ $("#userList").onclick = async e => {
 // ---------- زیر‌بخش‌های مدیریت (فقط مدیر) ----------
 function adminView(name) {
   if (!canManageFiles()) return;
-  if (internalManager() && !['properties','cooperation'].includes(name)) return toast('این بخش فقط برای مدیر اصلی است.');
+  if (internalManager() && !['properties','cooperation','clients'].includes(name)) return toast('این بخش فقط برای مدیر اصلی است.');
   if (name === 'rentals' && !isSoleymani()) return toast('بایگانی اجاره فقط در اختیار سلیمانی است.');
   document.querySelectorAll('.admin-view').forEach(x => x.classList.add('hidden'));
   document.querySelectorAll('[data-admin-view]').forEach(x => x.classList.toggle('active', x.dataset.adminView === name));
@@ -799,7 +800,7 @@ $('#adminPropertyList')?.addEventListener('change',async e=>{
  if(error)return bad(faErr(error)); ok(sel.value?'فایل به مشاور انتخاب‌شده ارجاع شد.':'ارجاع اختصاصی لغو شد.'); await loadAdminProperties();
 });
 async function loadAdminClients() {
-  if (!admin()) return;
+  if (!canManageFiles()) return;
   const {data,error}=await sb.from('clients').select('*').order('created_at',{ascending:false}).limit(500);
   if(error) return bad(faErr(error));
   const ids=[...new Set((data||[]).map(x=>x.consultant_id).filter(Boolean))]; const pr=ids.length?await sb.from('profiles').select('id,full_name').in('id',ids):{data:[]}; const names=Object.fromEntries((pr.data||[]).map(x=>[x.id,x.full_name]));
@@ -1047,17 +1048,39 @@ $('#rentalList').onclick = async e => {
 $('#myPhoneForm')?.addEventListener('submit',async e=>{e.preventDefault(); const phone=$('#myPhone').value.trim(); if(phone && !/^[+0-9۰-۹۰-۹\s()-]{7,20}$/.test(phone)) return bad('شماره تلفن معتبر نیست.'); const {error}=await sb.from('profiles').update({phone:phone||null}).eq('id',user.id); if(error)return bad(faErr(error)); profile.phone=phone; ok('شماره تماس ذخیره شد.'); });
 
 // فرم افزودن کاربر از طریق Edge Function امن Supabase
+async function functionErrorText(error) {
+  let message = error?.message || 'خطای نامشخص';
+  const response = error?.context;
+  if (response && typeof response.clone === 'function') {
+    try {
+      const body = await response.clone().json();
+      message = body?.error || body?.message || message;
+    } catch (_) {
+      try { const bodyText = await response.clone().text(); if (bodyText) message = bodyText; } catch (_) {}
+    }
+  }
+  return message;
+}
 $('#adminCreateUserForm').onsubmit = async e => {
   e.preventDefault();
   if (!admin()) return bad('دسترسی ندارید.');
-  const f=e.currentTarget;
-  const {data:{session}}=await sb.auth.getSession();
-  const {data,error}=await sb.functions.invoke('admin-create-user', {
-    body:{full_name:v(f,'full_name'),email:v(f,'email'),password:v(f,'password')},
-    headers:{Authorization:`Bearer ${session?.access_token||''}`}
-  });
-  if(error) return bad('ایجاد حساب انجام نشد. تابع امن admin-create-user باید در Supabase مستقر شود. '+faErr(error));
-  f.reset(); ok('حساب مشاور ایجاد شد.'); await loadUsers();
+  const f=e.currentTarget, submit=f.querySelector('button[type="submit"],button:not([type])');
+  if (v(f,'password').length < 8) return bad('رمز اولیه باید حداقل ۸ کاراکتر باشد.');
+  if (submit) submit.disabled = true;
+  try {
+    const {data:{session}}=await sb.auth.getSession();
+    if (!session?.access_token) throw new Error('نشست مدیر معتبر نیست؛ دوباره وارد شوید.');
+    const {data,error}=await sb.functions.invoke('admin-create-user', {
+      body:{full_name:v(f,'full_name'),email:v(f,'email'),password:v(f,'password')},
+      headers:{Authorization:`Bearer ${session.access_token}`}
+    });
+    if(error) return bad('ایجاد حساب انجام نشد: '+await functionErrorText(error));
+    f.reset();
+    ok(data?.message || 'حساب مشاور ایجاد شد و در انتظار فعال‌سازی است.');
+    await loadUsers();
+  } catch (error) {
+    bad('ایجاد حساب انجام نشد: '+(error?.message || 'خطای نامشخص'));
+  } finally { if (submit) submit.disabled = false; }
 };
 
 // اتصال تب جدید به ناوبری اصلی
