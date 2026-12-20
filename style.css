@@ -502,3 +502,13 @@ a.tel{color:var(--primary-2); font-weight:600; text-decoration:none; border-bott
 .bank-edit-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .bank-edit-grid input{direction:ltr;text-align:left}
 @media(max-width:620px){.bank-edit-grid{grid-template-columns:1fr}.manager-archive-card-grid{grid-template-columns:1fr}}
+
+/* اصلاح نهایی نمایش فرم زونکن: فرم به‌صورت صفحه مستقل روی فهرست باز شود */
+#managerArchiveListPage.hidden{display:none!important}
+#managerArchiveFormPage.hidden{display:none!important}
+#managerArchiveFormPage:not(.hidden){display:block!important;position:fixed!important;inset:0!important;z-index:10050!important;overflow-y:auto!important;overscroll-behavior:contain;background:var(--bg,#f4f7f4)!important;padding:18px!important;box-sizing:border-box!important}
+#managerArchiveFormPage:not(.hidden)>#managerArchiveForm,
+#managerArchiveFormPage:not(.hidden)>.manager-archive-form{width:min(100%,920px);margin:14px auto 30px;background:var(--card,#fff);box-shadow:0 10px 32px #142b1b18}
+#managerArchiveFormPage:not(.hidden)>#managerArchiveBack{display:block;width:min(100%,920px);margin:0 auto}
+#managerArchiveList .manager-archive-card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px;align-items:start}
+#managerArchiveList .manager-archive-record{height:100%;box-sizing:border-box}
