@@ -20,6 +20,44 @@ const canManageFiles = () => admin() || internalManager();
 const faNames = { soleymani:"سلیمانی", meraj:"معراج", rohani:"روحانی" };
 const displayName = name => faNames[String(name||"").trim().toLowerCase()] || name || "بدون نام";
 const tel = (n, label=null) => { const raw=String(n ?? "").trim(); const normalized=raw.replace(/[^0-9+]/g, ""); return normalized ? `<a class="tel" href="tel:${esc(normalized)}">${esc(label ?? raw)}</a>` : esc(label ?? raw); };
+
+const jalaliFmt = new Intl.DateTimeFormat('en-US-u-ca-persian-nu-latn', {timeZone:'Asia/Tehran', year:'numeric', month:'numeric', day:'numeric'});
+const jalaliDisplayFmt = new Intl.DateTimeFormat('fa-IR-u-ca-persian', {timeZone:'Asia/Tehran', year:'numeric', month:'2-digit', day:'2-digit'});
+const formatTimestampJalali = value => value ? jalaliDisplayFmt.format(new Date(value)) : '—';
+const jalaliParts = date => Object.fromEntries(jalaliFmt.formatToParts(date).filter(x=>['year','month','day'].includes(x.type)).map(x=>[x.type,Number(x.value)]));
+const latinDigits = s => String(s??'').replace(/[۰-۹٠-٩]/g,ch=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(ch)>=0?String('۰۱۲۳۴۵۶۷۸۹'.indexOf(ch)):String('٠١٢٣٤٥٦٧٨٩'.indexOf(ch)));
+function jalaliTodayParts(){ return jalaliParts(new Date()); }
+function jalaliToday(){ const p=jalaliTodayParts(); return `${p.year}/${String(p.month).padStart(2,'0')}/${String(p.day).padStart(2,'0')}`; }
+function jalaliMonthToday(){ const p=jalaliTodayParts(); return `${p.year}/${String(p.month).padStart(2,'0')}`; }
+function jalaliToIso(value){
+  const raw=latinDigits(value).trim().replace(/[.\-]/g,'/');
+  const m=raw.match(/^(\d{4})\/(\d{1,2})\/(\d{1,2})$/); if(!m) throw new Error('تاریخ شمسی را به شکل ۱۴۰۵/۰۹/۲۹ وارد کنید.');
+  const [jy,jm,jd]=m.slice(1).map(Number); if(jm<1||jm>12||jd<1||jd>31) throw new Error('تاریخ شمسی معتبر نیست.');
+  const key=`${jy}/${jm}/${jd}`; if(jalaliToIso.cache.has(key)) return jalaliToIso.cache.get(key);
+  const start=Date.UTC(jy+621,2,18);
+  for(let i=0;i<380;i++){
+    const d=new Date(start+i*86400000),p=jalaliParts(d);
+    if(p.year===jy&&p.month===jm&&p.day===jd){const iso=d.toISOString().slice(0,10);jalaliToIso.cache.set(key,iso);return iso;}
+  }
+  throw new Error('این تاریخ در تقویم شمسی معتبر نیست.');
+}
+jalaliToIso.cache=new Map();
+function isoToJalali(value){
+  if(!value)return '';
+  const m=String(value).slice(0,10).match(/^(\d{4})-(\d{2})-(\d{2})$/);if(!m)return String(value);
+  const p=jalaliParts(new Date(Date.UTC(+m[1],+m[2]-1,+m[3])));
+  return `${p.year}/${String(p.month).padStart(2,'0')}/${String(p.day).padStart(2,'0')}`;
+}
+function jalaliMonthBounds(value){
+  const raw=latinDigits(value).trim().replace(/[.\-]/g,'/');const m=raw.match(/^(\d{4})\/(\d{1,2})$/);if(!m)throw new Error('ماه شمسی را به شکل ۱۴۰۵/۰۹ وارد کنید.');
+  const y=+m[1],mo=+m[2];if(mo<1||mo>12)throw new Error('ماه شمسی معتبر نیست.');
+  const start=jalaliToIso(`${y}/${mo}/01`);const next=mo===12?jalaliToIso(`${y+1}/01/01`):jalaliToIso(`${y}/${mo+1}/01`);
+  const endDate=new Date(`${next}T00:00:00Z`);endDate.setUTCDate(endDate.getUTCDate()-1);
+  return {start,end:endDate.toISOString().slice(0,10),label:`${y}/${String(mo).padStart(2,'0')}`};
+}
+function jalaliYearBounds(){const y=jalaliTodayParts().year;const start=jalaliToIso(`${y}/01/01`),next=jalaliToIso(`${y+1}/01/01`);const d=new Date(`${next}T00:00:00Z`);d.setUTCDate(d.getUTCDate()-1);return {start,end:d.toISOString().slice(0,10)};}
+document.addEventListener('blur',e=>{const el=e.target;if(el.matches('[data-jalali-date]')){const raw=latinDigits(el.value).trim().replace(/[.\-]/g,'/');const m=raw.match(/^(\d{4})\/(\d{1,2})\/(\d{1,2})$/);if(m)el.value=`${m[1]}/${m[2].padStart(2,'0')}/${m[3].padStart(2,'0')}`;}if(el.matches('[data-jalali-month]')){const raw=latinDigits(el.value).trim().replace(/[.\-]/g,'/');const m=raw.match(/^(\d{4})\/(\d{1,2})$/);if(m)el.value=`${m[1]}/${m[2].padStart(2,'0')}`;}},true);
+
 // حساب‌های ویژه: سلیمانی مدیر نهایی؛ مجتبی تا زمان تحویل مدیر موقت باقی می‌ماند.
 const MOJTABA_ID = "8424b8c5-a198-4478-a5fe-225e9b22b8fb";
 const SULEYMANI_ID = "fd9b4580-05cf-4a81-b70c-caebd1cb19cc";
@@ -43,7 +81,8 @@ async function copyBankValue(value){
 }
 function renderOfficeBankDetails(){
   const map=[['blue','bankBlueCard','bankBlueIban'],['melli','bankMelliCard','bankMelliIban'],['mellat','bankMellatCard','bankMellatIban']];
-  map.forEach(([key,cardId,ibanId])=>{const d=OFFICE_BANK_DETAILS[key]||{};const c=document.getElementById(cardId),i=document.getElementById(ibanId);if(c)c.textContent=d.card?formatCard(d.card):'شماره کارت ثبت نشده';if(i)i.textContent=d.iban?formatIban(d.iban):'شماره شبا ثبت نشده';});
+  const defaults={blue:{card:'6219861907512726',iban:'IR470560611828005155780501'},melli:{card:'6037997218399997',iban:'IR100170000000207530356007'},mellat:{card:'6104337182777944',iban:'IR040120010000001782591078'}};
+  map.forEach(([key,cardId,ibanId])=>{const d={...defaults[key],...(window.OFFICE_BANK_DETAILS?.[key]||{}),...(OFFICE_BANK_DETAILS[key]||{})};const c=document.getElementById(cardId),i=document.getElementById(ibanId);if(c)c.textContent=d.card?formatCard(d.card):'شماره کارت ثبت نشده';if(i)i.textContent=d.iban?formatIban(d.iban):'شماره شبا ثبت نشده';});
   const section=document.getElementById('officeBankAccounts');
   if(section && !section.dataset.copyReady){
     section.dataset.copyReady='1';
@@ -134,11 +173,10 @@ async function enter(authUser) {
   if (internalManager()) {
     document.querySelectorAll('.manager-folders, #managerArchivePanel, [data-admin-view="overview"], [data-admin-view="rentals"], [data-admin-view="performance"], [data-admin-view="users"]').forEach(el=>el.classList.add('hidden'));
   } else { document.querySelectorAll('.manager-folders').forEach(el=>el.classList.remove('hidden')); }
-  const currentMonth = new Date().toISOString().slice(0,7);
-  if ($('#reportMonth')) $('#reportMonth').value = currentMonth;
-  if ($('#adminPerformanceStart')) $('#adminPerformanceStart').value = new Date(new Date().getFullYear(),new Date().getMonth(),1).toISOString().slice(0,10);
-  if ($('#adminPerformanceEnd')) $('#adminPerformanceEnd').value = new Date().toISOString().slice(0,10);
-
+  if ($('#reportMonth')) $('#reportMonth').value = jalaliMonthToday();
+  if ($('#adminPerformanceStart')) $('#adminPerformanceStart').value = isoToJalali(jalaliYearBounds().start);
+  if ($('#adminPerformanceEnd')) $('#adminPerformanceEnd').value = jalaliToday();
+  if ($('#depositDate')) $('#depositDate').value = jalaliToday();
   renderOfficeBankDetails();
   if($("#myPhone")) $("#myPhone").value=profile.phone||"";
   tab("dash");
@@ -188,7 +226,7 @@ function tab(name) {
   const btn = document.querySelector(`.tabs [data-tab="${name}"]`);
   if (target) target.classList.remove("hidden");
   if (btn) btn.classList.add("active");
-  if (name === "dash") dashboard();
+  if (name === "dash") { renderOfficeBankDetails(); dashboard(); }
   if (name === "clients") clients();
   if (name === "files") files();
   if (name === "requests") requests();
@@ -210,7 +248,6 @@ document.addEventListener("click", e => {
 async function dashboard() {
   const since = new Date(Date.now() - 7 * 864e5).toISOString();
   let q = sb.from("activity_events").select("event_type").gte("created_at", since);
-  if (!admin()) q = q.eq("consultant_id", user.id);
   const { data, error } = await q;
   if (error) return bad(faErr(error));
 
@@ -250,7 +287,6 @@ async function clients() {
   let q = sb.from("clients")
     .select("*,consultant:profiles!clients_consultant_id_fkey(full_name)")
     .order("created_at", { ascending: false });
-  if (!admin()) q = q.eq("consultant_id", user.id);
   const { data, error } = await q;
   if (error) return bad(faErr(error));
   allClients = data || [];
@@ -273,7 +309,7 @@ function renderClients() {
     const badge = c.status === "won" ? `<span class="badge won">قرارداد بسته شد</span>`
       : c.status === "lost" ? `<span class="badge off">ریزش</span>`
       : `<span class="badge">در جریان</span>`;
-    const can = c.status === "active" && nextStage[c.current_stage || "contact"];
+    const can = (admin() || c.consultant_id === user.id) && c.status === "active" && nextStage[c.current_stage || "contact"];
     return `
       <article>
         <b>${esc(c.customer_name)}</b>${badge}<span class="badge">${stage}</span>
@@ -283,9 +319,11 @@ function renderClients() {
         <div class="muted">${esc(c.requirement || "")}${c.budget ? " · " + esc(c.budget) : ""}</div>
         <div class="row-actions">
           ${can ? `<button data-advance="${c.id}" data-stage="${c.current_stage || "contact"}">ثبت نتیجه ${stage}</button>` : ""}
+          ${(admin() || c.consultant_id === user.id) ? `<button data-client-edit="${c.id}" class="ok">ویرایش اطلاعات</button>` : ""}
+          ${(admin() || c.consultant_id === user.id) ? `<button data-client-delete="${c.id}" class="danger">حذف مشتری</button>` : ""}
           ${admin() && c.status !== "won" ? `<button data-reassign="${c.id}" class="ok">ارجاع</button>` : ""}
           ${admin() && c.status === "lost" ? `<button data-reactivate="${c.id}" class="ok">فعال‌سازی مجدد</button>` : ""}
-          <button data-history="${c.id}">تاریخچه</button>
+          ${(admin() || c.consultant_id === user.id) ? `<button data-history="${c.id}">تاریخچه</button>` : ""}
         </div>
       </article>`;
   }).join("") || `<p class="muted">موردی نیست.</p>`;
@@ -297,6 +335,10 @@ document.addEventListener("change", e => {
 });
 
 $("#clientList").addEventListener("click", e => {
+  const edit = e.target.closest('[data-client-edit]');
+  if (edit) return openClientEdit(edit.dataset.clientEdit);
+  const del = e.target.closest('[data-client-delete]');
+  if (del) return deleteClient(del.dataset.clientDelete);
   const adv = e.target.closest("[data-advance]");
   if (adv) return openResultModal(adv.dataset.advance, adv.dataset.stage);
   const re = e.target.closest("[data-reassign]");
@@ -306,6 +348,12 @@ $("#clientList").addEventListener("click", e => {
   const hi = e.target.closest("[data-history]");
   if (hi) return showHistory(hi.dataset.history);
 });
+
+
+function openClientEdit(id){const x=allClients.find(z=>z.id===id);if(!x)return;const f=$('#clientEditForm');for(const k of ['id','customer_name','phone','source','deal_group','requirement','budget','notes'])if(f.elements[k])f.elements[k].value=x[k]??'';$('#clientEditModal').classList.remove('hidden');}
+$('#clientEditCancel')?.addEventListener('click',()=>$('#clientEditModal').classList.add('hidden'));
+$('#clientEditForm')?.addEventListener('submit',async e=>{e.preventDefault();const f=e.currentTarget,id=f.elements.id.value,x=allClients.find(z=>z.id===id);if(!x||(!admin()&&x.consultant_id!==user.id))return bad('اجازه ویرایش این مشتری را ندارید.');const patch={customer_name:v(f,'customer_name'),phone:v(f,'phone')||null,source:v(f,'source')||null,deal_group:v(f,'deal_group'),requirement:v(f,'requirement')||null,budget:v(f,'budget')||null,notes:v(f,'notes')||null};const {error}=await sb.from('clients').update(patch).eq('id',id);if(error)return bad(faErr(error));$('#clientEditModal').classList.add('hidden');ok('اطلاعات مشتری ویرایش شد.');await clients();});
+async function deleteClient(id){const x=allClients.find(z=>z.id===id);if(!x||(!admin()&&x.consultant_id!==user.id))return bad('اجازه حذف این مشتری را ندارید.');if(!confirm('مشتری حذف شود؟ تاریخچه فعالیت‌های مرتبط نیز به‌دلیل وابستگی دیتابیس حذف خواهد شد.'))return;const {error}=await sb.from('clients').delete().eq('id',id);if(error)return bad(faErr(error));ok('مشتری حذف شد.');await clients();}
 
 // ---------- مودال ثبت نتیجه ----------
 function openResultModal(clientId, fromStage) {
@@ -369,7 +417,7 @@ async function showHistory(clientId) {
       <b>${stages[ev.event_type]} — ${ev.outcome === "success" ? "موفق ✓" : "ناموفق ✗"}</b>
       ${ev.loss_reason ? `<div class="muted">دلیل ریزش: ${esc(ev.loss_reason)}</div>` : ""}
       ${ev.notes ? `<div class="muted">${esc(ev.notes)}</div>` : ""}
-      <small class="muted">${new Date(ev.created_at).toLocaleDateString("fa-IR")}</small>
+      <small class="muted">${formatTimestampJalali(ev.created_at)}</small>
     </div>`).join("") || `<p class="muted">رویدادی ثبت نشده.</p>`;
   $("#listModal").classList.remove("hidden");
 }
@@ -470,7 +518,7 @@ $('#fileForm').onsubmit = async e => {
     owner_consultant_id:user.id, title:(v(form,'category')+' · '+v(form,'area')), deal_group:v(form,'deal_group'),
     category:v(form,'category'), area:v(form,'area'), area_m2:Number(v(form,'area_m2'))||null,
     price_text:v(form,'price_text'), bedrooms:Number(v(form,'bedrooms'))||null, floor:v(form,'floor'),
-    visibility:'private', description:v(form,'description')
+    visibility:'personal', description:v(form,'description')
   }).select('id').single();
   if(error) return bad(faErr(error));
   try { await uploadPhotos('agent',data.id,photos); }
@@ -553,17 +601,18 @@ function renderRequests() {
         <span class="badge">${resp.length} پاسخ</span>
         <div class="muted" style="margin-top:6px">نام مشتری: ${esc(r.customer_ref || "—")}</div>
         <div class="muted">${esc(r.area_m2 || "—")} متر · ${esc(r.budget)}${r.details ? " · " + esc(r.details) : ""}</div>
-        <small class="muted">درخواست‌کننده: ${esc(displayName(r.requester?.full_name) || "—")} ${r.requester?.phone?"· "+tel(r.requester.phone):""} · ${new Date(r.created_at).toLocaleDateString("fa-IR")}</small>
+        <small class="muted">درخواست‌کننده: ${esc(displayName(r.requester?.full_name) || "—")} ${r.requester?.phone?"· "+tel(r.requester.phone):""} · ${formatTimestampJalali(r.created_at)}</small>
         <div class="row-actions">
           ${resp.length ? `<button data-show-resp="${r.id}">مشاهده پاسخ‌ها (${resp.length})</button>` : ""}
           ${!mine && !already ? `<button data-i-have="${r.id}" class="ok">من فایل دارم</button>` : ""}
-          ${mine || admin() ? `<button data-req-del="${r.id}" class="danger">حذف</button>` : ""}
+          ${mine || admin() ? `<button data-req-edit="${r.id}" class="ok">ویرایش</button><button data-req-del="${r.id}" class="danger">حذف</button>` : ""}
         </div>
       </article>`;
   }).join("") || `<p class="muted">درخواستی نیست.</p>`;
 }
 
 $("#requestList").onclick = async e => {
+  const editReq=e.target.closest('[data-req-edit]');if(editReq){openRequestEdit(editReq.dataset.reqEdit);return;}
   const have = e.target.closest("[data-i-have]");
   if (have) {
     const rid = have.dataset.iHave;
@@ -596,7 +645,7 @@ $("#requestList").onclick = async e => {
       <div class="history-item success">
         <b>${esc(displayName(r.responder?.full_name || "مشاور"))}</b> ${r.responder?.phone ? "· " + tel(r.responder.phone) : ""}
         ${r.message ? `<div class="muted">${esc(r.message)}</div>` : ""}
-        <small class="muted">${new Date(r.created_at).toLocaleDateString("fa-IR")}</small>
+        <small class="muted">${formatTimestampJalali(r.created_at)}</small>
       </div>`).join("") || `<p class="muted">پاسخی نیست.</p>`;
     $("#listModal").classList.remove("hidden");
     return;
@@ -611,53 +660,36 @@ $("#requestList").onclick = async e => {
   }
 };
 
+
+function openRequestEdit(id){const x=allRequests.find(z=>z.id===id);if(!x)return;const f=$('#requestEditForm');for(const k of ['id','customer_ref','deal_group','area','area_m2','budget','details'])if(f.elements[k])f.elements[k].value=x[k]??'';$('#requestEditModal').classList.remove('hidden');}
+$('#requestEditCancel')?.addEventListener('click',()=>$('#requestEditModal').classList.add('hidden'));
+$('#requestEditForm')?.addEventListener('submit',async e=>{e.preventDefault();const f=e.currentTarget,id=f.elements.id.value,x=allRequests.find(z=>z.id===id);if(!x||(!(x.requester_id===user.id)&&!admin()))return bad('اجازه ویرایش این درخواست را ندارید.');const patch={customer_ref:v(f,'customer_ref'),deal_group:v(f,'deal_group'),area:v(f,'area'),area_m2:v(f,'area_m2')||null,budget:v(f,'budget'),details:v(f,'details')||null};const {error}=await sb.from('cooperation_requests').update(patch).eq('id',id);if(error)return bad(faErr(error));$('#requestEditModal').classList.add('hidden');ok('درخواست همکاری ویرایش شد.');await requests();});
+
 // ============================================
 // گزارش عملکرد + CSV
 // ============================================
 let reportRows = [];
-function selectedMonthStart(value) {
-  const v = value || new Date().toISOString().slice(0, 7);
-  return `${v}-01`;
-}
-function monthLabel(value) {
-  const d = new Date(`${value}-01T00:00:00`);
-  return d.toLocaleDateString('fa-IR', { year: 'numeric', month: 'long' });
-}
+function monthLabel(value){return `ماه شمسی ${value}`;}
 async function reports() {
-  const month = $('#reportMonth')?.value || new Date().toISOString().slice(0, 7);
-  const { data, error } = await sb.rpc('get_public_consultant_performance', { p_month: selectedMonthStart(month) });
-  if (error) return bad(faErr(error));
-  reportRows = (data || []).map(x => ({
-    id:x.consultant_id, name:x.consultant_name,
-    contact:Number(x.contact_count||0), visit:Number(x.visit_count||0),
-    meeting:Number(x.meeting_count||0), contract:Number(x.contract_count||0),
-    score:Number(x.score||0), rank:Number(x.rank_no||0)
-  })).sort((a,b) => a.rank-b.rank || b.score-a.score);
-  const pct = (n,d) => d ? Math.round(100*n/d) : 0;
-  const maxScore = Math.max(1, ...reportRows.map(x => x.score));
-  const medals = ['🥇','🥈','🥉'];
-  $('#reportList').innerHTML = reportRows.map((m,i) => `
-    <article class="performance-card">
-      <div class="performance-head"><b>${medals[i] || `رتبه ${i+1}`} · ${esc(m.name)}</b><strong>${m.score.toFixed(1)} امتیاز</strong></div>
-      <div class="performance-track"><span class="performance-fill rank-${Math.min(i+1,5)}" style="width:${Math.max(3,Math.min(100,m.score/maxScore*100))}%"></span></div>
-      <div class="performance-metrics">
-        <span>بازدید <b>${m.visit}</b></span><span>نشست <b>${m.meeting}</b></span><span>قرارداد <b>${m.contract}</b></span>
-      </div>
-      <small class="muted">تبدیل تماس به بازدید ${pct(m.visit,m.contact)}٪ · بازدید به نشست ${pct(m.meeting,m.visit)}٪ · نشست به قرارداد ${pct(m.contract,m.meeting)}٪</small>
-    </article>`).join('') || '<p class="muted">برای این ماه هنوز عملکردی ثبت نشده است.</p>';
-  $('#reportMonthLabel').textContent = monthLabel(month);
+  const month=$('#reportMonth')?.value||jalaliMonthToday();
+  let range;try{range=jalaliMonthBounds(month);}catch(err){return bad(err.message);}
+  const {data,error}=await sb.rpc('get_public_consultant_performance_range',{p_start_date:range.start,p_end_date:range.end});
+  if(error)return bad(faErr(error));
+  reportRows=(data||[]).map(x=>({id:x.consultant_id,name:x.consultant_name,contact:Number(x.contact_count||0),visit:Number(x.visit_count||0),meeting:Number(x.meeting_count||0),contract:Number(x.contract_count||0),score:Number(x.score||0),rank:Number(x.rank_no||0)})).sort((a,b)=>a.rank-b.rank||b.score-a.score);
+  const pct=(n,d)=>d?Math.round(100*n/d):0,maxScore=Math.max(1,...reportRows.map(x=>x.score)),medals=['🥇','🥈','🥉'];
+  $('#reportList').innerHTML=reportRows.map((m,i)=>`<article class="performance-card"><div class="performance-head"><b>${medals[i]||`رتبه ${i+1}`} · ${esc(m.name)}</b><strong>${m.score.toFixed(1)} امتیاز</strong></div><div class="performance-track"><span class="performance-fill rank-${Math.min(i+1,5)}" style="width:${Math.max(3,Math.min(100,m.score/maxScore*100))}%"></span></div><div class="performance-metrics"><span>بازدید <b>${m.visit}</b></span><span>نشست <b>${m.meeting}</b></span><span>قرارداد <b>${m.contract}</b></span></div><small class="muted">تبدیل تماس به بازدید ${pct(m.visit,m.contact)}٪ · بازدید به نشست ${pct(m.meeting,m.visit)}٪ · نشست به قرارداد ${pct(m.contract,m.meeting)}٪</small></article>`).join('')||'<p class="muted">برای این ماه هنوز عملکردی ثبت نشده است.</p>';
+  $('#reportMonthLabel').textContent=monthLabel(range.label);
   await loadPublicHonors();
 }
 async function loadPublicHonors(){
- const {data,error}=await sb.rpc('get_consultant_honors');
- if(error){ if($('#honorMonthly'))$('#honorMonthly').innerHTML='<p class="muted">تالار افتخار پس از اجرای SQL و ثبت و تأیید واریزی‌ها فعال می‌شود.</p>';return; }
- const rows=data||[], medal=['🥇','🥈','🥉'];
- const month=rows.filter(x=>x.monthly_rank&&Number(x.monthly_rank)<=3).sort((a,b)=>a.monthly_rank-b.monthly_rank);
- const year=rows.filter(x=>Number(x.yearly_rank)===1);
+ const m=jalaliMonthBounds(jalaliMonthToday()),y=jalaliYearBounds();
+ const {data,error}=await sb.rpc('get_consultant_honors_range',{p_month_start:m.start,p_month_end:m.end,p_year_start:y.start,p_year_end:y.end});
+ if(error){$('#honorMonthly').innerHTML='<p class="muted">خطا در دریافت رتبه‌های تالار افتخار: '+esc(faErr(error))+'</p>';return;}
+ const rows=data||[],medal=['🥇','🥈','🥉'],month=rows.filter(x=>x.monthly_rank&&Number(x.monthly_rank)<=3).sort((a,b)=>a.monthly_rank-b.monthly_rank),year=rows.filter(x=>Number(x.yearly_rank)===1);
  $('#honorMonthly').innerHTML=month.map((x,i)=>`<article class="podium-place podium-${i+1}"><div class="podium-medal">${medal[i]}</div><b>${esc(x.consultant_name)}</b><small>رتبه ${i+1} ماه جاری</small><div class="podium-step"><strong>${i+1}</strong></div></article>`).join('')||'<p class="muted">هنوز واریزی تأییدشده‌ای برای ماه جاری ثبت نشده است.</p>';
  $('#honorYearly').innerHTML=year.map(x=>`<article class="year-champion"><div class="champion-cup">🏆</div><div><small>قهرمان سال</small><b>${esc(x.consultant_name)}</b><span>بر اساس مجموع واریزی‌های تأییدشده</span></div></article>`).join('')||'<p class="muted">قهرمان سال پس از ثبت و تأیید واریزی مشخص می‌شود.</p>';
 }
-$('#reportMonth')?.addEventListener('change', reports);
+$('#reportMonth')?.addEventListener('change',reports);
 $('#exportCsv').onclick = () => {
   if (!reportRows.length) return toast('داده‌ای برای خروجی نیست.');
   const pct=(n,d)=>d?Math.round(100*n/d):0;
@@ -706,6 +738,7 @@ function renderUsers() {
       <span class="badge ${u.role === "admin" ? "admin" : ""}">${u.role === "admin" ? "مدیر اصلی" : u.role === "internal_manager" ? "مدیر داخلی" : "مشاور"}</span>
       <span class="badge ${u.is_active ? "won" : "off"}">${u.is_active ? "فعال" : "غیرفعال"}</span>
       <div class="row-actions">
+        ${admin() && u.id !== user.id && u.role !== "admin" ? `<button data-action="edit" data-id="${u.id}" class="ok">ویرایش اطلاعات</button><button data-action="delete" data-id="${u.id}" class="danger">حذف / قطع دسترسی</button>` : ""}
         ${isSoleymani() && u.id !== user.id && u.role === "agent" && !u.is_active ? `<button data-action="activate" data-id="${u.id}" class="ok">فعال‌سازی</button>` : ""}
         ${isSoleymani() && u.id !== user.id && u.role === "agent" && u.is_active ? `<button data-action="deactivate" data-id="${u.id}" class="danger">غیرفعال‌سازی</button>` : ""}
         ${admin() && u.id !== user.id && u.role === "agent" ? `<button data-action="role" data-id="${u.id}" data-role="internal_manager">تبدیل به مدیر داخلی</button>` : ""}
@@ -730,6 +763,8 @@ $("#userList").onclick = async e => {
   const btn = e.target.closest("button[data-action]");
   if (!btn) return;
   const { action, id } = btn.dataset;
+  if(action==='edit'){const x=allUsers.find(z=>z.id===id);if(!x)return;const f=$('#userEditForm');f.elements.id.value=x.id;f.elements.full_name.value=x.full_name||'';f.elements.phone.value=x.phone||'';$('#userEditModal').classList.remove('hidden');return;}
+  if(action==='delete'){if(!admin()||id===user.id)return bad('این حساب قابل حذف نیست.');if(!confirm('حذف حساب انجام شود؟ اگر سابقه مشتری، فایل، قرارداد یا واریزی داشته باشد، حساب فقط غیرفعال می‌شود تا سوابق حفظ شوند.'))return;const {data,error}=await sb.functions.invoke('admin-create-user',{body:{action:'delete',user_id:id}});if(error)return bad('عملیات انجام نشد: '+await functionErrorText(error));ok(data?.mode==='deactivated'?'به‌دلیل وجود سوابق، حساب غیرفعال شد و اطلاعات حفظ شدند.':'حساب بدون سابقه حذف شد.');await loadUsers();return;}
 
   if (action === "activate" || action === "deactivate") {
     if (!isSoleymani()) return bad('تغییر وضعیت مشاوران فقط در اختیار سلیمانی است.');
@@ -785,18 +820,19 @@ async function loadAdminProperties() {
   const {data:agents,error}=await sb.from('properties').select('*,owner:profiles!properties_owner_consultant_id_fkey(full_name)').order('created_at',{ascending:false}).limit(500);
   if(error) return bad(faErr(error));
   const ar=await sb.from('profiles').select('id,full_name').eq('is_active',true).in('role',['agent','internal_manager']).order('full_name'); window.__agentOptions=ar.data||[];
-  $('#adminPropertyList').innerHTML=await Promise.all((agents||[]).map(async x=>`<article><b>${esc(x.title||((x.category||'ملک')+' · '+(x.area||'')))}</b> <span class="badge">فایل مشاور</span><small>${esc(x.deal_group||'')} · ${esc(x.category||'')} · ${esc(x.area||'')}</small><small>متراژ: ${esc(x.area_m2||'—')} · قیمت/شرایط: ${esc(x.price_text||'—')}</small><small>ثبت‌کننده: ${esc(displayName(x.owner?.full_name)||'—')}</small>${await photoMarkup('agent',x.id)}<div class="row-actions"><label>ارجاع به مشاور<select data-assign-file="${x.id}"><option value="">بدون ارجاع اختصاصی</option>${(window.__agentOptions||[]).map(a=>`<option value="${a.id}" ${x.assigned_consultant_id===a.id?'selected':''}>${esc(displayName(a.full_name))}</option>`).join('')}</select></label><div class="row-actions"><button type="button" class="primary" data-share-file="${x.id}">انتشار برای همه</button><button type="button" class="secondary" data-unshare-file="${x.id}">لغو انتشار/ارجاع</button></div></div></article>`)).then(a=>a.join('')) || '<p class="muted">فایل مشاوری ثبت نشده است.</p>';
+  $('#adminPropertyList').innerHTML=await Promise.all((agents||[]).map(async x=>`<article><b>${esc(x.title||((x.category||'ملک')+' · '+(x.area||'')))}</b> <span class="badge">فایل مشاور</span><small>${esc(x.deal_group||'')} · ${esc(x.category||'')} · ${esc(x.area||'')}</small><small>متراژ: ${esc(x.area_m2||'—')} · قیمت/شرایط: ${esc(x.price_text||'—')}</small><small>ثبت‌کننده: ${esc(displayName(x.owner?.full_name)||'—')}</small>${await photoMarkup('agent',x.id)}<div class="row-actions"><label>ارجاع به مشاور<select data-assign-file="${x.id}"><option value="">بدون ارجاع اختصاصی</option>${(window.__agentOptions||[]).map(a=>`<option value="${a.id}" ${x.assigned_consultant_id===a.id?'selected':''}>${esc(displayName(a.full_name))}</option>`).join('')}</select></label><div class="row-actions"><button type="button" class="primary" data-share-file="${x.id}">انتشار برای همه</button><button type="button" class="secondary" data-unshare-file="${x.id}">لغو انتشار/ارجاع</button><button type="button" class="danger" data-admin-file-delete="${x.id}">حذف فایل</button></div></div></article>`)).then(a=>a.join('')) || '<p class="muted">فایل مشاوری ثبت نشده است.</p>';
 }
 $('#adminPropertyList')?.addEventListener('click',async e=>{
+ const del=e.target.closest('[data-admin-file-delete]');if(del){if(!admin()&&!internalManager())return bad('دسترسی ندارید.');if(!confirm('فایل ملکی حذف شود؟'))return;const {error}=await sb.from('properties').delete().eq('id',del.dataset.adminFileDelete);if(error)return bad(faErr(error));ok('فایل حذف شد.');await loadAdminProperties();return;}
  const share=e.target.closest('[data-share-file]'),unshare=e.target.closest('[data-unshare-file]');if(!share&&!unshare)return;
  if(!canManageFiles())return bad('دسترسی ندارید.');
  const id=share?share.dataset.shareFile:unshare.dataset.unshareFile;
- const {error}=await sb.from('properties').update(share?{visibility:'shared'}:{visibility:'private',assigned_consultant_id:null}).eq('id',id);
+ const {error}=await sb.from('properties').update(share?{visibility:'shared'}:{visibility:'personal',assigned_consultant_id:null}).eq('id',id);
  if(error)return bad(faErr(error)); ok(share?'فایل برای همه مشاوران منتشر شد.':'انتشار و ارجاع فایل لغو شد.'); await loadAdminProperties();
 });
 $('#adminPropertyList')?.addEventListener('change',async e=>{
  const sel=e.target.closest('[data-assign-file]'); if(!sel)return; if(!canManageFiles())return bad('دسترسی ندارید.');
- const {error}=await sb.from('properties').update({assigned_consultant_id:sel.value||null,visibility:sel.value?'private':'private'}).eq('id',sel.dataset.assignFile);
+ const {error}=await sb.from('properties').update({assigned_consultant_id:sel.value||null,visibility:'personal'}).eq('id',sel.dataset.assignFile);
  if(error)return bad(faErr(error)); ok(sel.value?'فایل به مشاور انتخاب‌شده ارجاع شد.':'ارجاع اختصاصی لغو شد.'); await loadAdminProperties();
 });
 async function loadAdminClients() {
@@ -811,13 +847,12 @@ async function loadAdminCooperation() {
   const {data,error}=await sb.from('cooperation_requests').select('*').order('created_at',{ascending:false}).limit(500);
   if(error) return bad(faErr(error));
   const ids=(data||[]).map(x=>x.id); const rr=ids.length?await sb.from('cooperation_responses').select('request_id,consultant_id,message,created_at,responder:profiles!cooperation_responses_consultant_id_fkey(full_name,phone)').in('request_id',ids):{data:[]}; const by={}; (rr.data||[]).forEach(z=>(by[z.request_id]??=[]).push(z));
-  $('#adminCooperationList').innerHTML=(data||[]).map(x=>`<article><b>${esc(x.customer_ref)}</b><small>${esc(x.deal_group||'')} · ${esc(x.area||'')} · ${esc(x.budget||'')}</small><small>وضعیت: ${esc(x.status||'در جریان')} · ${new Date(x.created_at).toLocaleDateString('fa-IR')}</small><small>${esc(x.details||'')}</small><h4>پاسخ مشاوران</h4>${(by[x.id]||[]).map(z=>`<p>${esc(displayName(z.responder?.full_name))} ${z.responder?.phone?'· '+tel(z.responder.phone):''}<br>${esc(z.message||'اعلام آمادگی')}</p>`).join('')||'<small>هنوز پاسخی ثبت نشده است.</small>'}<div class="row-actions"><button type="button" data-admin-coop-status="${x.id}" data-status="reviewed">علامت‌گذاری بررسی شد</button><button type="button" class="danger" data-admin-coop-delete="${x.id}">حذف درخواست</button></div></article>`).join('') || '<p class="muted">درخواست همکاری‌ای ثبت نشده است.</p>';
+  $('#adminCooperationList').innerHTML=(data||[]).map(x=>`<article><b>${esc(x.customer_ref)}</b><small>${esc(x.deal_group||'')} · ${esc(x.area||'')} · ${esc(x.budget||'')}</small><small>وضعیت: ${esc(x.status||'در جریان')} · ${formatTimestampJalali(x.created_at)}</small><small>${esc(x.details||'')}</small><h4>پاسخ مشاوران</h4>${(by[x.id]||[]).map(z=>`<p>${esc(displayName(z.responder?.full_name))} ${z.responder?.phone?'· '+tel(z.responder.phone):''}<br>${esc(z.message||'اعلام آمادگی')}</p>`).join('')||'<small>هنوز پاسخی ثبت نشده است.</small>'}<div class="row-actions"><button type="button" data-admin-coop-status="${x.id}" data-status="reviewed">علامت‌گذاری بررسی شد</button><button type="button" class="danger" data-admin-coop-delete="${x.id}">حذف درخواست</button></div></article>`).join('') || '<p class="muted">درخواست همکاری‌ای ثبت نشده است.</p>';
 }
 $('#adminCooperationList')?.addEventListener('click',async e=>{ const st=e.target.closest('[data-admin-coop-status]'),del=e.target.closest('[data-admin-coop-delete]'); if(!st&&!del)return; if(!canManageFiles())return bad('دسترسی ندارید.'); if(del){if(!admin())return bad('حذف درخواست فقط برای مدیر اصلی مجاز است.'); if(!confirm('درخواست همکاری حذف شود؟'))return; const {error}=await sb.from('cooperation_requests').delete().eq('id',del.dataset.adminCoopDelete); if(error)return bad(faErr(error));} else {const {error}=await sb.from('cooperation_requests').update({status:'reviewed'}).eq('id',st.dataset.adminCoopStatus); if(error)return bad(faErr(error));} ok('تغییر ثبت شد.'); await loadAdminCooperation(); });
 async function runAdminPerformance() {
   if (!admin()) return;
-  const from=$('#adminPerformanceStart')?.value || new Date(new Date().getFullYear(),new Date().getMonth(),1).toISOString().slice(0,10);
-  const to=$('#adminPerformanceEnd')?.value || new Date().toISOString().slice(0,10);
+  let from,to;try{from=jalaliToIso($('#adminPerformanceStart')?.value||isoToJalali(jalaliYearBounds().start));to=jalaliToIso($('#adminPerformanceEnd')?.value||jalaliToday());}catch(err){return bad(err.message);}
   if(from>to) return bad('تاریخ شروع نباید بعد از تاریخ پایان باشد.');
   const {data,error}=await sb.rpc('get_admin_consultant_performance_range',{p_start_date:from,p_end_date:to});
   if(error) return bad(faErr(error)+' — برای گزارش بازه‌ای، SQL تکمیلی همراه بسته باید اجرا شود.');
@@ -828,12 +863,13 @@ async function runAdminPerformance() {
       <div class="performance-metrics"><span>درآمد ثبت‌شده: <b>${Number(x.income_amount||0).toLocaleString('fa-IR')} تومان</b></span><span>بازدید: <b>${x.visit_count}</b></span><span>نشست: <b>${x.meeting_count}</b></span><span>قرارداد: <b>${x.contract_count}</b></span></div>
       <small class="muted">تماس: ${x.contact_count} · تبدیل‌ها: ${pct(x.visit_count,x.contact_count)}٪ / ${pct(x.meeting_count,x.visit_count)}٪ / ${pct(x.contract_count,x.meeting_count)}٪</small>
     </article>`).join('')||'<p class="muted">در این بازه فعالیتی ثبت نشده است.</p>';
-  $('#adminPerformanceMonthLabel').textContent=`گزارش از ${new Date(from+'T00:00:00').toLocaleDateString('fa-IR')} تا ${new Date(to+'T00:00:00').toLocaleDateString('fa-IR')}`;
+  $('#adminPerformanceMonthLabel').textContent=`گزارش از ${isoToJalali(from)} تا ${isoToJalali(to)}`;
   await loadAdminHonors();
 }
 async function loadAdminHonors(){
- const {data,error}=await sb.rpc('get_admin_consultant_honors');
- if(error){if($('#adminHonorReport'))$('#adminHonorReport').innerHTML='<p class="muted">پس از اجرای SQL و ثبت واریزی‌ها فعال می‌شود.</p>';return;}
+ const m=jalaliMonthBounds(jalaliMonthToday()),y=jalaliYearBounds();
+ const {data,error}=await sb.rpc('get_admin_consultant_honors_range',{p_month_start:m.start,p_month_end:m.end,p_year_start:y.start,p_year_end:y.end});
+ if(error){$('#adminHonorReport').innerHTML='<p class="muted">خطا در محاسبه واریزی‌ها: '+esc(faErr(error))+'</p>';return;}
  $('#adminHonorReport').innerHTML=(data||[]).map(x=>`<article><b>${esc(x.consultant_name)}</b><small>واریزی تأییدشده ماه: ${Number(x.monthly_total||0).toLocaleString('fa-IR')} تومان · رتبه ماه: ${x.monthly_rank||'—'}</small><small>واریزی تأییدشده سال: ${Number(x.yearly_total||0).toLocaleString('fa-IR')} تومان · رتبه سال: ${x.yearly_rank||'—'}</small><small>بازدید: ${x.visit_count} · نشست: ${x.meeting_count}</small></article>`).join('')||'<p class="muted">داده‌ای ثبت نشده است.</p>';
 }
 $('#adminPerformanceStart')?.addEventListener('change',runAdminPerformance);
@@ -854,7 +890,7 @@ const MANAGER_FOLDER_FIELDS = {
   9:[['tenant','نام مستأجر'],['owner','نام موجر'],['phone1','تلفن اول','tel'],['phone2','تلفن دوم','tel'],['address','نشانی ملک'],['area','متراژ (متر)','number'],['deposit','مبلغ رهن (تومان)','number'],['rent','اجاره ماهانه (تومان)','number'],['contract_date','تاریخ قرارداد','date'],['end_date','تاریخ پایان قرارداد','date'],['reminder_date','تاریخ یادآوری','date']]
 };
 const managerArchiveCache = new Map();
-const managerField = (key,label,type='text') => `<label>${esc(label)}<input name="${key}" type="${type}" ${type==='number'?'min="0" step="any"':''} ${type==='tel'?'inputmode="tel"':''}></label>`;
+const managerField = (key,label,type='text') => `<label>${esc(label)}<input name="${key}" type="${type==='date'?'text':type}" ${type==='date'?'data-jalali-date placeholder="۱۴۰۵/۰۹/۲۹" inputmode="numeric"':''} ${type==='number'?'min="0" step="any"':''} ${type==='tel'?'inputmode="tel"':''}></label>`;
 function buildManagerArchiveForm(folderNo){
  const host=$('#managerArchiveFields'); if(!host)return;
  const fields=MANAGER_FOLDER_FIELDS[folderNo]||[];
@@ -890,13 +926,13 @@ function renderManagerArchiveList(){
  const rows=[...managerArchiveCache.values()].filter(x=>JSON.stringify([x.title,x.data||{},x.details]).toLocaleLowerCase('fa').includes(q));
  host.innerHTML=rows.map(x=>{const d=x.data||{};const entries=Object.entries(d).filter(([k,v])=>v!==''&&v!=null&&k!=='notes');
  const phones=[d.phone1,d.phone2].filter(Boolean).map(n=>`<a href="tel:${esc(String(n).replace(/[^+0-9]/g,''))}">${esc(n)}</a>`).join(' · ');
- return `<article class="manager-archive-record"><b>${esc(x.title||d.name||d.owner||d.project||'پرونده')}</b>${phones?`<div class="archive-phones">${phones}</div>`:''}<div class="archive-data-grid">${entries.filter(([k])=>!['phone1','phone2','name','owner','project'].includes(k)).map(([k,v])=>`<span><small>${esc((MANAGER_FOLDER_FIELDS[Number($('#managerArchiveFolder').value)]||[]).find(a=>a[0]===k)?.[1]||k)}</small><b>${esc(v)}</b></span>`).join('')}</div>${d.notes?`<p>${esc(d.notes)}</p>`:''}<small class="muted">ثبت: ${new Date(x.created_at).toLocaleDateString('fa-IR')}</small><div class="row-actions"><button type="button" data-archive-edit="${x.id}">ویرایش</button><button type="button" class="danger" data-archive-delete="${x.id}">حذف پرونده</button></div></article>`;}).join('')||'<p class="muted">پرونده‌ای مطابق جست‌وجو پیدا نشد.</p>';
+ return `<article class="manager-archive-record"><b>${esc(x.title||d.name||d.owner||d.project||'پرونده')}</b>${phones?`<div class="archive-phones">${phones}</div>`:''}<div class="archive-data-grid">${entries.filter(([k])=>!['phone1','phone2','name','owner','project'].includes(k)).map(([k,v])=>{const field=(MANAGER_FOLDER_FIELDS[Number($('#managerArchiveFolder').value)]||[]).find(a=>a[0]===k);return `<span><small>${esc(field?.[1]||k)}</small><b>${esc(field?.[2]==='date'&&v?isoToJalali(v):v)}</b></span>`;}).join('')}</div>${d.notes?`<p>${esc(d.notes)}</p>`:''}<small class="muted">ثبت: ${formatTimestampJalali(x.created_at)}</small><div class="row-actions"><button type="button" data-archive-edit="${x.id}">ویرایش</button><button type="button" class="danger" data-archive-delete="${x.id}">حذف پرونده</button></div></article>`;}).join('')||'<p class="muted">پرونده‌ای مطابق جست‌وجو پیدا نشد.</p>';
 }
 $('#managerArchiveSearch')?.addEventListener('input',renderManagerArchiveList);
 $('#managerArchiveCancel')?.addEventListener('click',clearManagerArchiveForm);
 $('#managerArchiveForm')?.addEventListener('submit',async e=>{
  e.preventDefault();if(!admin())return bad('فقط مدیر مجاز است.');const f=e.currentTarget,folderNo=Number($('#managerArchiveFolder').value);
- const data={};(MANAGER_FOLDER_FIELDS[folderNo]||[]).forEach(([k])=>{if(f.elements[k])data[k]=f.elements[k].value.trim();});data.notes=f.elements.notes.value.trim();
+ const data={};try{(MANAGER_FOLDER_FIELDS[folderNo]||[]).forEach(([k,,t])=>{if(f.elements[k]){const raw=f.elements[k].value.trim();if(t==='date'&&raw)data[k]=jalaliToIso(raw);else data[k]=raw;}});}catch(err){return bad(err.message);}data.notes=f.elements.notes.value.trim();
  const title=data.name||data.owner||data.builder||data.project||data.tenant||data.title||data.agent||data.property||data.tower||data.address||'پرونده جدید';
  const payload={folder_no:folderNo,title,reference_no:null,details:data.notes||null,data,created_by:user.id};
  const id=f.elements.archive_id.value;let result;
@@ -905,14 +941,14 @@ $('#managerArchiveForm')?.addEventListener('submit',async e=>{
  if(result.error)return bad(faErr(result.error));clearManagerArchiveForm();ok(id?'پرونده ویرایش شد.':'پرونده ثبت شد.');await loadManagerArchive(folderNo);
 });
 $('#managerArchiveList')?.addEventListener('click',async e=>{
- const edit=e.target.closest('[data-archive-edit]');if(edit){const x=managerArchiveCache.get(String(edit.dataset.archiveEdit));if(!x)return;const f=$('#managerArchiveForm'),d=x.data||{};clearManagerArchiveForm();Object.entries(d).forEach(([k,val])=>{if(f.elements[k])f.elements[k].value=val;});f.elements.archive_id.value=x.id;const b=f.querySelector('button[type="submit"]');if(b)b.textContent='ذخیره تغییرات';f.scrollIntoView({behavior:'smooth',block:'start'});return;}
+ const edit=e.target.closest('[data-archive-edit]');if(edit){const x=managerArchiveCache.get(String(edit.dataset.archiveEdit));if(!x)return;const f=$('#managerArchiveForm'),d=x.data||{};clearManagerArchiveForm();Object.entries(d).forEach(([k,val])=>{if(f.elements[k]){const field=(MANAGER_FOLDER_FIELDS[Number($('#managerArchiveFolder').value)]||[]).find(z=>z[0]===k);f.elements[k].value=field?.[2]==='date'&&val?isoToJalali(val):val;}});f.elements.archive_id.value=x.id;const b=f.querySelector('button[type="submit"]');if(b)b.textContent='ذخیره تغییرات';f.scrollIntoView({behavior:'smooth',block:'start'});return;}
  const del=e.target.closest('[data-archive-delete]');if(!del||!confirm('این پرونده حذف شود؟'))return;const folder=Number($('#managerArchiveFolder').value);const {error}=await sb.from('manager_archive_items').delete().eq('id',del.dataset.archiveDelete);if(error)return bad(faErr(error));await loadManagerArchive(folder);ok('پرونده حذف شد.');
 });
 
 async function loadDepositConsultants(){
  if(!admin())return;
- const {data,error}=await sb.from('profiles').select('id,full_name').eq('role','agent').eq('is_active',true).order('full_name');
- if(error)return; const el=$('#depositConsultant'); if(el)el.innerHTML=(data||[]).map(x=>`<option value="${x.id}">${esc(x.full_name)}</option>`).join('');
+ const [activeRes,allRes]=await Promise.all([sb.from('profiles').select('id,full_name').eq('role','agent').eq('is_active',true).order('full_name'),sb.from('profiles').select('id,full_name').eq('role','agent').order('full_name')]);
+ if(activeRes.error||allRes.error)return; const makeOptions=rows=>(rows||[]).map(x=>`<option value="${x.id}">${esc(x.full_name)}</option>`).join('');const el=$('#depositConsultant'),edit=$('#depositEditConsultant');if(el)el.innerHTML=makeOptions(activeRes.data);if(edit)edit.innerHTML=makeOptions(allRes.data);
 }
 async function loadDeposits(){
  if(!admin()||!$('#depositList'))return;
@@ -920,21 +956,24 @@ async function loadDeposits(){
  if(error){$('#depositList').innerHTML='<p class="muted">برای فعال شدن این بخش، SQL تکمیلی را اجرا کنید.</p>';return;}
  const ids=[...new Set((data||[]).map(x=>x.consultant_id))];
  const pr=ids.length?await sb.from('profiles').select('id,full_name').in('id',ids):{data:[]}; const names=Object.fromEntries((pr.data||[]).map(x=>[x.id,x.full_name]));
- $('#depositList').innerHTML=(data||[]).map(x=>`<article><b>${esc(names[x.consultant_id]||'مشاور')}</b><small>${Number(x.amount).toLocaleString('fa-IR')} تومان · ${esc(x.deposit_date)} · ${esc(x.memo||'')}</small><small>وضعیت: ${x.status==='approved'?'تأییدشده':x.status==='rejected'?'ردشده':'در انتظار تأیید'}</small>${x.status==='pending'?`<div class="row-actions"><button class="primary" data-deposit-approve="${x.id}">تأیید واریزی</button><button class="danger" data-deposit-reject="${x.id}">رد</button></div>`:''}</article>`).join('')||'<p class="muted">هنوز واریزی ثبت نشده است.</p>';
+ $('#depositList').innerHTML=(data||[]).map(x=>`<article><b>${esc(names[x.consultant_id]||'مشاور')}</b><small>${Number(x.amount).toLocaleString('fa-IR')} تومان · ${esc(isoToJalali(x.deposit_date))} · ${esc(x.memo||'')}</small><small>وضعیت: ${x.status==='approved'?'تأییدشده':x.status==='rejected'?'ردشده':'در انتظار تأیید'}</small><div class="row-actions"><button type="button" class="ok" data-deposit-edit="${x.id}">ویرایش</button><button type="button" class="danger" data-deposit-delete="${x.id}">حذف</button>${x.status==='pending'?`<button class="primary" data-deposit-approve="${x.id}">تأیید واریزی</button><button class="danger" data-deposit-reject="${x.id}">رد</button>`:''}</div></article>`).join('')||'<p class="muted">هنوز واریزی ثبت نشده است.</p>';
 }
 $('#depositForm')?.addEventListener('submit',async e=>{
  e.preventDefault(); if(!admin())return bad('فقط مدیر مجاز است.');
- const consultant=$('#depositConsultant').value,amount=Number($('#depositAmount').value),date=$('#depositDate').value;
- if(!consultant||!Number.isFinite(amount)||amount<=0||!date)return bad('اطلاعات واریزی کامل نیست.');
+ const consultant=$('#depositConsultant').value,amount=Number($('#depositAmount').value);let date;try{date=jalaliToIso($('#depositDate').value);}catch(err){return bad(err.message);}
+ if(!consultant||!Number.isFinite(amount)||amount<=0)return bad('اطلاعات واریزی کامل نیست.');
  const {error}=await sb.from('consultant_deposits').insert({consultant_id:consultant,amount,deposit_date:date,memo:$('#depositMemo').value.trim(),status:'approved',entered_by:user.id,approved_by:user.id,approved_at:new Date().toISOString()});
  if(error)return bad(faErr(error)); e.currentTarget.reset();ok('درآمد تأییدشده ثبت شد و در رتبه‌بندی محاسبه می‌شود.');await loadDeposits();await runAdminPerformance();await loadAdminHonors();
 });
 $('#depositList')?.addEventListener('click',async e=>{
- const a=e.target.closest('[data-deposit-approve]'),r=e.target.closest('[data-deposit-reject]');if(!a&&!r)return;
- const id=a?a.dataset.depositApprove:r.dataset.depositReject;
- const patch=a?{status:'approved',approved_by:user.id,approved_at:new Date().toISOString()}:{status:'rejected',approved_by:user.id,approved_at:new Date().toISOString()};
- const {error}=await sb.from('consultant_deposits').update(patch).eq('id',id);if(error)return bad(faErr(error));ok(a?'واریزی تأیید شد.':'واریزی رد شد.');await loadDeposits();await loadAdminHonors();
+ const edit=e.target.closest('[data-deposit-edit]'),del=e.target.closest('[data-deposit-delete]'),a=e.target.closest('[data-deposit-approve]'),r=e.target.closest('[data-deposit-reject]');
+ if(edit){await loadDepositConsultants();const {data,error}=await sb.from('consultant_deposits').select('*').eq('id',edit.dataset.depositEdit).single();if(error)return bad(faErr(error));const f=$('#depositEditForm');f.elements.id.value=data.id;f.elements.consultant_id.value=data.consultant_id;f.elements.amount.value=data.amount;f.elements.deposit_date.value=isoToJalali(data.deposit_date);f.elements.memo.value=data.memo||'';$('#depositEditModal').classList.remove('hidden');return;}
+ if(del){if(!confirm('این واریزی از سوابق ارزیابی حذف شود؟'))return;const {error}=await sb.from('consultant_deposits').delete().eq('id',del.dataset.depositDelete);if(error)return bad(faErr(error));ok('واریزی حذف شد.');await loadDeposits();await runAdminPerformance();await reports();return;}
+ if(!a&&!r)return;const id=a?a.dataset.depositApprove:r.dataset.depositReject,patch=a?{status:'approved',approved_by:user.id,approved_at:new Date().toISOString()}:{status:'rejected',approved_by:user.id,approved_at:new Date().toISOString()};
+ const {error}=await sb.from('consultant_deposits').update(patch).eq('id',id);if(error)return bad(faErr(error));ok(a?'واریزی تأیید شد.':'واریزی رد شد.');await loadDeposits();await runAdminPerformance();await reports();
 });
+$('#depositEditCancel')?.addEventListener('click',()=>$('#depositEditModal').classList.add('hidden'));
+$('#depositEditForm')?.addEventListener('submit',async e=>{e.preventDefault();const f=e.currentTarget;let date;try{date=jalaliToIso(f.elements.deposit_date.value);}catch(err){return bad(err.message);}const {error}=await sb.from('consultant_deposits').update({consultant_id:f.elements.consultant_id.value,amount:Number(f.elements.amount.value),deposit_date:date,memo:f.elements.memo.value.trim()||null}).eq('id',f.elements.id.value);if(error)return bad(faErr(error));$('#depositEditModal').classList.add('hidden');ok('اطلاعات واریزی اصلاح شد.');await loadDeposits();await runAdminPerformance();await reports();});
 
 // اعلان‌ها
 // ============================================
@@ -957,7 +996,7 @@ function renderNotifications() {
     <div data-notif="${n.id}" class="${n.is_read ? "" : "unread"}">
       <b>${esc(n.title)}</b>
       <div class="muted" style="font-size:11.5px">${esc(n.body || "")}</div>
-      <small class="muted">${new Date(n.created_at).toLocaleDateString("fa-IR")}</small>
+      <small class="muted">${formatTimestampJalali(n.created_at)}</small>
     </div>`).join("") || `<div class="muted" style="padding:8px">اعلانی نیست</div>`;
 }
 
@@ -1001,14 +1040,15 @@ function renderRentals() {
     const days = Math.ceil((end - today)/86400000);
     const followUp = new Date(r.start_date + 'T00:00:00'); followUp.setMonth(followUp.getMonth()+11);
     const followDays = Math.ceil((followUp - today)/86400000);
+    const followIso = `${followUp.getFullYear()}-${String(followUp.getMonth()+1).padStart(2,'0')}-${String(followUp.getDate()).padStart(2,'0')}`;
     const label = r.status !== 'active' ? (r.status === 'ended' ? 'پایان‌یافته' : 'لغوشده') : (days < 0 ? 'سررسید گذشته' : days <= 30 ? `نزدیک سررسید · ${days} روز` : `فعال · ${days} روز مانده`);
     return `<article><b>${esc(r.property_title)}</b><span class="badge ${r.status === 'active' && days <= 30 ? 'off' : 'won'}">${label}</span>
       <small>مستأجر: ${esc(r.tenant_name)}${r.tenant_phone?' · تلفن: '+tel(r.tenant_phone):''} · موجر: ${esc(r.landlord_name || '—')}${r.landlord_phone?' · تلفن: '+tel(r.landlord_phone):''}</small>
       <small>رهن: ${Number(r.deposit_amount||0).toLocaleString('fa-IR')} · اجاره: ${Number(r.monthly_rent||0).toLocaleString('fa-IR')}</small>
-      <small>شروع: ${new Date(r.start_date+'T00:00:00').toLocaleDateString('fa-IR')} · پایان: ${new Date(r.end_date+'T00:00:00').toLocaleDateString('fa-IR')}</small>
-      <small class="${followDays<=0?'error-text':'muted'}">پیگیری ۱۱ ماهه: ${followUp.toLocaleDateString('fa-IR')} · ${followDays<=0?'موعد پیگیری رسیده':`${followDays} روز مانده`}</small>
+      <small>شروع: ${isoToJalali(r.start_date)} · پایان: ${isoToJalali(r.end_date)}</small>
+      <small class="${followDays<=0?'error-text':'muted'}">پیگیری ۱۱ ماهه: ${isoToJalali(followIso)} · ${followDays<=0?'موعد پیگیری رسیده':`${followDays} روز مانده`}</small>
       ${r.property_address ? `<small>آدرس: ${esc(r.property_address)}</small>` : ''}
-      ${admin() ? `<div class="row-actions"><button data-rental-end="${r.id}" class="ghost-btn-dark">ثبت پایان قرارداد</button><button data-rental-del="${r.id}" class="danger">حذف</button></div>` : ''}
+      ${isSoleymani() ? `<div class="row-actions"><button data-rental-edit="${r.id}" class="ok">ویرایش</button><button data-rental-end="${r.id}" class="ghost-btn-dark">ثبت پایان قرارداد</button><button data-rental-del="${r.id}" class="danger">حذف</button></div>` : ''}
     </article>`;
   }).join('') || '<p class="muted">قراردادی با این مشخصات پیدا نشد.</p>';
 }
@@ -1016,22 +1056,26 @@ $('#rentalForm').onsubmit = async e => {
   e.preventDefault();
   if (!isSoleymani()) return bad('ثبت قرارداد فقط برای سلیمانی مجاز است.');
   const f = e.currentTarget;
-  const start = f.elements.start_date.value, end = f.elements.end_date.value;
+  let start,end;try{start=jalaliToIso(f.elements.start_date.value);end=jalaliToIso(f.elements.end_date.value);}catch(err){return bad(err.message);}
   if (end < start) return bad('تاریخ پایان نمی‌تواند قبل از تاریخ شروع باشد.');
   const payload = {
-    created_by:user.id, property_title:v(f,'property_title'), property_address:v(f,'property_address'),
+    property_title:v(f,'property_title'), property_address:v(f,'property_address'),
     landlord_name:v(f,'landlord_name'), landlord_phone:v(f,'landlord_phone'), tenant_name:v(f,'tenant_name'),
     tenant_phone:v(f,'tenant_phone'), deposit_amount:Number(v(f,'deposit_amount')||0), monthly_rent:Number(v(f,'monthly_rent')||0),
     start_date:start, end_date:end, notes:v(f,'notes')
   };
-  const { error } = await sb.from('rental_contracts').insert(payload);
-  if (error) return bad(faErr(error));
-  f.reset(); ok('قرارداد در بایگانی ثبت شد.'); await rentals();
+  const editingId=f.elements.id.value;let result;
+  if(editingId)result=await sb.from('rental_contracts').update(payload).eq('id',editingId);
+  else result=await sb.from('rental_contracts').insert({...payload,created_by:user.id});
+  if (result.error) return bad(faErr(result.error));
+  f.reset();f.elements.id.value='';$('#rentalSubmit').textContent='ثبت قرارداد در بایگانی';$('#rentalCancelEdit').classList.add('hidden');ok(editingId?'قرارداد ویرایش شد.':'قرارداد در بایگانی ثبت شد.'); await rentals();
 };
+$('#rentalCancelEdit')?.addEventListener('click',()=>{const f=$('#rentalForm');f.reset();f.elements.id.value='';$('#rentalSubmit').textContent='ثبت قرارداد در بایگانی';$('#rentalCancelEdit').classList.add('hidden');});
 $('#rentalSearch').addEventListener('input', renderRentals);
 $('#rentalStatus').addEventListener('change', renderRentals);
 $('#refreshRentals').onclick = rentals;
 $('#rentalList').onclick = async e => {
+  const edit=e.target.closest('[data-rental-edit]');if(edit){const r=rentalRows.find(x=>x.id===edit.dataset.rentalEdit);if(!r)return;const f=$('#rentalForm');for(const k of ['property_title','property_address','landlord_name','landlord_phone','tenant_name','tenant_phone','deposit_amount','monthly_rent','notes'])f.elements[k].value=r[k]??'';f.elements.start_date.value=isoToJalali(r.start_date);f.elements.end_date.value=isoToJalali(r.end_date);f.elements.id.value=r.id;$('#rentalSubmit').textContent='ذخیره تغییرات';$('#rentalCancelEdit').classList.remove('hidden');f.scrollIntoView({behavior:'smooth',block:'start'});return;}
   const del=e.target.closest('[data-rental-del]'), ended=e.target.closest('[data-rental-end]');
   if (del) {
     if (!confirm('این قرارداد از بایگانی حذف شود؟')) return;
@@ -1046,6 +1090,10 @@ $('#rentalList').onclick = async e => {
 
 // ثبت شماره تماس شخصی توسط هر کاربر
 $('#myPhoneForm')?.addEventListener('submit',async e=>{e.preventDefault(); const phone=$('#myPhone').value.trim(); if(phone && !/^[+0-9۰-۹۰-۹\s()-]{7,20}$/.test(phone)) return bad('شماره تلفن معتبر نیست.'); const {error}=await sb.from('profiles').update({phone:phone||null}).eq('id',user.id); if(error)return bad(faErr(error)); profile.phone=phone; ok('شماره تماس ذخیره شد.'); });
+
+
+$('#userEditCancel')?.addEventListener('click',()=>$('#userEditModal').classList.add('hidden'));
+$('#userEditForm')?.addEventListener('submit',async e=>{e.preventDefault();if(!admin())return bad('دسترسی ندارید.');const f=e.currentTarget;const {data,error}=await sb.functions.invoke('admin-create-user',{body:{action:'update',user_id:f.elements.id.value,full_name:v(f,'full_name'),phone:v(f,'phone')}});if(error)return bad('ویرایش انجام نشد: '+await functionErrorText(error));$('#userEditModal').classList.add('hidden');ok('اطلاعات کاربر ویرایش شد.');await loadUsers();});
 
 // فرم افزودن کاربر از طریق Edge Function امن Supabase
 async function functionErrorText(error) {
