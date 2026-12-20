@@ -477,7 +477,3 @@ a.tel{color:var(--primary-2); font-weight:600; text-decoration:none; border-bott
 .manager-folders .folder-rent{--folder-paper:#eaf5f5;--folder-edge:#c8e0df;--folder-spine:#438b88;--folder-shadow:#c9dfde;--folder-icon:#dceeed}
 .manager-folders .folder-contract{--folder-paper:#f8f2e7;--folder-edge:#e5d7bd;--folder-spine:#a08048;--folder-shadow:#e2d5bc;--folder-icon:#f0e5ce}
 @media(max-width:720px){.manager-folders{grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;padding:12px}.manager-folders .folder-3d{min-height:122px;padding:13px 10px 12px 16px}}
-
-.profile-phone-card{background:#fff;border:1px solid #dfe8e2;border-radius:16px;padding:14px;margin:16px 0;box-shadow:0 4px 14px #183d2a0a}.profile-phone-card h3{margin:0 0 10px}.profile-phone-card .form{display:flex;align-items:end;gap:10px;flex-wrap:wrap}.profile-phone-card label{flex:1;min-width:190px}.profile-phone-card button{min-width:130px}
-
-.team-directory{margin:18px 0}.team-directory h3{margin-bottom:4px}.team-directory .list{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}.team-directory article{background:#fff;border:1px solid #e1e9e3;border-radius:12px;padding:12px;display:grid;gap:6px}.team-directory article small{color:#64756b}
