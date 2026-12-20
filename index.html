@@ -96,9 +96,9 @@
         <h3>اطلاعات واریز به حساب دفتر</h3>
         <p class="muted">شماره کارت و شباهای رسمی دفتر در این قسمت نمایش داده می‌شوند.</p>
         <div class="bank-account-grid">
-          <article><b>بانک بلو</b><div class="bank-copy-row"><span class="bank-card-number" id="bankBlueCard"></span><button type="button" class="bank-copy-btn" data-copy-bank="blue-card">کپی کارت</button></div><div class="bank-copy-row"><small id="bankBlueIban"></small><button type="button" class="bank-copy-btn" data-copy-bank="blue-iban">کپی شبا</button></div></article>
-          <article><b>بانک ملی</b><div class="bank-copy-row"><span class="bank-card-number" id="bankMelliCard"></span><button type="button" class="bank-copy-btn" data-copy-bank="melli-card">کپی کارت</button></div><div class="bank-copy-row"><small id="bankMelliIban"></small><button type="button" class="bank-copy-btn" data-copy-bank="melli-iban">کپی شبا</button></div></article>
-          <article><b>بانک ملت</b><div class="bank-copy-row"><span class="bank-card-number" id="bankMellatCard"></span><button type="button" class="bank-copy-btn" data-copy-bank="mellat-card">کپی کارت</button></div><div class="bank-copy-row"><small id="bankMellatIban"></small><button type="button" class="bank-copy-btn" data-copy-bank="mellat-iban">کپی شبا</button></div></article>
+          <article><b>بانک بلو</b><div class="bank-copy-row"><span class="bank-card-number" id="bankBlueCard">6219/8619/0751/2726</span><button type="button" class="bank-copy-btn" data-copy-bank="blue-card">کپی کارت</button></div><div class="bank-copy-row"><small id="bankBlueIban">IR47/0560/6118/2800/5155/7805/01</small><button type="button" class="bank-copy-btn" data-copy-bank="blue-iban">کپی شبا</button></div></article>
+          <article><b>بانک ملی</b><div class="bank-copy-row"><span class="bank-card-number" id="bankMelliCard">6037/9972/1839/9997</span><button type="button" class="bank-copy-btn" data-copy-bank="melli-card">کپی کارت</button></div><div class="bank-copy-row"><small id="bankMelliIban">IR10/0170/0000/0020/7530/3560/07</small><button type="button" class="bank-copy-btn" data-copy-bank="melli-iban">کپی شبا</button></div></article>
+          <article><b>بانک ملت</b><div class="bank-copy-row"><span class="bank-card-number" id="bankMellatCard">6104/3371/8277/7944</span><button type="button" class="bank-copy-btn" data-copy-bank="mellat-card">کپی کارت</button></div><div class="bank-copy-row"><small id="bankMellatIban">IR04/0120/0100/0000/1782/5910/78</small><button type="button" class="bank-copy-btn" data-copy-bank="mellat-iban">کپی شبا</button></div></article>
         </div>
       </section>
       <p class="muted">رویدادهای ۷ روز گذشته — اطلاعات هر کاربر بر اساس سطح دسترسی.</p>
@@ -129,7 +129,6 @@
     <section id="files" class="hidden">
       <h2>بانک فایل‌ها</h2>
       <form id="fileForm" class="form">
-        <label>عنوان فایل<input name="title" required></label>
         <label>گروه معامله<select name="deal_group"><option>رهن و اجاره</option><option>خرید و فروش</option><option>اداری تجاری</option><option>پیش‌فروش</option></select></label>
         <label>دسته‌بندی<select name="category"><option value="آپارتمان">آپارتمان</option><option value="ویلا">ویلا</option><option value="کلنگی">کلنگی</option><option value="زمین">زمین</option><option value="مغازه">مغازه</option><option value="اداری">اداری</option><option value="سایر">سایر</option></select></label>
         <label>محله / محدوده<input name="area" required></label>
@@ -170,7 +169,7 @@
       <h2>تابلوی عملکرد مشاوران</h2>
       <p class="muted">رتبه‌بندی ماهانه بر اساس مجموع واریزی‌های تأییدشده است. مبلغ واریزی هیچ مشاوری در تابلوی عمومی نمایش داده نمی‌شود.</p>
       <div class="form filter-form">
-        <label style="margin:0">ماه ارزیابی<input id="reportMonth" type="month"></label>
+        <label style="margin:0">ماه ارزیابی<input id="reportMonth" type="text" data-jalali-month placeholder="۱۴۰۵/۰۹" inputmode="numeric"></label>
         <span id="reportMonthLabel" class="muted"></span>
         <button id="exportCsv" type="button" class="ghost-btn-dark">دریافت رتبه‌بندی CSV</button>
       </div>
@@ -225,12 +224,13 @@
         <h3>بایگانی قراردادهای اجاره</h3>
         <p class="muted">ثبت قرارداد، پیگیری تاریخ پایان و دریافت اخطار مدیریتی ۳۰ روز پیش از سررسید.</p>
         <form id="rentalForm" class="form">
+          <input type="hidden" name="id">
           <label>عنوان / مشخصات ملک<input name="property_title" required></label><label>آدرس ملک<input name="property_address"></label>
           <label>نام موجر<input name="landlord_name"></label><label>تلفن موجر<input name="landlord_phone"></label>
           <label>نام مستأجر<input name="tenant_name" required></label><label>تلفن مستأجر<input name="tenant_phone"></label>
           <label>مبلغ رهن (تومان)<input name="deposit_amount" type="number" min="0" value="0"></label><label>اجاره ماهانه (تومان)<input name="monthly_rent" type="number" min="0" value="0"></label>
-          <label>تاریخ شروع<input name="start_date" type="date" required></label><label>تاریخ پایان<input name="end_date" type="date" required></label>
-          <label class="span2">توضیحات<textarea name="notes"></textarea></label><button class="primary span2">ثبت قرارداد در بایگانی</button>
+          <label>تاریخ شروع<input name="start_date" type="text" data-jalali-date placeholder="۱۴۰۵/۰۹/۲۹" inputmode="numeric" required></label><label>تاریخ پایان<input name="end_date" type="text" data-jalali-date placeholder="۱۴۰۵/۱۰/۲۹" inputmode="numeric" required></label>
+          <label class="span2">توضیحات<textarea name="notes"></textarea></label><button id="rentalSubmit" class="primary span2">ثبت قرارداد در بایگانی</button><button type="button" id="rentalCancelEdit" class="ghost-btn-dark span2 hidden">انصراف از ویرایش</button>
         </form>
         <div class="form filter-form"><label style="margin:0">جستجو<input id="rentalSearch" placeholder="ملک، موجر یا مستأجر"></label><label style="margin:0">وضعیت<select id="rentalStatus"><option value="active">قراردادهای فعال</option><option value="ended">پایان‌یافته</option><option value="cancelled">لغوشده</option><option value="all">همه</option></select></label><button id="refreshRentals" type="button" class="ghost-btn-dark">به‌روزرسانی</button></div>
         <div id="rentalList" class="list"></div>
@@ -240,16 +240,16 @@
       <div id="adminView-performance" class="admin-view hidden">
         <h3>ارزیابی و درآمد ماهانه مشاوران</h3>
         <p class="muted">این صفحه فقط برای مدیر است. مبلغ درآمد محرمانه می‌ماند و فقط امتیاز و رتبه بدون مبلغ در تابلوی عمومی نمایش داده می‌شود.</p>
-        <div class="form filter-form"><label>از تاریخ<input type="date" id="adminPerformanceStart"></label><label>تا تاریخ<input type="date" id="adminPerformanceEnd"></label><span id="adminPerformanceMonthLabel" class="muted"></span><button type="button" id="runAdminReport" class="primary">به‌روزرسانی</button></div>
+        <div class="form filter-form"><label>از تاریخ<input type="text" id="adminPerformanceStart" data-jalali-date placeholder="۱۴۰۵/۰۱/۰۱" inputmode="numeric"></label><label>تا تاریخ<input type="text" id="adminPerformanceEnd" data-jalali-date placeholder="۱۴۰۵/۰۹/۲۹" inputmode="numeric"></label><span id="adminPerformanceMonthLabel" class="muted"></span><button type="button" id="runAdminReport" class="primary">به‌روزرسانی</button></div>
 
         <h3>ثبت و تأیید واریزی واقعی</h3>
-        <p class="muted">فقط واریزی‌های تأییدشده در تالار افتخار محاسبه می‌شوند؛ مبالغ برای مشاوران نمایش داده نمی‌شود.</p>
+        <p class="muted">ثبت این فرم توسط مدیر به‌عنوان واریزی تأییدشده محاسبه می‌شود؛ مبالغ برای مشاوران نمایش داده نمی‌شود.</p>
         <form id="depositForm" class="form">
           <label>مشاور<select id="depositConsultant" required></select></label>
           <label>مبلغ واریزی (تومان)<input id="depositAmount" type="number" min="1" required></label>
-          <label>تاریخ واریزی<input id="depositDate" type="date" required></label>
+          <label>تاریخ واریزی<input id="depositDate" type="text" data-jalali-date placeholder="۱۴۰۵/۰۹/۲۹" inputmode="numeric" required></label>
           <label>شرح / شماره رسید<input id="depositMemo" maxlength="250"></label>
-          <button class="primary span2">ثبت واریزی برای بررسی</button>
+          <button class="primary span2">ثبت و تأیید واریزی</button>
         </form>
         <div id="depositList" class="list"></div>
         <h3>گزارش محرمانه مدیریت</h3><div id="adminReportList" class="list"></div>
@@ -308,7 +308,6 @@
     <h3>ویرایش فایل ملکی</h3>
     <form id="propertyEditForm" class="form">
       <input type="hidden" name="id">
-      <label>عنوان فایل<input name="title" required></label>
       <label>گروه معامله<select name="deal_group"><option>رهن و اجاره</option><option>خرید و فروش</option><option>اداری تجاری</option><option>پیش‌فروش</option></select></label>
       <label>دسته‌بندی<select name="category"><option>آپارتمان</option><option>ویلا</option><option>کلنگی</option><option>زمین</option><option>مغازه</option><option>اداری</option><option>سایر</option></select></label>
       <label>محله / محدوده<input name="area" required></label>
@@ -332,6 +331,12 @@
     </div>
   </div>
 </div>
+
+
+<div id="clientEditModal" class="modal hidden"><div class="modal-card"><h3>ویرایش اطلاعات مشتری</h3><form id="clientEditForm" class="form"><input type="hidden" name="id"><label>نام مشتری<input name="customer_name" required></label><label>شماره تماس<input name="phone"></label><label>منبع<select name="source"><option value="phone">تلفنی</option><option value="walk_in">حضوری</option><option value="referral">معرفی</option></select></label><label>گروه معامله<select name="deal_group"><option>رهن و اجاره</option><option>خرید و فروش</option><option>اداری تجاری</option><option>پیش‌فروش</option></select></label><label>درخواست مشتری<input name="requirement"></label><label>بودجه / شرایط<input name="budget"></label><label class="span2">توضیحات<textarea name="notes"></textarea></label><div class="modal-actions span2"><button class="primary">ذخیره تغییرات</button><button type="button" id="clientEditCancel" class="ghost-btn-dark">انصراف</button></div></form></div></div>
+<div id="requestEditModal" class="modal hidden"><div class="modal-card"><h3>ویرایش درخواست همکاری</h3><form id="requestEditForm" class="form"><input type="hidden" name="id"><label>نام مشتری<input name="customer_ref" required></label><label>گروه معامله<select name="deal_group"><option>رهن و اجاره</option><option>خرید و فروش</option><option>اداری تجاری</option><option>پیش‌فروش</option></select></label><label>محله<input name="area" required></label><label>متراژ<input name="area_m2"></label><label>بودجه / شرایط<input name="budget" required></label><label class="span2">توضیحات<textarea name="details"></textarea></label><div class="modal-actions span2"><button class="primary">ذخیره تغییرات</button><button type="button" id="requestEditCancel" class="ghost-btn-dark">انصراف</button></div></form></div></div>
+<div id="userEditModal" class="modal hidden"><div class="modal-card"><h3>ویرایش اطلاعات کاربر</h3><form id="userEditForm" class="form"><input type="hidden" name="id"><label>نام و نام خانوادگی<input name="full_name" required></label><label>شماره تماس<input name="phone" type="tel"></label><div class="modal-actions span2"><button class="primary">ذخیره تغییرات</button><button type="button" id="userEditCancel" class="ghost-btn-dark">انصراف</button></div></form></div></div>
+<div id="depositEditModal" class="modal hidden"><div class="modal-card"><h3>ویرایش واریزی ارزیابی</h3><form id="depositEditForm" class="form"><input type="hidden" name="id"><label>مشاور<select name="consultant_id" id="depositEditConsultant"></select></label><label>مبلغ واریزی (تومان)<input name="amount" type="number" min="1" required></label><label>تاریخ واریزی<input name="deposit_date" type="text" data-jalali-date placeholder="۱۴۰۵/۰۹/۲۹" inputmode="numeric" required></label><label>شرح / شماره رسید<input name="memo"></label><div class="modal-actions span2"><button class="primary">ذخیره تغییرات</button><button type="button" id="depositEditCancel" class="ghost-btn-dark">انصراف</button></div></form></div></div>
 
 <div id="toastWrap" class="toast-wrap"></div>
 
