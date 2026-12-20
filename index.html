@@ -83,15 +83,6 @@
         <div><span class="hero-kicker">KHANEH SEFID · OFFICE WORKSPACE</span><h2>دفتر املاک خانه سفید</h2><p>دسترسی سریع به پرونده‌ها، مشتریان و عملکرد دفتر</p></div>
         <div class="hero-emblem"><img src="logo-khaneh-sefid.png" alt="لوگوی املاک خانه سفید"></div>
       </div>
-      <div class="workspace-grid" aria-label="میانبر بخش‌های برنامه">
-        <button class="workspace-card card-clients" data-shortcut-tab="clients"><span class="workspace-icon">♙</span><b>مشتریان</b><small>ثبت و پیگیری پرونده‌ها</small><span class="workspace-arrow">←</span></button>
-        <button class="workspace-card card-files" data-shortcut-tab="files"><span class="workspace-icon">▣</span><b>بانک فایل‌ها</b><small>جستجو و ثبت فایل ملکی</small><span class="workspace-arrow">←</span></button>
-        <button class="workspace-card card-coop" data-shortcut-tab="requests"><span class="workspace-icon">⇄</span><b>درخواست همکاری</b><small>همکاری بین مشاوران</small><span class="workspace-arrow">←</span></button>
-        <button class="workspace-card card-rank" data-shortcut-tab="reports"><span class="workspace-icon">▥</span><b>تابلوی عملکرد</b><small>رتبه‌بندی ماهانه مشاوران</small><span class="workspace-arrow">←</span></button>
-      </div>
-      <h3 class="section-caption">خلاصه فعالیت هفتگی</h3>
-      <div id="stats" class="cards"></div>
-      <section class="profile-phone-card"><h3>اطلاعات تماس من</h3><form id="myPhoneForm" class="form"><label>شماره موبایل من<input id="myPhone" name="phone" type="tel" inputmode="tel" placeholder="۰۹۱۲..." maxlength="20"></label><button class="primary" type="submit">ذخیره شماره تماس</button></form></section>
       <section id="officeBankAccounts" class="bank-account-section">
         <h3>اطلاعات واریز به حساب دفتر</h3>
         <p class="muted">شماره کارت و شباهای رسمی دفتر در این قسمت نمایش داده می‌شوند.</p>
@@ -100,7 +91,27 @@
           <article><b>بانک ملی</b><div class="bank-copy-row"><span class="bank-card-number" id="bankMelliCard">6037/9972/1839/9997</span><button type="button" class="bank-copy-btn" data-copy-bank="melli-card">کپی کارت</button></div><div class="bank-copy-row"><small id="bankMelliIban">IR10/0170/0000/0020/7530/3560/07</small><button type="button" class="bank-copy-btn" data-copy-bank="melli-iban">کپی شبا</button></div></article>
           <article><b>بانک ملت</b><div class="bank-copy-row"><span class="bank-card-number" id="bankMellatCard">6104/3371/8277/7944</span><button type="button" class="bank-copy-btn" data-copy-bank="mellat-card">کپی کارت</button></div><div class="bank-copy-row"><small id="bankMellatIban">IR04/0120/0100/0000/1782/5910/78</small><button type="button" class="bank-copy-btn" data-copy-bank="mellat-iban">کپی شبا</button></div></article>
         </div>
+        <button type="button" id="editOfficeBanks" class="bank-edit-btn hidden">ویرایش شماره کارت و شبا (مدیر اصلی)</button>
+        <form id="officeBankEditForm" class="form bank-edit-form hidden">
+          <h4>ویرایش اطلاعات بانکی دفتر</h4>
+          <div class="bank-edit-grid">
+            <label>کارت بلو<input name="blue_card" inputmode="numeric" maxlength="24"></label><label>شبای بلو<input name="blue_iban" dir="ltr" maxlength="34"></label>
+            <label>کارت ملی<input name="melli_card" inputmode="numeric" maxlength="24"></label><label>شبای ملی<input name="melli_iban" dir="ltr" maxlength="34"></label>
+            <label>کارت ملت<input name="mellat_card" inputmode="numeric" maxlength="24"></label><label>شبای ملت<input name="mellat_iban" dir="ltr" maxlength="34"></label>
+          </div>
+          <div class="row-actions"><button class="primary" type="submit">ذخیره برای همه کاربران</button><button type="button" id="cancelOfficeBankEdit" class="secondary">انصراف</button></div>
+        </form>
       </section>
+            <div class="workspace-grid" aria-label="میانبر بخش‌های برنامه">
+        <button class="workspace-card card-clients" data-shortcut-tab="clients"><span class="workspace-icon">♙</span><b>مشتریان</b><small>ثبت و پیگیری پرونده‌ها</small><span class="workspace-arrow">←</span></button>
+        <button class="workspace-card card-files" data-shortcut-tab="files"><span class="workspace-icon">▣</span><b>بانک فایل‌ها</b><small>جستجو و ثبت فایل ملکی</small><span class="workspace-arrow">←</span></button>
+        <button class="workspace-card card-coop" data-shortcut-tab="requests"><span class="workspace-icon">⇄</span><b>درخواست همکاری</b><small>همکاری بین مشاوران</small><span class="workspace-arrow">←</span></button>
+        <button class="workspace-card card-rank" data-shortcut-tab="reports"><span class="workspace-icon">▥</span><b>تابلوی عملکرد</b><small>رتبه‌بندی ماهانه مشاوران</small><span class="workspace-arrow">←</span></button>
+      </div>
+      <h3 class="section-caption">خلاصه فعالیت هفتگی</h3>
+      <div id="stats" class="cards"></div>
+      <section class="profile-phone-card"><h3>اطلاعات تماس من</h3><form id="myPhoneForm" class="form"><label>شماره موبایل من<input id="myPhone" name="phone" type="tel" inputmode="tel" placeholder="۰۹۱۲..." maxlength="20"></label><button class="primary" type="submit">ذخیره شماره تماس</button></form></section>
+
       <p class="muted">رویدادهای ۷ روز گذشته — اطلاعات هر کاربر بر اساس سطح دسترسی.</p>
     </section>
 
@@ -265,7 +276,7 @@
       </div>
       <div id="adminView-users" class="admin-view hidden">
         <h3>افزودن مشاور جدید</h3><form id="adminCreateUserForm" class="form"><label>نام و نام خانوادگی<input name="full_name" required></label><label>ایمیل ورود<input name="email" type="email" required></label><label>رمز اولیه (حداقل ۸ کاراکتر)<input name="password" type="password" minlength="8" required></label><button class="primary span2">ایجاد حساب مشاور</button><p class="muted span2">ایجاد حساب از مسیر امن سرور انجام می‌شود؛ تابع admin-create-user باید در Supabase مستقر شود.</p></form>
-        <h3>کاربران</h3><div class="form filter-form"><label style="margin:0">جستجو<input id="userSearch"></label><label style="margin:0">نقش<select id="roleFilter"><option value="">همه</option><option value="admin">مدیر</option><option value="agent">مشاور</option><option value="internal_manager">مدیر داخلی</option></select></label><button id="refreshUsers" type="button" class="ghost-btn-dark">به‌روزرسانی</button></div><div id="userList" class="list"></div>
+        <h3>کاربران</h3><div class="form filter-form"><label style="margin:0">جستجو<input id="userSearch"></label><label style="margin:0">نقش<select id="roleFilter"><option value="">همه</option><option value="admin">مدیر</option><option value="agent">مشاور</option><option value="internal_manager">مدیر داخلی</option></select></label><label style="margin:0">وضعیت<select id="userStatusFilter"><option value="active">فقط فعال‌ها</option><option value="inactive">فقط غیرفعال‌ها</option><option value="all">همه وضعیت‌ها</option></select></label><button id="refreshUsers" type="button" class="ghost-btn-dark">به‌روزرسانی</button></div><div id="userList" class="list"></div>
       </div>
     </section>
 
