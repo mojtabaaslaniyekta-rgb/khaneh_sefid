@@ -482,3 +482,13 @@ a.tel{color:var(--primary-2); font-weight:600; text-decoration:none; border-bott
 .jalali-picker{position:absolute;z-index:10000;width:272px;padding:12px;border:1px solid var(--border,#d8dce2);border-radius:14px;background:var(--card,#fff);color:var(--text,#222);box-shadow:0 12px 35px #0003}.jalali-picker.hidden{display:none}.jp-head,.jp-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}.jp-head button,.jp-foot button{border:1px solid var(--border,#ddd);border-radius:8px;padding:5px 10px;background:transparent;color:inherit}.jp-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}.jp-week{font-size:12px;opacity:.65;padding:5px 0}.jp-day{border:0;border-radius:8px;background:transparent;color:inherit;padding:7px 0}.jp-day:active,.jp-day.selected{background:var(--primary,#176b52);color:#fff}.jp-foot{margin:10px 0 0}.manager-archive-record .property-photos{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.manager-archive-record .property-photos img{width:88px;height:76px;object-fit:cover;border-radius:8px}
 .jp-month-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.jp-month{padding:9px 4px;border:1px solid var(--border,#ddd);border-radius:8px;background:transparent;color:inherit}.jp-month.selected{background:var(--primary,#176b52);color:#fff}
 .rental-context-menu{position:fixed;z-index:10001;min-width:170px;padding:6px;border:1px solid var(--border,#ddd);border-radius:10px;background:var(--card,#fff);box-shadow:0 10px 28px #0003}.rental-context-menu button{width:100%;padding:10px;border:0;border-radius:7px;background:transparent;color:inherit;text-align:right}
+
+/* نمایش قطعی کارت‌های بانکی روی داشبورد و کارت‌های مستقل پرونده مدیر */
+#officeBankAccounts.bank-account-section{display:block!important;visibility:visible!important;opacity:1!important;position:relative;z-index:1}
+#officeBankAccounts .bank-account-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))}
+#officeBankAccounts .bank-account-grid article{display:block!important;min-width:0;overflow-wrap:anywhere}
+#managerArchiveListPage:not(.hidden){display:block!important}
+#managerArchiveFormPage.hidden{display:none!important}
+#managerArchiveList .manager-archive-record{display:block;width:100%;margin:0 0 12px;padding:16px;border:1px solid var(--border);border-radius:14px;background:var(--surface);box-shadow:var(--shadow)}
+#managerArchiveList .archive-data-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(max-width:620px){#officeBankAccounts .bank-account-grid{grid-template-columns:1fr}#managerArchiveList .archive-data-grid{grid-template-columns:1fr}}
