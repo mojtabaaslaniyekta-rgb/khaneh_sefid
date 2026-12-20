@@ -492,3 +492,13 @@ a.tel{color:var(--primary-2); font-weight:600; text-decoration:none; border-bott
 #managerArchiveList .manager-archive-record{display:block;width:100%;margin:0 0 12px;padding:16px;border:1px solid var(--border);border-radius:14px;background:var(--surface);box-shadow:var(--shadow)}
 #managerArchiveList .archive-data-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 @media(max-width:620px){#officeBankAccounts .bank-account-grid{grid-template-columns:1fr}#managerArchiveList .archive-data-grid{grid-template-columns:1fr}}
+
+/* کارت‌های مستقل زونکن مدیریت و ویرایش امن اطلاعات بانکی */
+.manager-archive-card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;align-items:start}
+#managerArchiveList .manager-archive-record{min-width:0;margin:0;padding:16px;border:1px solid #d6e2d8;border-radius:16px;background:linear-gradient(150deg,#fff,#f7faf7);box-shadow:0 5px 16px #163d2912}
+#managerArchiveList .manager-archive-record> b{display:block;font-size:16px;margin-bottom:8px;color:var(--primary)}
+.bank-edit-btn{margin-top:14px;padding:10px 14px;border:1px solid #b9a06a;border-radius:10px;background:#f6f1e4;color:#58451b;font-weight:700}
+.bank-edit-form{margin-top:14px;padding:14px;border:1px solid #d6e2d8;border-radius:14px;background:#fff}
+.bank-edit-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.bank-edit-grid input{direction:ltr;text-align:left}
+@media(max-width:620px){.bank-edit-grid{grid-template-columns:1fr}.manager-archive-card-grid{grid-template-columns:1fr}}
