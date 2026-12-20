@@ -112,7 +112,7 @@
         <label>منبع<select name="source"><option value="phone">تلفنی</option><option value="walk_in">حضوری</option><option value="referral">معرفی</option></select></label>
         <label>گروه معامله<select name="deal_group"><option>رهن و اجاره</option><option>خرید و فروش</option><option>اداری تجاری</option><option>پیش‌فروش</option></select></label>
         <label>درخواست مشتری<input name="requirement" placeholder="مثلاً ۲ خوابه"></label>
-        <label>بودجه / شرایط<input name="budget" placeholder="مثلاً تا ۵ میلیارد"></label>
+        <label>بودجه / شرایط<input name="budget" data-group-number inputmode="numeric" placeholder="مثلاً ۵/۰۰۰/۰۰۰/۰۰۰"></label>
         <label class="span2">توضیحات<textarea name="notes"></textarea></label>
         <button class="primary span2">ثبت مشتری</button>
       </form>
@@ -132,9 +132,9 @@
         <label>گروه معامله<select name="deal_group"><option>رهن و اجاره</option><option>خرید و فروش</option><option>اداری تجاری</option><option>پیش‌فروش</option></select></label>
         <label>دسته‌بندی<select name="category"><option value="آپارتمان">آپارتمان</option><option value="ویلا">ویلا</option><option value="کلنگی">کلنگی</option><option value="زمین">زمین</option><option value="مغازه">مغازه</option><option value="اداری">اداری</option><option value="سایر">سایر</option></select></label>
         <label>محله / محدوده<input name="area" required></label>
-        <label>متراژ<input name="area_m2" type="number"></label>
+        <label>متراژ<input name="area_m2"  data-group-number inputmode="numeric"></label>
         <label>قیمت یا شرایط<input name="price_text"></label>
-        <label>خواب<input name="bedrooms" type="number"></label>
+        <label>خواب<input name="bedrooms"  data-group-number inputmode="numeric"></label>
         <label>طبقه<input name="floor"></label>
         <label class="span2">توضیحات<textarea name="description"></textarea></label>
         <label class="span2">عکس‌های واحد (حداکثر ۴ عکس)<input name="photos" type="file" accept="image/*" multiple></label>
@@ -157,8 +157,8 @@
         <label>نام مشتری<input name="customer_ref" placeholder="نام مشتری" required></label>
         <label>گروه معامله<select name="deal_group"><option>رهن و اجاره</option><option>خرید و فروش</option><option>اداری تجاری</option><option>پیش‌فروش</option></select></label>
         <label>محله<input name="area" required></label>
-        <label>متراژ<input name="area_m2"></label>
-        <label>بودجه / شرایط<input name="budget" required></label>
+        <label>متراژ<input name="area_m2" data-group-number inputmode="numeric"></label>
+        <label>بودجه / شرایط<input name="budget" data-group-number inputmode="numeric" required></label>
         <label class="span2">توضیحات<textarea name="details"></textarea></label>
         <button class="primary span2">ارسال درخواست به همه مشاوران</button>
       </form>
@@ -169,7 +169,7 @@
       <h2>تابلوی عملکرد مشاوران</h2>
       <p class="muted">رتبه‌بندی ماهانه بر اساس مجموع واریزی‌های تأییدشده است. مبلغ واریزی هیچ مشاوری در تابلوی عمومی نمایش داده نمی‌شود.</p>
       <div class="form filter-form">
-        <label style="margin:0">ماه ارزیابی<input id="reportMonth" type="text" data-jalali-month placeholder="۱۴۰۵/۰۹" inputmode="numeric"></label>
+        <label style="margin:0">ماه ارزیابی<input id="reportMonth" type="text" data-jalali-month readonly placeholder="۱۴۰۵/۰۹" inputmode="numeric"></label>
         <span id="reportMonthLabel" class="muted"></span>
         <button id="exportCsv" type="button" class="ghost-btn-dark">دریافت رتبه‌بندی CSV</button>
       </div>
@@ -190,20 +190,28 @@
         <button type="button" class="folder-3d folder-shop" data-folder-view="archive" data-folder-no="5"><span>▧</span><b>۵. فروش مغازه</b><small>مغازه و واحدهای تجاری</small></button>
         <button type="button" class="folder-3d folder-old" data-folder-view="archive" data-folder-no="6"><span>⌂</span><b>۶. فروش کلنگی</b><small>املاک کلنگی و قابل تخریب</small></button>
         <button type="button" class="folder-3d folder-rent" data-folder-view="archive" data-folder-no="7"><span>⌂</span><b>۷. اجاره آپارتمان</b><small>واحدهای مسکونی اجاره‌ای</small></button>
-        <button type="button" class="folder-3d folder-contract" data-folder-view="archive" data-folder-no="9"><span>▣</span><b>۹. قراردادهای اجاره</b><small>بایگانی و پیگیری قراردادها</small></button>
+        <button type="button" class="folder-3d folder-contract" data-folder-view="archive" data-folder-no="9"><span>▣</span><b>۸. قراردادهای اجاره</b><small>بایگانی و پیگیری قراردادها</small></button>
       </div>
       <div id="managerArchivePanel" class="admin-view hidden">
         <h3 id="managerArchiveTitle">زونکن مدیر</h3>
         <p class="muted">این بایگانی مستقل از بانک فایل مشاوران است و فقط مدیر می‌تواند محتوا را ثبت و مشاهده کند.</p>
-        <form id="managerArchiveForm" class="form manager-archive-form">
-          <input type="hidden" id="managerArchiveFolder" name="folder_no">
-          <input type="hidden" name="archive_id">
-          <div id="managerArchiveFields" class="manager-archive-fields"></div>
-          <label class="span2">توضیحات تکمیلی<textarea name="notes" maxlength="5000" rows="3"></textarea></label>
-          <div class="row-actions span2"><button class="primary" type="submit">ثبت پرونده</button><button class="secondary" type="button" id="managerArchiveCancel">پاک‌کردن فرم</button></div>
-        </form>
-        <label class="manager-archive-search">جست‌وجو در این زونکن<input id="managerArchiveSearch" type="search" placeholder="نام، تلفن، برج، منطقه یا مشخصات پرونده"></label>
-        <div id="managerArchiveList" class="list"></div>
+        <div id="managerArchiveListPage">
+          <div class="row-actions"><button type="button" class="primary" id="managerArchiveAdd">ثبت پرونده جدید</button><button type="button" class="secondary" onclick="document.getElementById('managerArchivePanel').classList.add('hidden')">بازگشت به زونکن‌ها</button></div>
+          <label class="manager-archive-search">جست‌وجو در این زونکن<input id="managerArchiveSearch" type="search" placeholder="نام، تلفن، برج، منطقه یا مشخصات پرونده"></label>
+          <label class="manager-archive-search">جست‌وجوی سراسری تلفن در تمام زونکن‌ها<input id="managerGlobalPhoneSearch" type="search" inputmode="tel" placeholder="شماره تلفن را وارد کنید"></label>
+          <div id="managerGlobalResults" class="list"></div>
+          <div id="managerArchiveList" class="list"></div>
+        </div>
+        <div id="managerArchiveFormPage" class="hidden">
+          <button type="button" class="secondary" id="managerArchiveBack">بازگشت به فهرست پرونده‌ها</button>
+          <form id="managerArchiveForm" class="form manager-archive-form">
+            <input type="hidden" id="managerArchiveFolder" name="folder_no">
+            <input type="hidden" name="archive_id">
+            <div id="managerArchiveFields" class="manager-archive-fields"></div>
+            <label class="span2">توضیحات تکمیلی<textarea name="notes" maxlength="5000" rows="3"></textarea></label>
+            <div class="row-actions span2"><button class="primary" type="submit">ثبت پرونده</button><button class="secondary" type="button" id="managerArchiveCancel">انصراف</button></div>
+          </form>
+        </div>
       </div>
       <div class="admin-subnav admin-tile-grid">
         <button type="button" data-admin-view="overview" class="active"><span>▦</span><b>خلاصه مدیریت</b><small>نمای کلی دفتر</small></button>
@@ -228,11 +236,11 @@
           <label>عنوان / مشخصات ملک<input name="property_title" required></label><label>آدرس ملک<input name="property_address"></label>
           <label>نام موجر<input name="landlord_name"></label><label>تلفن موجر<input name="landlord_phone"></label>
           <label>نام مستأجر<input name="tenant_name" required></label><label>تلفن مستأجر<input name="tenant_phone"></label>
-          <label>مبلغ رهن (تومان)<input name="deposit_amount" type="number" min="0" value="0"></label><label>اجاره ماهانه (تومان)<input name="monthly_rent" type="number" min="0" value="0"></label>
-          <label>تاریخ شروع<input name="start_date" type="text" data-jalali-date placeholder="۱۴۰۵/۰۹/۲۹" inputmode="numeric" required></label><label>تاریخ پایان<input name="end_date" type="text" data-jalali-date placeholder="۱۴۰۵/۱۰/۲۹" inputmode="numeric" required></label>
-          <label class="span2">توضیحات<textarea name="notes"></textarea></label><button id="rentalSubmit" class="primary span2">ثبت قرارداد در بایگانی</button><button type="button" id="rentalCancelEdit" class="ghost-btn-dark span2 hidden">انصراف از ویرایش</button>
+          <label>مبلغ رهن (تومان)<input name="deposit_amount"  data-group-number inputmode="numeric" value="0"></label><label>اجاره ماهانه (تومان)<input name="monthly_rent"  data-group-number inputmode="numeric" value="0"></label>
+          <label>تاریخ شروع<input name="start_date" type="text" data-jalali-date readonly placeholder="۱۴۰۵/۰۹/۲۹" inputmode="numeric" required></label><label>تاریخ پایان<input name="end_date" type="text" data-jalali-date readonly placeholder="۱۴۰۵/۱۰/۲۹" inputmode="numeric" required></label>
+          <label class="span2">توضیحات<textarea name="notes"></textarea></label><label class="span2">عکس قرارداد / مدرک (حداکثر ۴ عکس)<input type="file" name="contract_photos" accept="image/*" multiple></label><button id="rentalSubmit" class="primary span2">ثبت قرارداد در بایگانی</button><button type="button" id="rentalCancelEdit" class="ghost-btn-dark span2 hidden">انصراف از ویرایش</button>
         </form>
-        <div class="form filter-form"><label style="margin:0">جستجو<input id="rentalSearch" placeholder="ملک، موجر یا مستأجر"></label><label style="margin:0">وضعیت<select id="rentalStatus"><option value="active">قراردادهای فعال</option><option value="ended">پایان‌یافته</option><option value="cancelled">لغوشده</option><option value="all">همه</option></select></label><button id="refreshRentals" type="button" class="ghost-btn-dark">به‌روزرسانی</button></div>
+        <div class="form filter-form"><label style="margin:0">جستجو<input id="rentalSearch" placeholder="ملک، موجر یا مستأجر"></label><label style="margin:0">وضعیت<select id="rentalStatus"><option value="active">قراردادهای فعال</option><option value="ended">پایان‌یافته</option><option value="cancelled">لغوشده</option><option value="archived">بایگانی‌شده</option><option value="all">همه</option></select></label><button id="refreshRentals" type="button" class="ghost-btn-dark">به‌روزرسانی</button></div>
         <div id="rentalList" class="list"></div>
       </div>
       <div id="adminView-clients" class="admin-view hidden"><h3>بررسی مشتریان ثبت‌شده</h3><div id="adminClientList" class="list"></div></div>
@@ -240,14 +248,14 @@
       <div id="adminView-performance" class="admin-view hidden">
         <h3>ارزیابی و درآمد ماهانه مشاوران</h3>
         <p class="muted">این صفحه فقط برای مدیر است. مبلغ درآمد محرمانه می‌ماند و فقط امتیاز و رتبه بدون مبلغ در تابلوی عمومی نمایش داده می‌شود.</p>
-        <div class="form filter-form"><label>از تاریخ<input type="text" id="adminPerformanceStart" data-jalali-date placeholder="۱۴۰۵/۰۱/۰۱" inputmode="numeric"></label><label>تا تاریخ<input type="text" id="adminPerformanceEnd" data-jalali-date placeholder="۱۴۰۵/۰۹/۲۹" inputmode="numeric"></label><span id="adminPerformanceMonthLabel" class="muted"></span><button type="button" id="runAdminReport" class="primary">به‌روزرسانی</button></div>
+        <div class="form filter-form"><label>از تاریخ<input type="text" id="adminPerformanceStart" data-jalali-date readonly placeholder="۱۴۰۵/۰۱/۰۱" inputmode="numeric"></label><label>تا تاریخ<input type="text" id="adminPerformanceEnd" data-jalali-date readonly placeholder="۱۴۰۵/۰۹/۲۹" inputmode="numeric"></label><span id="adminPerformanceMonthLabel" class="muted"></span><button type="button" id="runAdminReport" class="primary">به‌روزرسانی</button></div>
 
         <h3>ثبت و تأیید واریزی واقعی</h3>
         <p class="muted">ثبت این فرم توسط مدیر به‌عنوان واریزی تأییدشده محاسبه می‌شود؛ مبالغ برای مشاوران نمایش داده نمی‌شود.</p>
         <form id="depositForm" class="form">
           <label>مشاور<select id="depositConsultant" required></select></label>
-          <label>مبلغ واریزی (تومان)<input id="depositAmount" type="number" min="1" required></label>
-          <label>تاریخ واریزی<input id="depositDate" type="text" data-jalali-date placeholder="۱۴۰۵/۰۹/۲۹" inputmode="numeric" required></label>
+          <label>مبلغ واریزی (تومان)<input id="depositAmount"  data-group-number inputmode="numeric" required></label>
+          <label>تاریخ واریزی<input id="depositDate" type="text" data-jalali-date readonly placeholder="۱۴۰۵/۰۹/۲۹" inputmode="numeric" required></label>
           <label>شرح / شماره رسید<input id="depositMemo" maxlength="250"></label>
           <button class="primary span2">ثبت و تأیید واریزی</button>
         </form>
@@ -311,9 +319,9 @@
       <label>گروه معامله<select name="deal_group"><option>رهن و اجاره</option><option>خرید و فروش</option><option>اداری تجاری</option><option>پیش‌فروش</option></select></label>
       <label>دسته‌بندی<select name="category"><option>آپارتمان</option><option>ویلا</option><option>کلنگی</option><option>زمین</option><option>مغازه</option><option>اداری</option><option>سایر</option></select></label>
       <label>محله / محدوده<input name="area" required></label>
-      <label>متراژ<input name="area_m2" type="number"></label>
+      <label>متراژ<input name="area_m2"  data-group-number inputmode="numeric"></label>
       <label>قیمت یا شرایط<input name="price_text"></label>
-      <label>تعداد خواب<input name="bedrooms" type="number"></label>
+      <label>تعداد خواب<input name="bedrooms"  data-group-number inputmode="numeric"></label>
       <label>طبقه<input name="floor"></label>
       <label class="span2">توضیحات<textarea name="description"></textarea></label>
       <div class="modal-actions span2"><button class="primary">ذخیره تغییرات</button><button type="button" id="propertyEditCancel" class="ghost-btn-dark">انصراف</button></div>
@@ -333,10 +341,10 @@
 </div>
 
 
-<div id="clientEditModal" class="modal hidden"><div class="modal-card"><h3>ویرایش اطلاعات مشتری</h3><form id="clientEditForm" class="form"><input type="hidden" name="id"><label>نام مشتری<input name="customer_name" required></label><label>شماره تماس<input name="phone"></label><label>منبع<select name="source"><option value="phone">تلفنی</option><option value="walk_in">حضوری</option><option value="referral">معرفی</option></select></label><label>گروه معامله<select name="deal_group"><option>رهن و اجاره</option><option>خرید و فروش</option><option>اداری تجاری</option><option>پیش‌فروش</option></select></label><label>درخواست مشتری<input name="requirement"></label><label>بودجه / شرایط<input name="budget"></label><label class="span2">توضیحات<textarea name="notes"></textarea></label><div class="modal-actions span2"><button class="primary">ذخیره تغییرات</button><button type="button" id="clientEditCancel" class="ghost-btn-dark">انصراف</button></div></form></div></div>
-<div id="requestEditModal" class="modal hidden"><div class="modal-card"><h3>ویرایش درخواست همکاری</h3><form id="requestEditForm" class="form"><input type="hidden" name="id"><label>نام مشتری<input name="customer_ref" required></label><label>گروه معامله<select name="deal_group"><option>رهن و اجاره</option><option>خرید و فروش</option><option>اداری تجاری</option><option>پیش‌فروش</option></select></label><label>محله<input name="area" required></label><label>متراژ<input name="area_m2"></label><label>بودجه / شرایط<input name="budget" required></label><label class="span2">توضیحات<textarea name="details"></textarea></label><div class="modal-actions span2"><button class="primary">ذخیره تغییرات</button><button type="button" id="requestEditCancel" class="ghost-btn-dark">انصراف</button></div></form></div></div>
+<div id="clientEditModal" class="modal hidden"><div class="modal-card"><h3>ویرایش اطلاعات مشتری</h3><form id="clientEditForm" class="form"><input type="hidden" name="id"><label>نام مشتری<input name="customer_name" required></label><label>شماره تماس<input name="phone"></label><label>منبع<select name="source"><option value="phone">تلفنی</option><option value="walk_in">حضوری</option><option value="referral">معرفی</option></select></label><label>گروه معامله<select name="deal_group"><option>رهن و اجاره</option><option>خرید و فروش</option><option>اداری تجاری</option><option>پیش‌فروش</option></select></label><label>درخواست مشتری<input name="requirement"></label><label>بودجه / شرایط<input name="budget" data-group-number inputmode="numeric"></label><label class="span2">توضیحات<textarea name="notes"></textarea></label><div class="modal-actions span2"><button class="primary">ذخیره تغییرات</button><button type="button" id="clientEditCancel" class="ghost-btn-dark">انصراف</button></div></form></div></div>
+<div id="requestEditModal" class="modal hidden"><div class="modal-card"><h3>ویرایش درخواست همکاری</h3><form id="requestEditForm" class="form"><input type="hidden" name="id"><label>نام مشتری<input name="customer_ref" required></label><label>گروه معامله<select name="deal_group"><option>رهن و اجاره</option><option>خرید و فروش</option><option>اداری تجاری</option><option>پیش‌فروش</option></select></label><label>محله<input name="area" required></label><label>متراژ<input name="area_m2" data-group-number inputmode="numeric"></label><label>بودجه / شرایط<input name="budget" data-group-number inputmode="numeric" required></label><label class="span2">توضیحات<textarea name="details"></textarea></label><div class="modal-actions span2"><button class="primary">ذخیره تغییرات</button><button type="button" id="requestEditCancel" class="ghost-btn-dark">انصراف</button></div></form></div></div>
 <div id="userEditModal" class="modal hidden"><div class="modal-card"><h3>ویرایش اطلاعات کاربر</h3><form id="userEditForm" class="form"><input type="hidden" name="id"><label>نام و نام خانوادگی<input name="full_name" required></label><label>شماره تماس<input name="phone" type="tel"></label><div class="modal-actions span2"><button class="primary">ذخیره تغییرات</button><button type="button" id="userEditCancel" class="ghost-btn-dark">انصراف</button></div></form></div></div>
-<div id="depositEditModal" class="modal hidden"><div class="modal-card"><h3>ویرایش واریزی ارزیابی</h3><form id="depositEditForm" class="form"><input type="hidden" name="id"><label>مشاور<select name="consultant_id" id="depositEditConsultant"></select></label><label>مبلغ واریزی (تومان)<input name="amount" type="number" min="1" required></label><label>تاریخ واریزی<input name="deposit_date" type="text" data-jalali-date placeholder="۱۴۰۵/۰۹/۲۹" inputmode="numeric" required></label><label>شرح / شماره رسید<input name="memo"></label><div class="modal-actions span2"><button class="primary">ذخیره تغییرات</button><button type="button" id="depositEditCancel" class="ghost-btn-dark">انصراف</button></div></form></div></div>
+<div id="depositEditModal" class="modal hidden"><div class="modal-card"><h3>ویرایش واریزی ارزیابی</h3><form id="depositEditForm" class="form"><input type="hidden" name="id"><label>مشاور<select name="consultant_id" id="depositEditConsultant"></select></label><label>مبلغ واریزی (تومان)<input name="amount"  data-group-number inputmode="numeric" required></label><label>تاریخ واریزی<input name="deposit_date" type="text" data-jalali-date readonly placeholder="۱۴۰۵/۰۹/۲۹" inputmode="numeric" required></label><label>شرح / شماره رسید<input name="memo"></label><div class="modal-actions span2"><button class="primary">ذخیره تغییرات</button><button type="button" id="depositEditCancel" class="ghost-btn-dark">انصراف</button></div></form></div></div>
 
 <div id="toastWrap" class="toast-wrap"></div>
 
