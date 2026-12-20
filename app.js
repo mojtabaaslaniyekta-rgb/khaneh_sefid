@@ -23,7 +23,7 @@ const internalManager = () => profile?.role === "internal_manager";
 const canManageFiles = () => admin() || internalManager();
 const faNames = { soleymani:"سلیمانی", meraj:"معراج", rohani:"روحانی" };
 const displayName = name => faNames[String(name||"").trim().toLowerCase()] || name || "بدون نام";
-const tel = (n, label=null) => { const raw=String(n ?? "").trim(); const normalized=raw.replace(/[^0-9+]/g, ""); return normalized ? `<a class="tel" href="tel:${esc(normalized)}">${esc(label ?? raw)}</a>` : esc(label ?? raw); };
+const tel = (n, label=null) => { const raw=String(n ?? "").trim(); const normalized=latinDigits(raw).replace(/[^0-9+]/g, ""); return normalized ? `<a class="tel" href="tel:${esc(normalized)}">${esc(label ?? raw)}</a>` : esc(label ?? raw); };
 
 const jalaliFmt = new Intl.DateTimeFormat('en-US-u-ca-persian-nu-latn', {timeZone:'Asia/Tehran', year:'numeric', month:'numeric', day:'numeric'});
 const jalaliDisplayFmt = new Intl.DateTimeFormat('fa-IR-u-ca-persian', {timeZone:'Asia/Tehran', year:'numeric', month:'2-digit', day:'2-digit'});
@@ -747,12 +747,13 @@ function renderUsers() {
 
   $("#userList").innerHTML = filtered.map(u => `
     <article>
-      <b>${esc(displayName(u.full_name))}</b>
+      <b>${u.phone ? tel(u.phone, displayName(u.full_name)) : esc(displayName(u.full_name))}</b>
       <div>${u.phone?tel(u.phone):'<span class="muted">شماره تماس ثبت نشده</span>'}</div>
       <span class="badge ${u.role === "admin" ? "admin" : ""}">${u.role === "admin" ? "مدیر اصلی" : u.role === "internal_manager" ? "مدیر داخلی" : "مشاور"}</span>
       <span class="badge ${u.is_active ? "won" : "off"}">${u.is_active ? "فعال" : "غیرفعال"}</span>
       <div class="row-actions">
-        ${admin() && u.id !== user.id && u.role !== "admin" ? `<button data-action="edit" data-id="${u.id}" class="ok">ویرایش اطلاعات</button><button data-action="toggle-active" data-id="${u.id}" data-active="${u.is_active ? '1' : '0'}" class="${u.is_active ? 'danger' : 'ok'}">${u.is_active ? 'قطع دسترسی فوری' : 'فعال‌سازی حساب'}</button><button data-action="delete" data-id="${u.id}" class="danger">حذف حساب</button>` : ""}
+        ${admin() ? `<button data-action="edit" data-id="${u.id}" class="ok">ویرایش نام و اطلاعات</button>` : ""}
+        ${admin() && u.id !== user.id && u.role !== "admin" ? `<button data-action="toggle-active" data-id="${u.id}" data-active="${u.is_active ? '1' : '0'}" class="${u.is_active ? 'danger' : 'ok'}">${u.is_active ? 'قطع دسترسی فوری' : 'فعال‌سازی حساب'}</button><button data-action="delete" data-id="${u.id}" class="danger">حذف حساب</button>` : ""}
         ${isSoleymani() && u.id !== user.id && u.role === "agent" && !u.is_active ? `<button data-action="activate" data-id="${u.id}" class="ok">فعال‌سازی</button>` : ""}
         ${isSoleymani() && u.id !== user.id && u.role === "agent" && u.is_active ? `<button data-action="deactivate" data-id="${u.id}" class="danger">غیرفعال‌سازی</button>` : ""}
         ${admin() && u.id !== user.id && u.role === "agent" ? `<button data-action="role" data-id="${u.id}" data-role="internal_manager">تبدیل به مدیر داخلی</button>` : ""}
@@ -1141,7 +1142,7 @@ $('#myPhoneForm')?.addEventListener('submit',async e=>{e.preventDefault(); const
 
 
 $('#userEditCancel')?.addEventListener('click',()=>$('#userEditModal').classList.add('hidden'));
-$('#userEditForm')?.addEventListener('submit',async e=>{e.preventDefault();if(!admin())return bad('دسترسی ندارید.');const f=e.currentTarget;const {data,error}=await sb.functions.invoke('admin-create-user',{body:{action:'update',user_id:f.elements.id.value,full_name:v(f,'full_name'),phone:v(f,'phone')}});if(error)return bad('ویرایش انجام نشد: '+await functionErrorText(error));$('#userEditModal').classList.add('hidden');ok('اطلاعات کاربر ویرایش شد.');await loadUsers();});
+$('#userEditForm')?.addEventListener('submit',async e=>{e.preventDefault();if(!admin())return bad('دسترسی ندارید.');const f=e.currentTarget,full_name=v(f,'full_name').trim(),phone=v(f,'phone').trim();if(!full_name)return bad('نام و نام خانوادگی را وارد کنید.');const {data:{session}}=await sb.auth.getSession();if(!session?.access_token)return bad('نشست مدیر معتبر نیست؛ دوباره وارد شوید.');const {data,error}=await sb.functions.invoke('admin-create-user',{body:{action:'update',user_id:f.elements.id.value,full_name,phone},headers:{Authorization:`Bearer ${session.access_token}`}});if(error)return bad('ویرایش انجام نشد: '+await functionErrorText(error));if(!data?.success)return bad(data?.error||'ویرایش اطلاعات تأیید نشد.');if(f.elements.id.value===user.id){profile.full_name=full_name;$('#who').textContent=`${displayName(full_name)} · مدیر اصلی`;}$('#userEditModal').classList.add('hidden');ok('نام و اطلاعات کاربر ذخیره شد.');await loadUsers();});
 
 // فرم افزودن کاربر از طریق Edge Function امن Supabase
 async function functionErrorText(error) {
