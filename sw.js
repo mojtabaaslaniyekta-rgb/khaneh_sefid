@@ -1,4 +1,4 @@
-const CACHE_NAME = "khaneh-sefid-v24-bank-edit-user-filter-archive-cards-20261220";
+const CACHE_NAME = "khaneh-sefid-v25-manager-archive-form-page-20261220";
 const ASSETS = ["./", "./index.html", "./style.css", "./app.js", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./logo-khaneh-sefid.png", "./bank-accounts.js"];
 self.addEventListener("install", event => {
   self.skipWaiting();
