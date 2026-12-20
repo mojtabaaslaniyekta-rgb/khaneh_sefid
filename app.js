@@ -100,7 +100,7 @@ function renderOfficeBankDetails(){
   const section=document.getElementById('officeBankAccounts');
   if(section && !section.dataset.copyReady){
     section.dataset.copyReady='1';
-    section.addEventListener('click', e=>{const btn=e.target.closest('[data-copy-bank]');if(!btn)return;const [bank,kind]=btn.dataset.copyBank.split('-');copyBankValue(OFFICE_BANK_DETAILS[bank]?.[kind]);});
+    section.addEventListener('click', e=>{const btn=e.target.closest('[data-copy-bank]');if(!btn)return;const [bank,kind]=btn.dataset.copyBank.split('-');copyBankValue(window.OFFICE_BANK_DETAILS?.[bank]?.[kind] || OFFICE_BANK_DETAILS[bank]?.[kind]);});
   }
 }
 
@@ -784,12 +784,14 @@ $("#userList").onclick = async e => {
     const active=btn.dataset.active!=='1';
     const prompt=active?'دسترسی این حساب دوباره فعال شود؟':'دسترسی این مشاور فوراً قطع شود؟ سوابق او باقی می‌ماند.';
     if(!confirm(prompt))return;
-    const {data,error}=await sb.functions.invoke('admin-create-user',{body:{action:active?'activate':'deactivate',user_id:id}});
+    const {data:{session}}=await sb.auth.getSession();
+    if(!session?.access_token)return bad('نشست مدیر معتبر نیست؛ دوباره وارد شوید.');
+    const {data,error}=await sb.functions.invoke('admin-create-user',{body:{action:active?'activate':'deactivate',user_id:id},headers:{Authorization:`Bearer ${session.access_token}`}});
     if(error)return bad('تغییر دسترسی انجام نشد: '+await functionErrorText(error));
     ok(active?'حساب مشاور فعال شد.':'دسترسی مشاور قطع شد؛ سوابق حفظ شدند.');
     await loadUsers();return;
   }
-  if(action==='delete'){if(!admin()||id===user.id)return bad('این حساب قابل حذف نیست.');if(!confirm('حساب حذف شود؟ اگر سابقه کاری داشته باشد، فقط دسترسی آن قطع می‌شود و تمام سوابق حفظ می‌شوند. هیچ رمز عبوری از مشاور لازم نیست.'))return;const {data,error}=await sb.functions.invoke('admin-create-user',{body:{action:'delete',user_id:id}});if(error)return bad('عملیات انجام نشد: '+await functionErrorText(error));ok(data?.mode==='deactivated'?'این مشاور سابقه دارد؛ دسترسی او قطع شد و سوابق حفظ شدند.':'حساب بدون سابقه کاملاً حذف شد.');await loadUsers();return;}
+  if(action==='delete'){if(!admin()||id===user.id)return bad('این حساب قابل حذف نیست.');if(!confirm('حساب حذف شود؟ اگر سابقه کاری داشته باشد، فقط دسترسی آن قطع می‌شود و تمام سوابق حفظ می‌شوند. هیچ رمز عبوری از مشاور لازم نیست.'))return;const {data:{session}}=await sb.auth.getSession();if(!session?.access_token)return bad('نشست مدیر معتبر نیست؛ دوباره وارد شوید.');const {data,error}=await sb.functions.invoke('admin-create-user',{body:{action:'delete',user_id:id},headers:{Authorization:`Bearer ${session.access_token}`}});if(error)return bad('عملیات انجام نشد: '+await functionErrorText(error));ok(data?.mode==='deactivated'?'این مشاور سابقه دارد؛ دسترسی او قطع شد و سوابق حفظ شدند.':'حساب بدون سابقه کاملاً حذف شد.');await loadUsers();return;}
 
   if (action === "activate" || action === "deactivate") {
     if (!isSoleymani()) return bad('تغییر وضعیت مشاوران فقط در اختیار سلیمانی است.');
