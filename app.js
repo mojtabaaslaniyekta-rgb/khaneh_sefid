@@ -17,7 +17,8 @@ const v = (form, key) => new FormData(form).get(key)?.toString().trim() || "";
 const admin = () => profile?.role === "admin";
 const internalManager = () => profile?.role === "internal_manager";
 const canManageFiles = () => admin() || internalManager();
-const displayName = name => { const raw=String(name||"").trim(), key=raw.toLowerCase().replace(/[._ -]/g,""); if(key.includes("soleymani"))return "سلیمانی"; if(key.includes("meraj"))return "معراج"; if(key.includes("rohani"))return "روحانی"; return raw||"بدون نام"; };
+const faNames = { soleymani:"سلیمانی", meraj:"معراج", rohani:"روحانی" };
+const displayName = name => faNames[String(name||"").trim().toLowerCase()] || name || "بدون نام";
 const tel = (n, label=null) => { const raw=String(n ?? "").trim(); const normalized=raw.replace(/[^0-9+]/g, ""); return normalized ? `<a class="tel" href="tel:${esc(normalized)}">${esc(label ?? raw)}</a>` : esc(label ?? raw); };
 // حساب‌های ویژه: سلیمانی مدیر نهایی؛ مجتبی تا زمان تحویل مدیر موقت باقی می‌ماند.
 const MOJTABA_ID = "8424b8c5-a198-4478-a5fe-225e9b22b8fb";
@@ -128,17 +129,18 @@ async function enter(authUser) {
   $("#login").classList.add("hidden");
   $("#app").classList.remove("hidden");
   $("#who").textContent = `${displayName(profile.full_name)} · ${admin() ? "مدیر اصلی" : internalManager() ? "مدیر داخلی" : "مشاور"}`;
-  $("#adminTab").classList.toggle("hidden", !admin());
-  $("#internalManagerTab")?.classList.toggle("hidden", !internalManager());
-  if ($("#myPhone")) $("#myPhone").value = profile.phone || "";
+  $("#adminTab").classList.toggle("hidden", !canManageFiles());
   document.querySelectorAll('[data-admin-view="rentals"]').forEach(b => b.classList.toggle('hidden', !isSoleymani()));
+  if (internalManager()) {
+    document.querySelectorAll('.manager-folders, #managerArchivePanel, [data-admin-view="overview"], [data-admin-view="rentals"], [data-admin-view="clients"], [data-admin-view="performance"], [data-admin-view="users"]').forEach(el=>el.classList.add('hidden'));
+  } else { document.querySelectorAll('.manager-folders').forEach(el=>el.classList.remove('hidden')); }
   const currentMonth = new Date().toISOString().slice(0,7);
   if ($('#reportMonth')) $('#reportMonth').value = currentMonth;
   if ($('#adminPerformanceStart')) $('#adminPerformanceStart').value = new Date(new Date().getFullYear(),new Date().getMonth(),1).toISOString().slice(0,10);
   if ($('#adminPerformanceEnd')) $('#adminPerformanceEnd').value = new Date().toISOString().slice(0,10);
 
   renderOfficeBankDetails();
-  loadTeamDirectory();
+  if($("#myPhone")) $("#myPhone").value=profile.phone||"";
   tab("dash");
   await loadNotifications();
   if (!pollTimer) pollTimer = setInterval(loadNotifications, 30000);
@@ -178,8 +180,7 @@ $("#logout").onclick = async () => { await sb?.auth.signOut(); };
 // تب‌ها
 // ============================================
 function tab(name) {
-  if (name === "users" && !admin()) return toast("این بخش فقط برای مدیر اصلی است.");
-  if (name === "internalFiles" && !internalManager()) return toast("این بخش فقط برای مدیر داخلی است.");
+  if (name === "users" && !admin()) return toast("این بخش فقط برای مدیر است.");
   if (name === "rentals" && !isSoleymani()) return toast("بایگانی اجاره فقط در اختیار سلیمانی است.");
   document.querySelectorAll("main section").forEach(s => s.classList.add("hidden"));
   document.querySelectorAll(".tabs button").forEach(b => b.classList.remove("active"));
@@ -193,7 +194,6 @@ function tab(name) {
   if (name === "requests") requests();
   if (name === "reports") reports();
   if (name === "users") { users(); adminView("overview"); }
-  if (name === "internalFiles") files();
 }
 document.querySelector("nav").onclick = e => {
   const b = e.target.closest("[data-tab]");
@@ -204,20 +204,13 @@ document.addEventListener("click", e => {
   if (shortcut) tab(shortcut.dataset.shortcutTab);
 });
 
-async function loadTeamDirectory(){
-  const host=$('#teamDirectory'); if(!host)return;
-  const {data,error}=await sb.from('profiles').select('id,full_name,phone,role').eq('is_active',true).order('full_name');
-  if(error){host.innerHTML='<p class="muted">دریافت دفتر تماس ممکن نشد.</p>';return;}
-  host.innerHTML=(data||[]).map(x=>`<article><b>${esc(displayName(x.full_name))}</b><small>${x.role==='admin'?'مدیر اصلی':x.role==='internal_manager'?'مدیر داخلی':'مشاور'}</small>${x.phone?`<div>${tel(x.phone)} <button type="button" class="bank-copy-btn" data-copy-phone="${esc(x.phone)}">کپی شماره</button></div>`:'<small class="muted">شماره تماس ثبت نشده</small>'}</article>`).join('')||'<p class="muted">همکار فعالی ثبت نشده است.</p>';
-}
-
 // ============================================
 // داشبورد
 // ============================================
 async function dashboard() {
   const since = new Date(Date.now() - 7 * 864e5).toISOString();
   let q = sb.from("activity_events").select("event_type").gte("created_at", since);
-  if (!admin() && !internalManager()) q = q.eq("consultant_id", user.id);
+  if (!admin()) q = q.eq("consultant_id", user.id);
   const { data, error } = await q;
   if (error) return bad(faErr(error));
 
@@ -435,7 +428,7 @@ async function handleReactivate(clientId) {
 // ============================================
 // بانک فایل‌های مشاوران؛ ثبت فایل جدید فقط به‌صورت مشترک است.
 // ============================================
-let allFiles = [], fileFiltered = [], assignedPropertyIds = [];
+let allFiles = [], fileFiltered = [];
 const PHOTO_BUCKET = 'property-photos';
 async function uploadPhotos(source, propertyId, fileList) {
   const files = Array.from(fileList || []);
@@ -474,7 +467,7 @@ $('#fileForm').onsubmit = async e => {
   const photos=form.elements.photos.files;
   if(photos.length>4) return bad('حداکثر چهار عکس انتخاب کنید.');
   const {data,error}=await sb.from('properties').insert({
-    owner_consultant_id:user.id, title:(v(form,'title') || (v(form,'category')+' · '+v(form,'area'))), lead_source:v(form,'lead_source') || 'other', deal_group:v(form,'deal_group'),
+    owner_consultant_id:user.id, title:(v(form,'category')+' · '+v(form,'area')), deal_group:v(form,'deal_group'),
     category:v(form,'category'), area:v(form,'area'), area_m2:Number(v(form,'area_m2'))||null,
     price_text:v(form,'price_text'), bedrooms:Number(v(form,'bedrooms'))||null, floor:v(form,'floor'),
     visibility:'private', description:v(form,'description')
@@ -485,10 +478,9 @@ $('#fileForm').onsubmit = async e => {
   form.reset(); await files(); ok('فایل ثبت شد.');
 };
 async function files() {
-  if (!canManageFiles()) { const ar=await sb.from('property_assignments').select('property_id').eq('consultant_id',user.id); if(ar.error)return bad(faErr(ar.error)); assignedPropertyIds=(ar.data||[]).map(x=>x.property_id); } else assignedPropertyIds=[];
   const {data,error}=await sb.from('properties').select('*,owner:profiles!properties_owner_consultant_id_fkey(full_name)').order('created_at',{ascending:false});
   if(error) return bad(faErr(error));
-  allFiles=(data||[]).filter(f=>f.visibility==='shared' || f.owner_consultant_id===user.id || canManageFiles() || assignedPropertyIds.includes(f.id));
+  allFiles=(data||[]).filter(f=>f.visibility==='shared' || f.assigned_consultant_id===user.id || f.owner_consultant_id===user.id || canManageFiles());
   applyFileFilters();
 }
 function applyFileFilters() {
@@ -501,20 +493,19 @@ async function renderFiles() {
   if(!fileFiltered.length){host.innerHTML='<p class="muted">فایلی برای نمایش وجود ندارد.</p>';return;}
   const html=await Promise.all(fileFiltered.map(async f=>`<article><b>${esc(f.title)}</b> <span class="badge">${esc(f.deal_group||'')}</span>
     <div class="muted">📍 ${esc(f.area)}${f.area_m2?' · '+esc(f.area_m2)+' متر':''}${f.price_text?' · '+esc(f.price_text):''}</div>
-    <div class="muted">خواب: ${esc(f.bedrooms??'—')} · ثبت‌کننده: ${esc(displayName(f.owner?.full_name))}</div><small class="muted">منبع: ${f.lead_source==='office_visit'?'مراجعه حضوری':f.lead_source==='divar'?'دیوار':'سایر منابع'}</small>
+    <div class="muted">خواب: ${esc(f.bedrooms??'—')} · ثبت‌کننده: ${esc(f.owner?.full_name||'—')}</div>
     ${await photoMarkup('agent',f.id)}
-    ${assignedPropertyIds.includes(f.id)?'<span class="badge">ارجاع‌شده به شما</span>':''}
-    ${(canManageFiles()||f.owner_consultant_id===user.id)?`<div class="row-actions"><button data-file-edit="${f.id}" class="ok">ویرایش</button><button data-file-del="${f.id}" class="danger">حذف</button>${canManageFiles()?`<button data-file-assign="${f.id}">ارجاع به مشاور</button>`:''}</div>`:''}</article>`));
+    ${(canManageFiles()||f.owner_consultant_id===user.id)?`<div class="row-actions"><button data-file-edit="${f.id}" class="ok">ویرایش</button><button data-file-del="${f.id}" class="danger">حذف</button></div>`:''}</article>`));
   host.innerHTML=html.join('');
 }
 document.addEventListener('input',e=>{if(e.target.id==='fileSearch')applyFileFilters();});
 document.addEventListener('change',e=>{if(['fileCategoryFilter','fileDealFilter'].includes(e.target.id))applyFileFilters();});
 $('#fileSearchClear').onclick=()=>{$('#fileSearch').value='';$('#fileCategoryFilter').value='';$('#fileDealFilter').value='';applyFileFilters();};
 const editModal=$('#propertyEditModal'), editForm=$('#propertyEditForm');
-function openPropertyEdit(id){ const f=allFiles.find(x=>x.id===id); if(!f)return; if(!canManageFiles()&&f.owner_consultant_id!==user.id)return bad('فقط ثبت‌کننده فایل یا مدیر مجاز به ویرایش است.'); for(const k of ['id','title','deal_group','category','area','area_m2','price_text','bedrooms','floor','description']) if(editForm.elements[k]) editForm.elements[k].value=f[k]??''; editModal.classList.remove('hidden'); }
+function openPropertyEdit(id){ const f=allFiles.find(x=>x.id===id); if(!f)return; if(!canManageFiles()&&f.owner_consultant_id!==user.id)return bad('فقط ثبت‌کننده فایل یا مدیر می‌تواند ویرایش کند.'); for(const k of ['id','title','deal_group','category','area','area_m2','price_text','bedrooms','floor','description']) if(editForm.elements[k]) editForm.elements[k].value=f[k]??''; editModal.classList.remove('hidden'); }
 $('#propertyEditCancel').onclick=()=>editModal.classList.add('hidden');
-editForm.onsubmit=async e=>{e.preventDefault();const id=editForm.elements.id.value;const f=allFiles.find(x=>x.id===id);if(!f||(!canManageFiles()&&f.owner_consultant_id!==user.id))return bad('اجازه ویرایش این فایل را ندارید.');const patch={title:(v(editForm,'title') || (v(editForm,'category')+' · '+v(editForm,'area'))),deal_group:v(editForm,'deal_group'),category:v(editForm,'category'),area:v(editForm,'area'),area_m2:Number(v(editForm,'area_m2'))||null,price_text:v(editForm,'price_text'),bedrooms:Number(v(editForm,'bedrooms'))||null,floor:v(editForm,'floor'),description:v(editForm,'description')};const {error}=await sb.from('properties').update(patch).eq('id',id);if(error)return bad(faErr(error));editModal.classList.add('hidden');ok('تغییرات فایل ذخیره شد.');await files();};
-$('#fileList').addEventListener('click',async e=>{const assign=e.target.closest('[data-file-assign]');if(assign){if(!canManageFiles())return;const {data:agents,error:agentErr}=await sb.from('profiles').select('id,full_name').eq('is_active',true).in('role',['agent','internal_manager']).order('full_name');if(agentErr)return bad(faErr(agentErr));const choices=(agents||[]).filter(a=>a.id!==user.id);if(!choices.length)return bad('مشاور فعالی برای ارجاع وجود ندارد.');const chosen=prompt('شماره مشاور برای ارجاع را وارد کنید:\n'+choices.map((a,i)=>`${i+1}. ${displayName(a.full_name)}`).join('\n'));if(!chosen)return;const target=choices[Number(chosen)-1];if(!target)return bad('شماره انتخاب‌شده معتبر نیست.');const {error}=await sb.from('property_assignments').upsert({property_id:assign.dataset.fileAssign,consultant_id:target.id,assigned_by:user.id},{onConflict:'property_id,consultant_id'});if(error)return bad(faErr(error));ok('فایل به '+displayName(target.full_name)+' ارجاع شد.');await files();return;}const edit=e.target.closest('[data-file-edit]');if(edit){openPropertyEdit(edit.dataset.fileEdit);return;}const btn=e.target.closest('[data-file-del]');if(!btn||!confirm('این فایل حذف شود؟'))return;const {error}=await sb.from('properties').delete().eq('id',btn.dataset.fileDel);if(error)return bad(faErr(error));ok('فایل حذف شد.');await files();});
+editForm.onsubmit=async e=>{e.preventDefault();const id=editForm.elements.id.value;const f=allFiles.find(x=>x.id===id);if(!f||(!admin()&&f.owner_consultant_id!==user.id))return bad('اجازه ویرایش این فایل را ندارید.');const patch={title:(v(editForm,'category')+' · '+v(editForm,'area')),deal_group:v(editForm,'deal_group'),category:v(editForm,'category'),area:v(editForm,'area'),area_m2:Number(v(editForm,'area_m2'))||null,price_text:v(editForm,'price_text'),bedrooms:Number(v(editForm,'bedrooms'))||null,floor:v(editForm,'floor'),description:v(editForm,'description')};const {error}=await sb.from('properties').update(patch).eq('id',id);if(error)return bad(faErr(error));editModal.classList.add('hidden');ok('تغییرات فایل ذخیره شد.');await files();};
+$('#fileList').addEventListener('click',async e=>{const edit=e.target.closest('[data-file-edit]');if(edit){openPropertyEdit(edit.dataset.fileEdit);return;}const btn=e.target.closest('[data-file-del]');if(!btn||!confirm('این فایل حذف شود؟'))return;const {error}=await sb.from('properties').delete().eq('id',btn.dataset.fileDel);if(error)return bad(faErr(error));ok('فایل حذف شد.');await files();});
 
 // ============================================
 // درخواست همکاری + نمایش پاسخ‌ها
@@ -537,13 +528,13 @@ $("#requestForm").onsubmit = async e => {
 
 async function requests() {
   const { data, error } = await sb.from("cooperation_requests")
-    .select("*,requester:profiles!cooperation_requests_requester_id_fkey(full_name)")
+    .select("*,requester:profiles!cooperation_requests_requester_id_fkey(full_name,phone)")
     .order("created_at", { ascending: false });
   if (error) return bad(faErr(error));
   allRequests = data || [];
 
   const { data: resp, error: e2 } = await sb.from("cooperation_responses")
-    .select("*,responder:profiles!cooperation_responses_consultant_id_fkey(full_name)");
+    .select("*,responder:profiles!cooperation_responses_consultant_id_fkey(full_name,phone)");
   if (!e2) {
     responsesByReq = {};
     (resp || []).forEach(r => (responsesByReq[r.request_id] ??= []).push(r));
@@ -561,7 +552,7 @@ function renderRequests() {
         <b>${esc(r.deal_group || "")} · ${esc(r.area)}</b>
         <span class="badge">${resp.length} پاسخ</span>
         <div class="muted" style="margin-top:6px">${esc(r.area_m2 || "—")} متر · ${esc(r.budget)}${r.details ? " · " + esc(r.details) : ""}</div>
-        <small class="muted">درخواست‌کننده: ${esc(r.requester?.full_name || "—")} · ${new Date(r.created_at).toLocaleDateString("fa-IR")}</small>
+        <small class="muted">درخواست‌کننده: ${esc(displayName(r.requester?.full_name) || "—")} ${r.requester?.phone?"· "+tel(r.requester.phone):""} · ${new Date(r.created_at).toLocaleDateString("fa-IR")}</small>
         <div class="row-actions">
           ${resp.length ? `<button data-show-resp="${r.id}">مشاهده پاسخ‌ها (${resp.length})</button>` : ""}
           ${!mine && !already ? `<button data-i-have="${r.id}" class="ok">من فایل دارم</button>` : ""}
@@ -636,7 +627,7 @@ async function reports() {
   const { data, error } = await sb.rpc('get_public_consultant_performance', { p_month: selectedMonthStart(month) });
   if (error) return bad(faErr(error));
   reportRows = (data || []).map(x => ({
-    id:x.consultant_id, name:displayName(x.consultant_name),
+    id:x.consultant_id, name:x.consultant_name,
     contact:Number(x.contact_count||0), visit:Number(x.visit_count||0),
     meeting:Number(x.meeting_count||0), contract:Number(x.contract_count||0),
     score:Number(x.score||0), rank:Number(x.rank_no||0)
@@ -662,8 +653,8 @@ async function loadPublicHonors(){
  const rows=data||[], medal=['🥇','🥈','🥉'];
  const month=rows.filter(x=>x.monthly_rank&&Number(x.monthly_rank)<=3).sort((a,b)=>a.monthly_rank-b.monthly_rank);
  const year=rows.filter(x=>Number(x.yearly_rank)===1);
- $('#honorMonthly').innerHTML=month.map((x,i)=>`<article class="podium-place podium-${i+1}"><div class="podium-medal">${medal[i]}</div><b>${esc(displayName(x.consultant_name))}</b><small>رتبه ${i+1} ماه جاری</small><div class="podium-step"><strong>${i+1}</strong></div></article>`).join('')||'<p class="muted">هنوز واریزی تأییدشده‌ای برای ماه جاری ثبت نشده است.</p>';
- $('#honorYearly').innerHTML=year.map(x=>`<article class="year-champion"><div class="champion-cup">🏆</div><div><small>قهرمان سال</small><b>${esc(displayName(x.consultant_name))}</b><span>بر اساس مجموع واریزی‌های تأییدشده</span></div></article>`).join('')||'<p class="muted">قهرمان سال پس از ثبت و تأیید واریزی مشخص می‌شود.</p>';
+ $('#honorMonthly').innerHTML=month.map((x,i)=>`<article class="podium-place podium-${i+1}"><div class="podium-medal">${medal[i]}</div><b>${esc(x.consultant_name)}</b><small>رتبه ${i+1} ماه جاری</small><div class="podium-step"><strong>${i+1}</strong></div></article>`).join('')||'<p class="muted">هنوز واریزی تأییدشده‌ای برای ماه جاری ثبت نشده است.</p>';
+ $('#honorYearly').innerHTML=year.map(x=>`<article class="year-champion"><div class="champion-cup">🏆</div><div><small>قهرمان سال</small><b>${esc(x.consultant_name)}</b><span>بر اساس مجموع واریزی‌های تأییدشده</span></div></article>`).join('')||'<p class="muted">قهرمان سال پس از ثبت و تأیید واریزی مشخص می‌شود.</p>';
 }
 $('#reportMonth')?.addEventListener('change', reports);
 $('#exportCsv').onclick = () => {
@@ -693,7 +684,7 @@ async function adminStats() {
 
 async function loadUsers() {
   const { data, error } = await sb.from("profiles")
-    .select("id,full_name,role,is_active,phone,created_at").order("full_name");
+    .select("id,full_name,phone,role,is_active,created_at").order("full_name");
   if (error) return bad(faErr(error));
   allUsers = data || [];
   renderUsers();
@@ -703,20 +694,21 @@ function renderUsers() {
   const qs = ($("#userSearch")?.value || "").trim().toLowerCase();
   const roleFilter = $("#roleFilter")?.value || "";
   const filtered = allUsers.filter(u =>
-    (!qs || (displayName(u.full_name) || "").toLowerCase().includes(qs)) &&
+    (!qs || (u.full_name || "").toLowerCase().includes(qs) || (u.phone||"").includes(qs)) &&
     (!roleFilter || u.role === roleFilter)
   );
 
   $("#userList").innerHTML = filtered.map(u => `
     <article>
       <b>${esc(displayName(u.full_name))}</b>
+      <div>${u.phone?tel(u.phone):'<span class="muted">شماره تماس ثبت نشده</span>'}</div>
       <span class="badge ${u.role === "admin" ? "admin" : ""}">${u.role === "admin" ? "مدیر اصلی" : u.role === "internal_manager" ? "مدیر داخلی" : "مشاور"}</span>
-      ${u.phone ? `<div class="muted">${tel(u.phone)} <button type="button" class="bank-copy-btn" data-copy-phone="${esc(u.phone)}">کپی شماره</button></div>` : `<small class="muted">شماره تماس ثبت نشده</small>`}
       <span class="badge ${u.is_active ? "won" : "off"}">${u.is_active ? "فعال" : "غیرفعال"}</span>
       <div class="row-actions">
-        ${u.id !== user.id && user.id === MOJTABA_ID && u.role !== "admin" ? `<button data-action="setrole" data-id="${u.id}" data-role="${u.role === "internal_manager" ? "agent" : "internal_manager"}">${u.role === "internal_manager" ? "تبدیل به مشاور" : "تعیین مدیر داخلی"}</button>` : ""}
         ${isSoleymani() && u.id !== user.id && u.role === "agent" && !u.is_active ? `<button data-action="activate" data-id="${u.id}" class="ok">فعال‌سازی</button>` : ""}
         ${isSoleymani() && u.id !== user.id && u.role === "agent" && u.is_active ? `<button data-action="deactivate" data-id="${u.id}" class="danger">غیرفعال‌سازی</button>` : ""}
+        ${admin() && u.id !== user.id && u.role === "agent" ? `<button data-action="role" data-id="${u.id}" data-role="internal_manager">تبدیل به مدیر داخلی</button>` : ""}
+        ${admin() && u.id !== user.id && u.role === "internal_manager" ? `<button data-action="role" data-id="${u.id}" data-role="agent">بازگرداندن به مشاور</button>` : ""}
         ${user.id === MOJTABA_ID && u.id === MOJTABA_ID && u.role === "admin" ? `<button data-action="role" data-id="${u.id}" data-role="agent" class="handover-action">تبدیل من به مشاور پس از تحویل</button>` : ""}
         ${user.id === MOJTABA_ID && u.id === SULEYMANI_ID && u.role !== "admin" ? `<button data-action="role" data-id="${u.id}" data-role="admin" class="handover-action">تعیین سلیمانی به‌عنوان مدیر نهایی</button>` : ""}
       </div>
@@ -747,30 +739,20 @@ $("#userList").onclick = async e => {
     await loadUsers();
   }
 
-  if (action === "setrole") {
-    if (user.id !== MOJTABA_ID) return bad("تغییر نقش فقط با مجوز مدیر اصلی امکان‌پذیر است.");
-    const newRole = btn.dataset.role;
-    const { error } = await sb.rpc("admin_set_profile_role", { p_user_id:id, p_new_role:newRole });
-    if (error) return bad(faErr(error));
-    ok(newRole === "internal_manager" ? "نقش مدیر داخلی ثبت شد." : "نقش مشاور ثبت شد.");
-    await loadUsers(); return;
-  }
-
   if (action === "role") {
     const newRole = btn.dataset.role;
-    const allowed = (user.id === MOJTABA_ID && id === SULEYMANI_ID && newRole === 'admin') ||
-                    (user.id === MOJTABA_ID && id === MOJTABA_ID && newRole === 'agent');
+    const allowed = admin() && id !== user.id && ['agent','internal_manager'].includes(newRole) || (user.id === MOJTABA_ID && id === SULEYMANI_ID && newRole === 'admin') || (user.id === MOJTABA_ID && id === MOJTABA_ID && newRole === 'agent');
     if (!allowed) return bad('این تغییر نقش برای حساب شما مجاز نیست.');
     const prompt = id === SULEYMANI_ID
       ? 'سلیمانی مدیر نهایی سامانه شود؟ حساب او فعال و نقش او مدیر خواهد شد.'
       : 'پس از اطمینان از تحویل کامل، نقش شما به مشاور تغییر کند؟ دسترسی مدیریت شما قطع می‌شود.';
     if (!confirm(prompt)) return;
-    const { error } = await sb.rpc('admin_change_special_role', { p_user_id:id, p_new_role:newRole });
+    const { error } = await sb.rpc('admin_set_user_role', { p_user_id:id, p_new_role:newRole });
     if (error) return bad(faErr(error));
     ok(id === SULEYMANI_ID ? 'سلیمانی به‌عنوان مدیر نهایی فعال شد.' : 'نقش شما به مشاور تغییر کرد.');
     if (id === user.id && newRole === 'agent') {
       profile.role = 'agent';
-      $('#who').textContent = `${profile.full_name} · مشاور`;
+      $('#who').textContent = `${displayName(profile.full_name)} · مشاور`;
       $('#adminTab').classList.add('hidden');
       document.querySelectorAll('[data-admin-view]').forEach(b => b.classList.add('hidden'));
       tab('dash');
@@ -783,7 +765,8 @@ $("#userList").onclick = async e => {
 
 // ---------- زیر‌بخش‌های مدیریت (فقط مدیر) ----------
 function adminView(name) {
-  if (!admin()) return;
+  if (!canManageFiles()) return;
+  if (internalManager() && !['properties','cooperation'].includes(name)) return toast('این بخش فقط برای مدیر اصلی است.');
   if (name === 'rentals' && !isSoleymani()) return toast('بایگانی اجاره فقط در اختیار سلیمانی است.');
   document.querySelectorAll('.admin-view').forEach(x => x.classList.add('hidden'));
   document.querySelectorAll('[data-admin-view]').forEach(x => x.classList.toggle('active', x.dataset.adminView === name));
@@ -797,19 +780,23 @@ function adminView(name) {
 }
 document.addEventListener('click', e => { const b=e.target.closest('[data-admin-view]'); if(b) adminView(b.dataset.adminView); });
 async function loadAdminProperties() {
-  if (!admin()) return;
+  if (!canManageFiles()) return;
   const {data:agents,error}=await sb.from('properties').select('*,owner:profiles!properties_owner_consultant_id_fkey(full_name)').order('created_at',{ascending:false}).limit(500);
   if(error) return bad(faErr(error));
-  $('#adminPropertyList').innerHTML=await Promise.all((agents||[]).map(async x=>`<article><b>${esc(x.title||((x.category||'ملک')+' · '+(x.area||'')))}</b> <span class="badge">فایل مشاور</span><small>${esc(x.deal_group||'')} · ${esc(x.category||'')} · ${esc(x.area||'')}</small><small>متراژ: ${esc(x.area_m2||'—')} · قیمت/شرایط: ${esc(x.price_text||'—')}</small><small>ثبت‌کننده: ${esc(displayName(x.owner?.full_name))}</small>${await photoMarkup('agent',x.id)}<div class="row-actions">${x.visibility==='shared'?'<span class="badge">ارجاع‌شده به همه مشاوران</span>':`<button type="button" class="primary" data-share-file="${x.id}">ارجاع به همه مشاوران</button>`}${x.visibility==='shared'?`<button type="button" class="secondary" data-unshare-file="${x.id}">لغو ارجاع</button>`:''}</div></article>`)).then(a=>a.join('')) || '<p class="muted">فایل مشاوری ثبت نشده است.</p>';
+  const ar=await sb.from('profiles').select('id,full_name').eq('is_active',true).in('role',['agent','internal_manager']).order('full_name'); window.__agentOptions=ar.data||[];
+  $('#adminPropertyList').innerHTML=await Promise.all((agents||[]).map(async x=>`<article><b>${esc(x.title||((x.category||'ملک')+' · '+(x.area||'')))}</b> <span class="badge">فایل مشاور</span><small>${esc(x.deal_group||'')} · ${esc(x.category||'')} · ${esc(x.area||'')}</small><small>متراژ: ${esc(x.area_m2||'—')} · قیمت/شرایط: ${esc(x.price_text||'—')}</small><small>ثبت‌کننده: ${esc(displayName(x.owner?.full_name)||'—')}</small>${await photoMarkup('agent',x.id)}<div class="row-actions"><label>ارجاع به مشاور<select data-assign-file="${x.id}"><option value="">بدون ارجاع اختصاصی</option>${(window.__agentOptions||[]).map(a=>`<option value="${a.id}" ${x.assigned_consultant_id===a.id?'selected':''}>${esc(displayName(a.full_name))}</option>`).join('')}</select></label><div class="row-actions"><button type="button" class="primary" data-share-file="${x.id}">انتشار برای همه</button><button type="button" class="secondary" data-unshare-file="${x.id}">لغو انتشار/ارجاع</button></div></div></article>`)).then(a=>a.join('')) || '<p class="muted">فایل مشاوری ثبت نشده است.</p>';
 }
 $('#adminPropertyList')?.addEventListener('click',async e=>{
  const share=e.target.closest('[data-share-file]'),unshare=e.target.closest('[data-unshare-file]');if(!share&&!unshare)return;
- if(!admin())return bad('فقط مدیر می‌تواند فایل را ارجاع دهد.');
+ if(!canManageFiles())return bad('دسترسی ندارید.');
  const id=share?share.dataset.shareFile:unshare.dataset.unshareFile;
- const {error}=await sb.from('properties').update({visibility:share?'shared':'private'}).eq('id',id);
- if(error)return bad(faErr(error));
- ok(share?'فایل برای همه مشاوران قابل مشاهده شد.':'ارجاع فایل لغو شد.');
- await loadAdminProperties();
+ const {error}=await sb.from('properties').update(share?{visibility:'shared'}:{visibility:'private',assigned_consultant_id:null}).eq('id',id);
+ if(error)return bad(faErr(error)); ok(share?'فایل برای همه مشاوران منتشر شد.':'انتشار و ارجاع فایل لغو شد.'); await loadAdminProperties();
+});
+$('#adminPropertyList')?.addEventListener('change',async e=>{
+ const sel=e.target.closest('[data-assign-file]'); if(!sel)return; if(!canManageFiles())return bad('دسترسی ندارید.');
+ const {error}=await sb.from('properties').update({assigned_consultant_id:sel.value||null,visibility:sel.value?'private':'private'}).eq('id',sel.dataset.assignFile);
+ if(error)return bad(faErr(error)); ok(sel.value?'فایل به مشاور انتخاب‌شده ارجاع شد.':'ارجاع اختصاصی لغو شد.'); await loadAdminProperties();
 });
 async function loadAdminClients() {
   if (!admin()) return;
@@ -819,11 +806,13 @@ async function loadAdminClients() {
   $('#adminClientList').innerHTML=(data||[]).map(x=>`<article><b>${esc(x.customer_name)}</b><small>${x.phone?tel(x.phone):'—'} · ${esc(x.deal_group||'')}</small><small>درخواست: ${esc(x.requirement||'—')} · بودجه: ${esc(x.budget||'—')}</small><small>مرحله: ${esc(x.current_stage||'—')} · مشاور: ${esc(names[x.consultant_id]||'—')}</small></article>`).join('') || '<p class="muted">مشتری‌ای ثبت نشده است.</p>';
 }
 async function loadAdminCooperation() {
-  if (!admin()) return;
+  if (!canManageFiles()) return;
   const {data,error}=await sb.from('cooperation_requests').select('*').order('created_at',{ascending:false}).limit(500);
   if(error) return bad(faErr(error));
-  $('#adminCooperationList').innerHTML=(data||[]).map(x=>`<article><b>${esc(x.customer_ref)}</b><small>${esc(x.deal_group||'')} · ${esc(x.area||'')} · ${esc(x.budget||'')}</small><small>وضعیت: ${esc(x.status||'در جریان')} · ${new Date(x.created_at).toLocaleDateString('fa-IR')}</small><small>${esc(x.details||'')}</small></article>`).join('') || '<p class="muted">درخواست همکاری‌ای ثبت نشده است.</p>';
+  const ids=(data||[]).map(x=>x.id); const rr=ids.length?await sb.from('cooperation_responses').select('request_id,consultant_id,message,created_at,responder:profiles!cooperation_responses_consultant_id_fkey(full_name,phone)').in('request_id',ids):{data:[]}; const by={}; (rr.data||[]).forEach(z=>(by[z.request_id]??=[]).push(z));
+  $('#adminCooperationList').innerHTML=(data||[]).map(x=>`<article><b>${esc(x.customer_ref)}</b><small>${esc(x.deal_group||'')} · ${esc(x.area||'')} · ${esc(x.budget||'')}</small><small>وضعیت: ${esc(x.status||'در جریان')} · ${new Date(x.created_at).toLocaleDateString('fa-IR')}</small><small>${esc(x.details||'')}</small><h4>پاسخ مشاوران</h4>${(by[x.id]||[]).map(z=>`<p>${esc(displayName(z.responder?.full_name))} ${z.responder?.phone?'· '+tel(z.responder.phone):''}<br>${esc(z.message||'اعلام آمادگی')}</p>`).join('')||'<small>هنوز پاسخی ثبت نشده است.</small>'}<div class="row-actions"><button type="button" data-admin-coop-status="${x.id}" data-status="reviewed">علامت‌گذاری بررسی شد</button><button type="button" class="danger" data-admin-coop-delete="${x.id}">حذف درخواست</button></div></article>`).join('') || '<p class="muted">درخواست همکاری‌ای ثبت نشده است.</p>';
 }
+$('#adminCooperationList')?.addEventListener('click',async e=>{ const st=e.target.closest('[data-admin-coop-status]'),del=e.target.closest('[data-admin-coop-delete]'); if(!st&&!del)return; if(!canManageFiles())return bad('دسترسی ندارید.'); if(del){if(!admin())return bad('حذف درخواست فقط برای مدیر اصلی مجاز است.'); if(!confirm('درخواست همکاری حذف شود؟'))return; const {error}=await sb.from('cooperation_requests').delete().eq('id',del.dataset.adminCoopDelete); if(error)return bad(faErr(error));} else {const {error}=await sb.from('cooperation_requests').update({status:'reviewed'}).eq('id',st.dataset.adminCoopStatus); if(error)return bad(faErr(error));} ok('تغییر ثبت شد.'); await loadAdminCooperation(); });
 async function runAdminPerformance() {
   if (!admin()) return;
   const from=$('#adminPerformanceStart')?.value || new Date(new Date().getFullYear(),new Date().getMonth(),1).toISOString().slice(0,10);
@@ -834,7 +823,7 @@ async function runAdminPerformance() {
   const rows=data||[];
   const pct=(n,d)=>d?Math.round(100*n/d):0;
   $('#adminReportList').innerHTML=rows.map(x=>`
-    <article class="admin-performance-row"><div class="performance-head"><b>${esc(displayName(x.consultant_name))}</b><strong>${Number(x.score||0).toFixed(1)} امتیاز · رتبه ${x.rank_no||'—'}</strong></div>
+    <article class="admin-performance-row"><div class="performance-head"><b>${esc(x.consultant_name)}</b><strong>${Number(x.score||0).toFixed(1)} امتیاز · رتبه ${x.rank_no||'—'}</strong></div>
       <div class="performance-metrics"><span>درآمد ثبت‌شده: <b>${Number(x.income_amount||0).toLocaleString('fa-IR')} تومان</b></span><span>بازدید: <b>${x.visit_count}</b></span><span>نشست: <b>${x.meeting_count}</b></span><span>قرارداد: <b>${x.contract_count}</b></span></div>
       <small class="muted">تماس: ${x.contact_count} · تبدیل‌ها: ${pct(x.visit_count,x.contact_count)}٪ / ${pct(x.meeting_count,x.visit_count)}٪ / ${pct(x.contract_count,x.meeting_count)}٪</small>
     </article>`).join('')||'<p class="muted">در این بازه فعالیتی ثبت نشده است.</p>';
@@ -844,7 +833,7 @@ async function runAdminPerformance() {
 async function loadAdminHonors(){
  const {data,error}=await sb.rpc('get_admin_consultant_honors');
  if(error){if($('#adminHonorReport'))$('#adminHonorReport').innerHTML='<p class="muted">پس از اجرای SQL و ثبت واریزی‌ها فعال می‌شود.</p>';return;}
- $('#adminHonorReport').innerHTML=(data||[]).map(x=>`<article><b>${esc(displayName(x.consultant_name))}</b><small>واریزی تأییدشده ماه: ${Number(x.monthly_total||0).toLocaleString('fa-IR')} تومان · رتبه ماه: ${x.monthly_rank||'—'}</small><small>واریزی تأییدشده سال: ${Number(x.yearly_total||0).toLocaleString('fa-IR')} تومان · رتبه سال: ${x.yearly_rank||'—'}</small><small>بازدید: ${x.visit_count} · نشست: ${x.meeting_count}</small></article>`).join('')||'<p class="muted">داده‌ای ثبت نشده است.</p>';
+ $('#adminHonorReport').innerHTML=(data||[]).map(x=>`<article><b>${esc(x.consultant_name)}</b><small>واریزی تأییدشده ماه: ${Number(x.monthly_total||0).toLocaleString('fa-IR')} تومان · رتبه ماه: ${x.monthly_rank||'—'}</small><small>واریزی تأییدشده سال: ${Number(x.yearly_total||0).toLocaleString('fa-IR')} تومان · رتبه سال: ${x.yearly_rank||'—'}</small><small>بازدید: ${x.visit_count} · نشست: ${x.meeting_count}</small></article>`).join('')||'<p class="muted">داده‌ای ثبت نشده است.</p>';
 }
 $('#adminPerformanceStart')?.addEventListener('change',runAdminPerformance);
 $('#adminPerformanceEnd')?.addEventListener('change',runAdminPerformance);
@@ -1054,6 +1043,9 @@ $('#rentalList').onclick = async e => {
   }
 };
 
+// ثبت شماره تماس شخصی توسط هر کاربر
+$('#myPhoneForm')?.addEventListener('submit',async e=>{e.preventDefault(); const phone=$('#myPhone').value.trim(); if(phone && !/^[+0-9۰-۹۰-۹\s()-]{7,20}$/.test(phone)) return bad('شماره تلفن معتبر نیست.'); const {error}=await sb.from('profiles').update({phone:phone||null}).eq('id',user.id); if(error)return bad(faErr(error)); profile.phone=phone; ok('شماره تماس ذخیره شد.'); });
+
 // فرم افزودن کاربر از طریق Edge Function امن Supabase
 $('#adminCreateUserForm').onsubmit = async e => {
   e.preventDefault();
@@ -1067,21 +1059,6 @@ $('#adminCreateUserForm').onsubmit = async e => {
   if(error) return bad('ایجاد حساب انجام نشد. تابع امن admin-create-user باید در Supabase مستقر شود. '+faErr(error));
   f.reset(); ok('حساب مشاور ایجاد شد.'); await loadUsers();
 };
-
-// ثبت شماره تماس شخصی؛ فقط شماره پروفایل خود کاربر تغییر می‌کند.
-$('#myPhoneForm')?.addEventListener('submit', async e => {
-  e.preventDefault();
-  const phone = ($('#myPhone')?.value || '').trim();
-  if (phone && !/^[+0-9۰-۹()\-\s]{7,20}$/.test(phone)) return bad('شماره تماس معتبر نیست.');
-  const { error } = await sb.rpc('set_my_phone', { p_phone: phone || null });
-  if (error) return bad(faErr(error));
-  profile.phone = phone || null; ok('شماره تماس ذخیره شد.');
-});
-document.addEventListener('click', async e => {
-  const b=e.target.closest('[data-copy-phone]'); if(!b)return;
-  try { await navigator.clipboard.writeText(b.dataset.copyPhone); ok('شماره کپی شد.'); }
-  catch { bad('کپی خودکار ممکن نشد؛ شماره را انتخاب کنید.'); }
-});
 
 // اتصال تب جدید به ناوبری اصلی
 const originalTab = tab;
