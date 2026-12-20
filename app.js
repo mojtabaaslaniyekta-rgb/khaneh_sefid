@@ -93,16 +93,35 @@ async function copyBankValue(value){
     ok("شماره با موفقیت کپی شد.");
   } catch(e) { bad("کپی خودکار انجام نشد؛ شماره را انتخاب و کپی کنید."); }
 }
+let officeBankData = {
+  blue:{bank_name:'بلو',card_number:'6219861907512726',iban:'IR470560611828005155780501'},
+  melli:{bank_name:'ملی',card_number:'6037997218399997',iban:'IR100170000000207530356007'},
+  mellat:{bank_name:'ملت',card_number:'6104337182777944',iban:'IR040120010000001782591078'}
+};
 function renderOfficeBankDetails(){
-  const map=[['blue','bankBlueCard','bankBlueIban'],['melli','bankMelliCard','bankMelliIban'],['mellat','bankMellatCard','bankMellatIban']];
-  const defaults={blue:{card:'6219861907512726',iban:'IR470560611828005155780501'},melli:{card:'6037997218399997',iban:'IR100170000000207530356007'},mellat:{card:'6104337182777944',iban:'IR040120010000001782591078'}};
-  map.forEach(([key,cardId,ibanId])=>{const d={...defaults[key],...(window.OFFICE_BANK_DETAILS?.[key]||{}),...(OFFICE_BANK_DETAILS[key]||{})};const c=document.getElementById(cardId),i=document.getElementById(ibanId);if(c)c.textContent=d.card?formatCard(d.card):'شماره کارت ثبت نشده';if(i)i.textContent=d.iban?formatIban(d.iban):'شماره شبا ثبت نشده';});
-  const section=document.getElementById('officeBankAccounts');
-  if(section && !section.dataset.copyReady){
-    section.dataset.copyReady='1';
-    section.addEventListener('click', e=>{const btn=e.target.closest('[data-copy-bank]');if(!btn)return;const [bank,kind]=btn.dataset.copyBank.split('-');copyBankValue(window.OFFICE_BANK_DETAILS?.[bank]?.[kind] || OFFICE_BANK_DETAILS[bank]?.[kind]);});
-  }
+  const ids={blue:['bankBlueCard','bankBlueIban'],melli:['bankMelliCard','bankMelliIban'],mellat:['bankMellatCard','bankMellatIban']};
+  Object.entries(ids).forEach(([key,[cardId,ibanId]])=>{const d=officeBankData[key]||{};const c=document.getElementById(cardId),i=document.getElementById(ibanId);if(c)c.textContent=d.card_number?formatCard(d.card_number):'شماره کارت ثبت نشده';if(i)i.textContent=d.iban?formatIban(d.iban):'شماره شبا ثبت نشده';});
+  const editBtn=$('#editOfficeBanks'); if(editBtn)editBtn.classList.toggle('hidden',!admin());
+  const section=$('#officeBankAccounts');
+  if(section&&!section.dataset.copyReady){section.dataset.copyReady='1';section.addEventListener('click',e=>{const btn=e.target.closest('[data-copy-bank]');if(!btn)return;const [bank,kind]=btn.dataset.copyBank.split('-');copyBankValue(officeBankData[bank]?.[kind==='card'?'card_number':'iban']);});}
 }
+async function loadOfficeBankDetails(){
+  renderOfficeBankDetails();
+  const {data,error}=await sb.from('office_bank_accounts').select('bank_code,bank_name,card_number,iban');
+  if(error){console.warn('office_bank_accounts:',error.message);return;}
+  (data||[]).forEach(row=>{if(officeBankData[row.bank_code])officeBankData[row.bank_code]={bank_name:row.bank_name,card_number:row.card_number||'',iban:row.iban||''};});
+  renderOfficeBankDetails();
+}
+function openOfficeBankEditor(){const f=$('#officeBankEditForm');if(!f)return;Object.entries(officeBankData).forEach(([k,d])=>{f.elements[k+'_card'].value=d.card_number||'';f.elements[k+'_iban'].value=d.iban||'';});f.classList.remove('hidden');}
+$('#editOfficeBanks')?.addEventListener('click',()=>{if(!admin())return bad('فقط مدیر اصلی اجازه ویرایش دارد.');openOfficeBankEditor();});
+$('#cancelOfficeBankEdit')?.addEventListener('click',()=>$('#officeBankEditForm')?.classList.add('hidden'));
+$('#officeBankEditForm')?.addEventListener('submit',async e=>{
+  e.preventDefault();if(!admin())return bad('فقط مدیر اصلی اجازه ویرایش دارد.');const f=e.currentTarget;
+  const rows=['blue','melli','mellat'].map(k=>({bank_code:k,bank_name:officeBankData[k].bank_name,card_number:latinDigits(f.elements[k+'_card'].value).replace(/\D/g,'')||null,iban:f.elements[k+'_iban'].value.toUpperCase().replace(/[^A-Z0-9]/g,'')||null,updated_by:user.id,updated_at:new Date().toISOString()}));
+  for(const r of rows){if(r.card_number&&r.card_number.length!==16)return bad('شماره کارت هر بانک باید ۱۶ رقم باشد.');if(r.iban&&(!/^IR[0-9]{24}$/.test(r.iban)))return bad('شماره شبا باید با IR و ۲۴ رقم وارد شود.');}
+  const {error}=await sb.from('office_bank_accounts').upsert(rows,{onConflict:'bank_code'});if(error)return bad(faErr(error));
+  rows.forEach(r=>officeBankData[r.bank_code]={bank_name:r.bank_name,card_number:r.card_number||'',iban:r.iban||''});renderOfficeBankDetails();f.classList.add('hidden');ok('اطلاعات بانکی برای همه کاربران ذخیره شد.');
+});
 
 
 const stages = { contact: "تماس/مراجعه", visit: "بازدید", meeting: "نشست", contract: "قرارداد" };
@@ -191,7 +210,7 @@ async function enter(authUser) {
   if ($('#adminPerformanceStart')) $('#adminPerformanceStart').value = isoToJalali(jalaliYearBounds().start);
   if ($('#adminPerformanceEnd')) $('#adminPerformanceEnd').value = jalaliToday();
   if ($('#depositDate')) $('#depositDate').value = jalaliToday();
-  renderOfficeBankDetails();
+  loadOfficeBankDetails();
   if($("#myPhone")) $("#myPhone").value=profile.phone||"";
   tab("dash");
   await loadNotifications();
@@ -240,7 +259,7 @@ function tab(name) {
   const btn = document.querySelector(`.tabs [data-tab="${name}"]`);
   if (target) target.classList.remove("hidden");
   if (btn) btn.classList.add("active");
-  if (name === "dash") { renderOfficeBankDetails(); dashboard(); }
+  if (name === "dash") { loadOfficeBankDetails(); dashboard(); }
   if (name === "clients") clients();
   if (name === "files") files();
   if (name === "requests") requests();
@@ -740,9 +759,11 @@ async function loadUsers() {
 function renderUsers() {
   const qs = ($("#userSearch")?.value || "").trim().toLowerCase();
   const roleFilter = $("#roleFilter")?.value || "";
+  const statusFilter = $("#userStatusFilter")?.value || "active";
   const filtered = allUsers.filter(u =>
     (!qs || (u.full_name || "").toLowerCase().includes(qs) || (u.phone||"").includes(qs)) &&
-    (!roleFilter || u.role === roleFilter)
+    (!roleFilter || u.role === roleFilter) &&
+    (statusFilter === "all" || (statusFilter === "active" ? !!u.is_active : !u.is_active))
   );
 
   $("#userList").innerHTML = filtered.map(u => `
@@ -771,7 +792,7 @@ async function users() {
 }
 
 document.addEventListener("input", e => { if (e.target.id === "userSearch") renderUsers(); });
-document.addEventListener("change", e => { if (e.target.id === "roleFilter") renderUsers(); });
+document.addEventListener("change", e => { if (e.target.id === "roleFilter" || e.target.id === "userStatusFilter") renderUsers(); });
 $("#refreshUsers").onclick = () => users();
 
 $("#userList").onclick = async e => {
@@ -955,9 +976,10 @@ function renderManagerArchiveList(){
  const host=$('#managerArchiveList');if(!host)return;
  const q=($('#managerArchiveSearch')?.value||'').trim().toLocaleLowerCase('fa');
  const rows=[...managerArchiveCache.values()].filter(x=>JSON.stringify([x.title,x.data||{},x.details]).toLocaleLowerCase('fa').includes(q));
- host.innerHTML=rows.map(x=>{const d=x.data||{};const entries=Object.entries(d).filter(([k,v])=>v!==''&&v!=null&&k!=='notes');
+ host.innerHTML='<div class="manager-archive-card-grid">'+rows.map(x=>{const d=x.data||{};const entries=Object.entries(d).filter(([k,v])=>v!==''&&v!=null&&k!=='notes');
  const phones=[d.phone1,d.phone2].filter(Boolean).map(n=>`<a href="tel:${esc(String(n).replace(/[^+0-9]/g,''))}">${esc(n)}</a>`).join(' · ');
- return `<article class="manager-archive-record"><b>${esc(x.title||d.name||d.owner||d.project||'پرونده')}</b>${phones?`<div class="archive-phones">${phones}</div>`:''}<div class="archive-data-grid">${entries.filter(([k])=>!['phone1','phone2','name','owner','project'].includes(k)).map(([k,v])=>{const field=(MANAGER_FOLDER_FIELDS[Number($('#managerArchiveFolder').value)]||[]).find(a=>a[0]===k);return `<span><small>${esc(field?.[1]||k)}</small><b>${esc(field?.[2]==='date'&&v?isoToJalali(v):field?.[2]==='number'?formatSlashNumber(v):formatNumericDisplay(v))}</b></span>`;}).join('')}</div>${d.notes?`<p>${esc(d.notes)}</p>`:''}<small class="muted">ثبت: ${formatTimestampJalali(x.created_at)}</small><div data-archive-photos="${x.id}"></div><div class="row-actions"><button type="button" data-archive-edit="${x.id}">ویرایش</button><button type="button" class="danger" data-archive-delete="${x.id}">حذف پرونده</button></div></article>`;}).join('')||'<p class="muted">پرونده‌ای مطابق جست‌وجو پیدا نشد.</p>';
+ return `<article class="manager-archive-record"><b>${esc(x.title||d.name||d.owner||d.project||'پرونده')}</b>${phones?`<div class="archive-phones">${phones}</div>`:''}<div class="archive-data-grid">${entries.filter(([k])=>!['phone1','phone2','name','owner','project'].includes(k)).map(([k,v])=>{const field=(MANAGER_FOLDER_FIELDS[Number($('#managerArchiveFolder').value)]||[]).find(a=>a[0]===k);return `<span><small>${esc(field?.[1]||k)}</small><b>${esc(field?.[2]==='date'&&v?isoToJalali(v):field?.[2]==='number'?formatSlashNumber(v):formatNumericDisplay(v))}</b></span>`;}).join('')}</div>${d.notes?`<p>${esc(d.notes)}</p>`:''}<small class="muted">ثبت: ${formatTimestampJalali(x.created_at)}</small><div data-archive-photos="${x.id}"></div><div class="row-actions"><button type="button" data-archive-edit="${x.id}">ویرایش</button><button type="button" class="danger" data-archive-delete="${x.id}">حذف پرونده</button></div></article>`;}).join('')+'</div>';
+ if(!rows.length)host.innerHTML='<p class="muted">پرونده‌ای مطابق جست‌وجو پیدا نشد.</p>';
  host.querySelectorAll('[data-archive-photos]').forEach(async el=>{el.innerHTML=await managerArchivePhotoMarkup(el.dataset.archivePhotos);});
 }
 
@@ -1140,11 +1162,11 @@ $('#rentalList').onclick = async e => {
 };
 
 // ثبت شماره تماس شخصی توسط هر کاربر
-$('#myPhoneForm')?.addEventListener('submit',async e=>{e.preventDefault(); const phone=$('#myPhone').value.trim(); if(phone && !/^[+0-9۰-۹۰-۹\s()-]{7,20}$/.test(phone)) return bad('شماره تلفن معتبر نیست.'); const {error}=await sb.from('profiles').update({phone:phone||null}).eq('id',user.id); if(error)return bad(faErr(error)); profile.phone=phone; ok('شماره تماس ذخیره شد.'); });
+$('#myPhoneForm')?.addEventListener('submit',async e=>{e.preventDefault(); const phone=$('#myPhone').value.trim(); if(phone && !/^[+0-9۰-۹۰-۹\s()-]{7,20}$/.test(phone)) return bad('شماره تلفن معتبر نیست.'); const {error}=await sb.from('profiles').update({phone:phone||null}).eq('id',user.id); if(error)return bad(faErr(error)); profile.phone=phone; if(admin())await loadUsers(); ok('شماره تماس ذخیره شد.'); });
 
 
 $('#userEditCancel')?.addEventListener('click',()=>$('#userEditModal').classList.add('hidden'));
-$('#userEditForm')?.addEventListener('submit',async e=>{e.preventDefault();if(!admin())return bad('دسترسی ندارید.');const f=e.currentTarget,full_name=v(f,'full_name').trim(),phone=v(f,'phone').trim();if(!full_name)return bad('نام و نام خانوادگی را وارد کنید.');const {data:{session}}=await sb.auth.getSession();if(!session?.access_token)return bad('نشست مدیر معتبر نیست؛ دوباره وارد شوید.');const {data,error}=await sb.functions.invoke('admin-create-user',{body:{action:'update',user_id:f.elements.id.value,full_name,phone},headers:{Authorization:`Bearer ${session.access_token}`}});if(error)return bad('ویرایش انجام نشد: '+await functionErrorText(error));if(!data?.success)return bad(data?.error||'ویرایش اطلاعات تأیید نشد.');if(f.elements.id.value===user.id){profile.full_name=full_name;$('#who').textContent=`${displayName(full_name)} · مدیر اصلی`;}$('#userEditModal').classList.add('hidden');ok('نام و اطلاعات کاربر ذخیره شد.');await loadUsers();});
+$('#userEditForm')?.addEventListener('submit',async e=>{e.preventDefault();if(!admin())return bad('دسترسی ندارید.');const f=e.currentTarget,full_name=v(f,'full_name').trim(),phone=v(f,'phone').trim();if(!full_name)return bad('نام و نام خانوادگی را وارد کنید.');const {data:{session}}=await sb.auth.getSession();if(!session?.access_token)return bad('نشست مدیر معتبر نیست؛ دوباره وارد شوید.');const {data,error}=await sb.functions.invoke('admin-create-user',{body:{action:'update',user_id:f.elements.id.value,full_name,phone},headers:{Authorization:`Bearer ${session.access_token}`}});if(error)return bad('ویرایش انجام نشد: '+await functionErrorText(error));if(!data?.success)return bad(data?.error||'ویرایش اطلاعات تأیید نشد.');if(f.elements.id.value===user.id){profile.full_name=full_name;profile.phone=phone;$('#myPhone').value=phone;$('#who').textContent=`${displayName(full_name)} · مدیر اصلی`;}$('#userEditModal').classList.add('hidden');ok('نام و اطلاعات کاربر ذخیره شد.');await loadUsers();});
 
 // فرم افزودن کاربر از طریق Edge Function امن Supabase
 async function functionErrorText(error) {
