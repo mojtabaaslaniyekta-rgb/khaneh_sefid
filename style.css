@@ -563,3 +563,16 @@ a.tel{color:var(--primary-2); font-weight:600; text-decoration:none; border-bott
 .manager-archive-pagination button{padding:8px 13px;border:1px solid var(--border);border-radius:9px;background:var(--surface);color:var(--text);font:inherit}
 .manager-archive-pagination button:disabled{opacity:.4;cursor:not-allowed}
 @media(max-width:620px){#managerArchiveList .manager-archive-card-grid{grid-template-columns:1fr!important}.manager-archive-pagination{align-items:stretch}.manager-archive-pagination>div{width:100%}.manager-archive-pagination button{flex:1}}
+
+/* Final archive layout: six records per page, compact two-column view on phones. */
+#managerArchiveList .manager-archive-card-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:10px!important;align-items:stretch!important}
+#managerArchiveList .manager-archive-record{cursor:pointer;min-width:0!important;margin:0!important}
+#managerArchiveList .manager-archive-record:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+#managerArchiveList .manager-archive-record .manager-archive-full-details{grid-column:1/-1;margin-top:8px;padding-top:9px;border-top:1px solid var(--border)}
+#managerArchiveList .manager-archive-detail-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+#managerArchiveList .manager-archive-detail-item{display:flex;flex-direction:column;gap:3px;min-width:0;padding:7px;border-radius:8px;background:rgba(127,127,127,.09)}
+#managerArchiveList .manager-archive-detail-item small,#managerArchiveList .manager-archive-detail-notes small{font-size:10px;opacity:.7}
+#managerArchiveList .manager-archive-detail-item b{font-size:12px;overflow-wrap:anywhere}
+#managerArchiveList .manager-archive-detail-notes{margin-top:8px;padding:8px;border-radius:8px;background:rgba(127,127,127,.09)}
+#managerArchiveList .manager-archive-detail-notes p{margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;line-height:1.7}
+@media(max-width:700px){#managerArchiveList .manager-archive-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}#managerArchiveList .manager-archive-record{padding:9px!important}#managerArchiveList .manager-archive-detail-grid{grid-template-columns:1fr}}
