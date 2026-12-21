@@ -539,7 +539,7 @@ a.tel{color:var(--primary-2); font-weight:600; text-decoration:none; border-bott
 
 
 /* نسخه ۲۸: نمایش آرشیو مدیر دقیقاً با الگوی فهرست فایل‌های مشاوران */
-#managerArchiveList .manager-archive-card-grid{display:block!important}
+#managerArchiveList .manager-archive-card-grid{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr))!important;gap:10px!important;align-items:stretch!important}
 #managerArchiveList .manager-archive-record{display:block!important;width:100%!important;height:auto!important;min-width:0!important;margin:0 0 10px!important;padding:16px!important;border:1px solid var(--border)!important;border-radius:14px!important;background:var(--surface)!important;box-shadow:var(--shadow)!important;box-sizing:border-box!important}
 #managerArchiveList .manager-archive-record>b{display:inline-block!important;margin:0 0 5px!important;font-size:14px!important;color:var(--primary)!important}
 #managerArchiveList .manager-archive-record>.muted{display:block!important;margin-top:3px!important;font-size:13px!important;line-height:1.7!important;overflow-wrap:anywhere!important}
