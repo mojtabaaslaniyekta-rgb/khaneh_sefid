@@ -225,7 +225,7 @@
           <label class="manager-archive-search">جست‌وجو در این زونکن<input id="managerArchiveSearch" type="search" placeholder="نام، تلفن، برج، منطقه یا مشخصات پرونده"></label>
           <label class="manager-archive-search">جست‌وجوی سراسری تلفن در تمام زونکن‌ها<input id="managerGlobalPhoneSearch" type="search" inputmode="tel" placeholder="شماره تلفن را وارد کنید"></label>
           <div id="managerGlobalResults" class="list"></div>
-          <div id="managerArchiveList" class="list"></div>
+          <div id="managerArchiveSortControls" class="row-actions hidden"><button type="button" id="managerArchiveSortToggle" class="secondary">مرتب‌سازی نزولی (جدید به قدیم)</button><small class="muted">مرتب‌سازی بر اساس تاریخ بایگانی؛ حالت پیش‌فرض قدیمی به جدید است.</small></div><div id="managerArchiveList" class="list"></div>
         </div>
         <div id="managerArchiveFormPage" class="hidden">
           <button type="button" class="secondary" id="managerArchiveBack">بازگشت به فهرست پرونده‌ها</button>
@@ -300,7 +300,7 @@
       </div>
       <div id="adminView-users" class="admin-view hidden">
         <h3>افزودن مشاور جدید</h3><form id="adminCreateUserForm" class="form"><label>نام و نام خانوادگی<input name="full_name" required></label><label>ایمیل ورود<input name="email" type="email" required></label><label>رمز اولیه (حداقل ۸ کاراکتر)<input name="password" type="password" minlength="8" required></label><button class="primary span2">ایجاد حساب مشاور</button><p class="muted span2">ایجاد حساب از مسیر امن سرور انجام می‌شود؛ تابع admin-create-user باید در Supabase مستقر شود.</p></form>
-        <h3>کاربران</h3><div class="form filter-form"><label style="margin:0">جستجو<input id="userSearch"></label><label style="margin:0">نقش<select id="roleFilter"><option value="">همه</option><option value="admin">مدیر</option><option value="agent">مشاور</option><option value="internal_manager">مدیر داخلی</option></select></label><label style="margin:0">وضعیت<select id="userStatusFilter"><option value="active">فقط فعال‌ها</option><option value="inactive">فقط غیرفعال‌ها</option><option value="all">همه وضعیت‌ها</option></select></label><button id="refreshUsers" type="button" class="ghost-btn-dark">به‌روزرسانی</button></div><div id="userList" class="list"></div>
+        <h3>کاربران</h3><div class="form filter-form"><label style="margin:0">جستجو<input id="userSearch"></label><label style="margin:0">نقش<select id="roleFilter"><option value="">همه</option><option value="admin">مدیر</option><option value="agent">مشاور</option><option value="internal_manager">مدیر داخلی</option></select></label><label style="margin:0">وضعیت<select id="userStatusFilter"><option value="all" selected>همه وضعیت‌ها</option><option value="active">فقط فعال‌ها</option><option value="inactive">فقط غیرفعال‌ها</option></select></label><button id="refreshUsers" type="button" class="ghost-btn-dark">به‌روزرسانی</button></div><div id="userList" class="list"></div>
       </div>
     </section>
 
