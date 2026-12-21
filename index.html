@@ -87,17 +87,17 @@
         <h3>اطلاعات واریز به حساب دفتر</h3>
         <p class="muted">شماره کارت و شباهای رسمی دفتر در این قسمت نمایش داده می‌شوند.</p>
         <div class="bank-account-grid">
-          <article><b>بانک بلو</b><div class="bank-copy-row"><span class="bank-card-number" id="bankBlueCard">6219/8619/0751/2726</span><button type="button" class="bank-copy-btn" data-copy-bank="blue-card">کپی کارت</button></div><div class="bank-copy-row"><small id="bankBlueIban">IR47/0560/6118/2800/5155/7805/01</small><button type="button" class="bank-copy-btn" data-copy-bank="blue-iban">کپی شبا</button></div></article>
-          <article><b>بانک ملی</b><div class="bank-copy-row"><span class="bank-card-number" id="bankMelliCard">6037/9972/1839/9997</span><button type="button" class="bank-copy-btn" data-copy-bank="melli-card">کپی کارت</button></div><div class="bank-copy-row"><small id="bankMelliIban">IR10/0170/0000/0020/7530/3560/07</small><button type="button" class="bank-copy-btn" data-copy-bank="melli-iban">کپی شبا</button></div></article>
-          <article><b>بانک ملت</b><div class="bank-copy-row"><span class="bank-card-number" id="bankMellatCard">6104/3371/8277/7944</span><button type="button" class="bank-copy-btn" data-copy-bank="mellat-card">کپی کارت</button></div><div class="bank-copy-row"><small id="bankMellatIban">IR04/0120/0100/0000/1782/5910/78</small><button type="button" class="bank-copy-btn" data-copy-bank="mellat-iban">کپی شبا</button></div></article>
+          <article><b><span id="bankBlueName">بانک بلو</span></b><div class="bank-copy-row"><span class="bank-card-number" id="bankBlueCard">6219/8619/0751/2726</span><button type="button" class="bank-copy-btn" data-copy-bank="blue-card">کپی کارت</button></div><div class="bank-copy-row"><small id="bankBlueIban">IR47/0560/6118/2800/5155/7805/01</small><button type="button" class="bank-copy-btn" data-copy-bank="blue-iban">کپی شبا</button></div></article>
+          <article><b><span id="bankMelliName">بانک ملی</span></b><div class="bank-copy-row"><span class="bank-card-number" id="bankMelliCard">6037/9972/1839/9997</span><button type="button" class="bank-copy-btn" data-copy-bank="melli-card">کپی کارت</button></div><div class="bank-copy-row"><small id="bankMelliIban">IR10/0170/0000/0020/7530/3560/07</small><button type="button" class="bank-copy-btn" data-copy-bank="melli-iban">کپی شبا</button></div></article>
+          <article><b><span id="bankMellatName">بانک ملت</span></b><div class="bank-copy-row"><span class="bank-card-number" id="bankMellatCard">6104/3371/8277/7944</span><button type="button" class="bank-copy-btn" data-copy-bank="mellat-card">کپی کارت</button></div><div class="bank-copy-row"><small id="bankMellatIban">IR04/0120/0100/0000/1782/5910/78</small><button type="button" class="bank-copy-btn" data-copy-bank="mellat-iban">کپی شبا</button></div></article>
         </div>
         <button type="button" id="editOfficeBanks" class="bank-edit-btn hidden">ویرایش شماره کارت و شبا (مدیر اصلی)</button>
         <form id="officeBankEditForm" class="form bank-edit-form hidden">
           <h4>ویرایش اطلاعات بانکی دفتر</h4>
           <div class="bank-edit-grid">
-            <label>کارت بلو<input name="blue_card" inputmode="numeric" maxlength="24"></label><label>شبای بلو<input name="blue_iban" dir="ltr" maxlength="34"></label>
-            <label>کارت ملی<input name="melli_card" inputmode="numeric" maxlength="24"></label><label>شبای ملی<input name="melli_iban" dir="ltr" maxlength="34"></label>
-            <label>کارت ملت<input name="mellat_card" inputmode="numeric" maxlength="24"></label><label>شبای ملت<input name="mellat_iban" dir="ltr" maxlength="34"></label>
+            <label>نام بانک اول<input name="blue_bank_name" maxlength="60" required></label><label>کارت بانک اول<input name="blue_card" inputmode="numeric" maxlength="24"></label><label>شبای بانک اول<input name="blue_iban" dir="ltr" maxlength="34"></label>
+            <label>نام بانک دوم<input name="melli_bank_name" maxlength="60" required></label><label>کارت بانک دوم<input name="melli_card" inputmode="numeric" maxlength="24"></label><label>شبای بانک دوم<input name="melli_iban" dir="ltr" maxlength="34"></label>
+            <label>نام بانک سوم<input name="mellat_bank_name" maxlength="60" required></label><label>کارت بانک سوم<input name="mellat_card" inputmode="numeric" maxlength="24"></label><label>شبای بانک سوم<input name="mellat_iban" dir="ltr" maxlength="34"></label>
           </div>
           <div class="row-actions"><button class="primary" type="submit">ذخیره برای همه کاربران</button><button type="button" id="cancelOfficeBankEdit" class="secondary">انصراف</button></div>
         </form>
