@@ -1,3 +1,4 @@
+
 name: Deploy Supabase Function
 
 on:
@@ -6,15 +7,18 @@ on:
 jobs:
   deploy:
     runs-on: ubuntu-latest
+
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
 
-      - uses: supabase/setup-cli@v3
-  with:
-    version: v2.stable
+      - name: Setup Supabase CLI
+        uses: supabase/setup-cli@v3
+        with:
+          version: v2.stable
 
-      - name: Deploy function
+      - name: Deploy admin-create-user
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
         run: |
-                     supabase functions deploy admin-create-user --project-ref eeyzxfevugwigumovclw --yes
+          supabase functions deploy admin-create-user --project-ref eeyzxfevugwigumovclw --yes
