@@ -151,6 +151,17 @@
         <label>طبقه<input name="floor"></label>
         <label class="span2">توضیحات<textarea name="description"></textarea></label>
         <label class="span2">عکس‌های واحد (حداکثر ۴ عکس)<input name="photos" type="file" accept="image/*" multiple></label>
+        
+<section class="office-calculator" data-calculator="file">
+  <h3>ماشین‌حساب املاک</h3>
+  <p class="muted">محاسبات زیر تخمینی‌اند؛ ضریب تبدیل و درصدهای تعدیل قابل تغییر هستند.</p>
+  <div class="calc-grid">
+    <article class="calc-card"><h4>۱. محاسبه قیمت هر متر</h4><label>قیمت کل ملک (تومان)<input data-calc="total" data-group-number inputmode="numeric" placeholder="مثلاً ۱۲/۰۰۰/۰۰۰/۰۰۰"></label><label>متراژ (مترمربع)<input data-calc="area" data-group-number inputmode="numeric" placeholder="مثلاً ۱۲۰"></label><div class="calc-result" data-result="rate">قیمت هر متر: —</div></article>
+    <article class="calc-card"><h4>۲. تبدیل رهن و اجاره</h4><label>مبلغ رهن (تومان)<input data-calc="deposit" data-group-number inputmode="numeric" placeholder="مثلاً ۱/۰۰۰/۰۰۰/۰۰۰"></label><label>اجاره ماهانه (تومان)<input data-calc="rent" data-group-number inputmode="numeric" placeholder="مثلاً ۲۰/۰۰۰/۰۰۰"></label><label>اجاره ماهانه هر یک میلیون رهن (تومان)<input data-calc="factor" data-group-number inputmode="numeric" value="۳۰/۰۰۰"></label><div class="calc-result" data-result="rent">معادل رهن کامل و اجاره معادل: —</div></article>
+    <article class="calc-card"><h4>۳. برآورد قیمت واحد</h4><label>قیمت هر متر واحد نوساز (تومان)<input data-calc="base" data-group-number inputmode="numeric" placeholder="قیمت پایه منطقه/برج"></label><label>متراژ واحد (مترمربع)<input data-calc="unitarea" data-group-number inputmode="numeric"></label><label>سن بنا (سال)<input data-calc="age" data-group-number inputmode="numeric" value="۰"></label><label>افت سالانه سن بنا (درصد)<input data-calc="depreciation" data-group-number inputmode="decimal" value="1.5"></label><label>تعدیل طبقه (درصد؛ مثبت یا منفی)<input data-calc="flooradj" inputmode="decimal" value="۰"></label><label>تعدیل امکانات (درصد؛ مثبت یا منفی)<input data-calc="amenities" inputmode="decimal" value="۰"></label><small class="muted">درصد طبقه و امکانات را با توجه به عرف همان برج/محله وارد کنید؛ مثلاً ۳+ یا ۲-.</small><div class="calc-result" data-result="valuation">قیمت تعدیل‌شده هر متر: —<br>ارزش تخمینی کل: —</div><button type="button" class="secondary calc-apply" data-calc-action="apply">ثبت برآورد در فیلد قیمت فایل</button></article>
+  </div>
+</section>
+
         <button class="primary span2">ثبت فایل</button>
       </form>
 
@@ -210,14 +221,14 @@
         <h3 id="managerArchiveTitle">زونکن مدیر</h3>
         <p class="muted">این بایگانی مستقل از بانک فایل مشاوران است و فقط مدیر می‌تواند محتوا را ثبت و مشاهده کند.</p>
         <div id="managerArchiveListPage">
-          <div class="row-actions"><button type="button" class="primary" id="managerArchiveAdd">ثبت پرونده جدید</button><button type="button" class="secondary" onclick="document.getElementById('managerArchivePanel').classList.add('hidden')">بازگشت به زونکن‌ها</button></div>
+          <div class="row-actions"><button type="button" class="primary" id="managerArchiveAdd">ثبت پرونده جدید</button><button type="button" class="secondary" id="managerArchiveExit">بازگشت به زونکن‌ها</button></div>
           <label class="manager-archive-search">جست‌وجو در این زونکن<input id="managerArchiveSearch" type="search" placeholder="نام، تلفن، برج، منطقه یا مشخصات پرونده"></label>
           <label class="manager-archive-search">جست‌وجوی سراسری تلفن در تمام زونکن‌ها<input id="managerGlobalPhoneSearch" type="search" inputmode="tel" placeholder="شماره تلفن را وارد کنید"></label>
           <div id="managerGlobalResults" class="list"></div>
           <div id="managerArchiveList" class="list"></div>
         </div>
-        <div id="managerArchiveFormPage">
-          <button type="button" class="secondary" id="managerArchiveBack">پاک کردن فرم</button>
+        <div id="managerArchiveFormPage" class="hidden">
+          <button type="button" class="secondary" id="managerArchiveBack">بازگشت به فهرست پرونده‌ها</button>
           <form id="managerArchiveForm" class="form manager-archive-form">
             <input type="hidden" id="managerArchiveFolder" name="folder_no">
             <input type="hidden" name="archive_id">
@@ -236,7 +247,17 @@
         <button type="button" data-admin-view="performance"><span>▥</span><b>ارزیابی مشاوران</b><small>درآمد و عملکرد محرمانه</small></button>
         <button type="button" data-admin-view="users"><span>♧</span><b>مدیریت کاربران</b><small>عضویت و دسترسی‌ها</small></button>
       </div>
-      <div id="adminView-overview" class="admin-view"><div id="adminStats" class="cards"></div><p class="muted">از زیرمنوها برای بررسی فایل‌ها، قراردادها، مشتریان، همکاری‌ها و عملکرد استفاده کن.</p></div>
+      <div id="adminView-overview" class="admin-view"><div id="adminStats" class="cards"></div><p class="muted">از زیرمنوها برای بررسی فایل‌ها، قراردادها، مشتریان، همکاری‌ها و عملکرد استفاده کن.</p>
+<section class="office-calculator" data-calculator="office">
+  <h3>ماشین‌حساب املاک</h3>
+  <p class="muted">محاسبات زیر تخمینی‌اند؛ ضریب تبدیل و درصدهای تعدیل قابل تغییر هستند.</p>
+  <div class="calc-grid">
+    <article class="calc-card"><h4>۱. محاسبه قیمت هر متر</h4><label>قیمت کل ملک (تومان)<input data-calc="total" data-group-number inputmode="numeric" placeholder="مثلاً ۱۲/۰۰۰/۰۰۰/۰۰۰"></label><label>متراژ (مترمربع)<input data-calc="area" data-group-number inputmode="numeric" placeholder="مثلاً ۱۲۰"></label><div class="calc-result" data-result="rate">قیمت هر متر: —</div></article>
+    <article class="calc-card"><h4>۲. تبدیل رهن و اجاره</h4><label>مبلغ رهن (تومان)<input data-calc="deposit" data-group-number inputmode="numeric" placeholder="مثلاً ۱/۰۰۰/۰۰۰/۰۰۰"></label><label>اجاره ماهانه (تومان)<input data-calc="rent" data-group-number inputmode="numeric" placeholder="مثلاً ۲۰/۰۰۰/۰۰۰"></label><label>اجاره ماهانه هر یک میلیون رهن (تومان)<input data-calc="factor" data-group-number inputmode="numeric" value="۳۰/۰۰۰"></label><div class="calc-result" data-result="rent">معادل رهن کامل و اجاره معادل: —</div></article>
+    <article class="calc-card"><h4>۳. برآورد قیمت واحد</h4><label>قیمت هر متر واحد نوساز (تومان)<input data-calc="base" data-group-number inputmode="numeric" placeholder="قیمت پایه منطقه/برج"></label><label>متراژ واحد (مترمربع)<input data-calc="unitarea" data-group-number inputmode="numeric"></label><label>سن بنا (سال)<input data-calc="age" data-group-number inputmode="numeric" value="۰"></label><label>افت سالانه سن بنا (درصد)<input data-calc="depreciation" data-group-number inputmode="decimal" value="1.5"></label><label>تعدیل طبقه (درصد؛ مثبت یا منفی)<input data-calc="flooradj" inputmode="decimal" value="۰"></label><label>تعدیل امکانات (درصد؛ مثبت یا منفی)<input data-calc="amenities" inputmode="decimal" value="۰"></label><small class="muted">درصد طبقه و امکانات را با توجه به عرف همان برج/محله وارد کنید؛ مثلاً ۳+ یا ۲-.</small><div class="calc-result" data-result="valuation">قیمت تعدیل‌شده هر متر: —<br>ارزش تخمینی کل: —</div><button type="button" class="secondary calc-apply" data-calc-action="apply">ثبت برآورد در فیلد قیمت فایل</button></article>
+  </div>
+</section>
+</div>
       <div id="adminView-properties" class="admin-view hidden">
         <h3>فایل‌های ثبت‌شده مشاوران</h3>
         <p class="muted">فایل‌های مدیر در زونکن‌های تخصصی بالا نگهداری می‌شوند؛ این قسمت برای بررسی و ارجاع فایل‌های مشاوران است.</p>
@@ -365,7 +386,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="bank-accounts.js"></script>
-<script src="app.js?v=20261221-six-pages-owner-phone"></script>
+<script src="app.js?v=20261221-integrated-fixed"></script>
 <script>if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js');</script>
 </body>
 </html>
