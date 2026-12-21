@@ -294,6 +294,10 @@ async function dashboard() {
 // مشتریان
 // ============================================
 let allClients = [];
+const OFFICE_CATEGORIES=['خرید','اجاره','تجاری / اداری','زمین و مستغلات'];
+function officeCategory(value,propertyCategory=''){const v=String(value||'');if(propertyCategory==='زمین'||propertyCategory==='کلنگی')return 'زمین و مستغلات';if(v==='خرید و فروش'||v==='پیش‌فروش')return 'خرید';if(v==='رهن و اجاره')return 'اجاره';if(v==='اداری تجاری')return 'تجاری / اداری';if(v==='زمین'||v==='مستغلات')return 'زمین و مستغلات';return v;}
+let clientFolder=''; let fileFolder='';
+function renderCategoryFolders(hostId,active,kind){const host=document.getElementById(hostId);if(!host)return;host.innerHTML='<button type="button" data-category-folder="" class="category-folder '+(!active?'active':'')+'">همه</button>'+OFFICE_CATEGORIES.map(c=>`<button type="button" data-category-folder="${esc(c)}" class="category-folder ${active===c?'active':''}">${esc(c)}</button>`).join('');}
 
 $("#clientForm").onsubmit = async e => {
   e.preventDefault();
@@ -328,15 +332,16 @@ async function clients() {
 
 function renderClients() {
   const qs = ($("#clientSearch")?.value || "").trim().toLowerCase();
-  const deal = $("#clientDealFilter")?.value || "";
+  const deal = clientFolder || $("#clientDealFilter")?.value || "";
   const status = $("#clientStatusFilter")?.value || "";
 
   const filtered = allClients.filter(c =>
     (!qs || (c.customer_name || "").toLowerCase().includes(qs) || (c.phone || "").includes(qs)) &&
-    (!deal || c.deal_group === deal) &&
+    (!deal || officeCategory(c.deal_group) === deal) &&
     (!status || c.status === status)
   );
 
+  renderCategoryFolders("clientCategoryFolders",clientFolder,"client");
   $("#clientList").innerHTML = filtered.map(c => {
     const stage = stages[c.current_stage || "contact"];
     const badge = c.status === "won" ? `<span class="badge won">قرارداد بسته شد</span>`
@@ -363,6 +368,7 @@ function renderClients() {
 }
 
 document.addEventListener("input", e => { if (e.target.id === "clientSearch") renderClients(); });
+document.addEventListener("click",e=>{const b=e.target.closest("[data-category-folder]");if(!b)return;const host=b.closest("[data-category-kind]");if(!host)return;const kind=host.dataset.categoryKind;if(kind==="clients"){clientFolder=b.dataset.categoryFolder;const f=document.getElementById('clientDealFilter');if(f)f.value=clientFolder;renderClients();}else if(kind==="files"){fileFolder=b.dataset.categoryFolder;const f=document.getElementById('fileDealFilter');if(f)f.value=fileFolder;applyFileFilters();}});
 document.addEventListener("change", e => {
   if (["clientDealFilter", "clientStatusFilter"].includes(e.target.id)) renderClients();
 });
@@ -565,8 +571,9 @@ async function files() {
   applyFileFilters();
 }
 function applyFileFilters() {
-  const qs=($('#fileSearch')?.value||'').trim().toLowerCase(), cat=$('#fileCategoryFilter')?.value||'', deal=$('#fileDealFilter')?.value||'';
-  fileFiltered=allFiles.filter(f=>(!qs||[f.title,f.area,f.price_text,f.description].some(x=>(x||'').toLowerCase().includes(qs)))&&(!cat||f.category===cat)&&(!deal||f.deal_group===deal));
+  const qs=($('#fileSearch')?.value||'').trim().toLowerCase(), cat=$('#fileCategoryFilter')?.value||'', deal=fileFolder||$('#fileDealFilter')?.value||'';
+  renderCategoryFolders('fileCategoryFolders',fileFolder,'files');
+  fileFiltered=allFiles.filter(f=>(!qs||[f.title,f.area,f.price_text,f.description].some(x=>(x||'').toLowerCase().includes(qs)))&&(!cat||f.category===cat)&&(!deal||officeCategory(f.deal_group,f.category)===deal));
   renderFiles();
 }
 async function renderFiles() {
@@ -936,7 +943,7 @@ const MANAGER_FOLDER_FIELDS = {
   5:[['owner','نام مالک'],['phone1','تلفن اول','tel'],['phone2','تلفن دوم','tel'],['shop_type','نوع مغازه'],['area','متراژ (متر)','number'],['frontage','عرض بر'],['floor','طبقه / موقعیت'],['price','قیمت فروش (تومان)','number'],['address','نشانی']],
   6:[['owner','نام مالک'],['phone1','تلفن اول','tel'],['phone2','تلفن دوم','tel'],['land_area','مساحت زمین (متر)','number'],['built_area','زیربنای موجود (متر)','number'],['width','عرض ملک'],['price','قیمت فروش (تومان)','number'],['address','نشانی']],
   7:[['owner','نام مالک'],['phone1','تلفن اول مالک','tel'],['phone2','تلفن دوم مالک','tel'],['tower','نام برج'],['unit_no','شماره واحد'],['area','متراژ (متر)','number'],['bedrooms','تعداد خواب','number'],['floor','طبقه','number'],['deposit','مبلغ رهن (تومان)','number'],['rent','اجاره ماهانه (تومان)','number'],['address','نشانی / محله']],
-  9:[['tenant','نام مستأجر'],['owner','نام موجر'],['phone1','تلفن اول','tel'],['phone2','تلفن دوم','tel'],['address','نشانی ملک'],['area','متراژ (متر)','number'],['deposit','مبلغ رهن (تومان)','number'],['rent','اجاره ماهانه (تومان)','number'],['contract_date','تاریخ قرارداد','date'],['end_date','تاریخ پایان قرارداد','date'],['reminder_date','تاریخ یادآوری','date']]
+  9:[['tenant','نام مستأجر'],['owner','نام موجر'],['phone1','تلفن اول','tel'],['phone2','تلفن دوم','tel'],['address','نشانی ملک'],['area','متراژ (متر)','number'],['deposit','مبلغ رهن (تومان)','number'],['rent','اجاره ماهانه (تومان)','number'],['contract_date','تاریخ قرارداد','date'],['end_date','تاریخ پایان قرارداد','date'],['reminder_date','تاریخ یادآوری','date'],['archive_date','تاریخ بایگانی','date']]
 };
 const MANAGER_ARCHIVE_CARD_RENDER_VERSION = '2026-12-20-compact-cards-v3';
 const managerArchiveCache = new Map();
@@ -959,7 +966,7 @@ document.addEventListener('click', e => {
  if(!admin())return toast('این بایگانی فقط برای مدیر است.');
  const view=b.dataset.folderView;
  const selectedFolder=Number(b.dataset.folderNo);
- if(selectedFolder===9&&!isSoleymani())return toast('زونکن قراردادهای اجاره فقط در اختیار سلیمانی است.');
+
  const panel=$('#managerArchivePanel'); if(!panel)return;
  document.querySelectorAll('.admin-view').forEach(x=>x.classList.add('hidden'));
  document.querySelectorAll('[data-admin-view]').forEach(x=>x.classList.remove('active'));
@@ -967,13 +974,12 @@ document.addEventListener('click', e => {
  if(!Number.isInteger(no)||!MANAGER_FOLDER_FIELDS[no])return toast('شناسه زونکن معتبر نیست.');
  $('#managerArchiveFolder').value=String(no); $('#managerArchiveTitle').textContent=b.querySelector('b')?.textContent||'زونکن مدیر';
  buildManagerArchiveForm(no); clearManagerArchiveForm(); panel.classList.remove('hidden');
- $('#managerArchiveFormPage')?.classList.add('hidden'); $('#managerArchiveListPage')?.classList.remove('hidden');
+ $('#managerArchiveFormPage')?.classList.remove('hidden'); $('#managerArchiveListPage')?.classList.remove('hidden');
  const search=$('#managerArchiveSearch');if(search)search.value='';const globalSearch=$('#managerGlobalPhoneSearch');if(globalSearch)globalSearch.value='';$('#managerGlobalResults').innerHTML='';loadManagerArchive(no); return;
 });
 async function loadManagerArchive(folderNo){
  if(!admin()||!folderNo)return;
- const {data,error}=await sb.from('manager_archive_items').select('id,title,reference_no,details,data,created_at').eq('folder_no',folderNo).order('created_at',{ascending:false}).limit(500);
- if(error){$('#managerArchiveList').innerHTML='<p class="muted">ساختار جدید زونکن هنوز در پایگاه داده فعال نشده است؛ فایل SQL تکمیلی را یک‌بار اجرا کنید.</p>';return;}
+ let data;try{data=(await fetchAllManagerArchiveRows()).filter(x=>Number(x.folder_no)===Number(folderNo));}catch(error){$('#managerArchiveList').innerHTML=`<p class="muted">${esc(faErr(error))}</p>`;return;}
  managerArchiveCache.clear();(data||[]).forEach(x=>managerArchiveCache.set(String(x.id),x)); managerArchivePage=1; renderManagerArchiveList();
 }
 function renderManagerArchiveList(){
@@ -981,10 +987,9 @@ function renderManagerArchiveList(){
  const folderNo=Number($('#managerArchiveFolder')?.value);
  const q=($('#managerArchiveSearch')?.value||'').trim().toLocaleLowerCase('fa');
  const rows=[...managerArchiveCache.values()].filter(x=>JSON.stringify([x.title,x.data||{},x.details]).toLocaleLowerCase('fa').includes(q));
- const pageCount=Math.max(1,Math.ceil(rows.length/MANAGER_ARCHIVE_PAGE_SIZE));
- managerArchivePage=Math.min(Math.max(1,managerArchivePage),pageCount);
+ if(folderNo===9)rows.sort((a,b)=>{const da=a.data?.archive_date||a.created_at?.slice(0,10)||'9999-12-31';const db=b.data?.archive_date||b.created_at?.slice(0,10)||'9999-12-31';return da.localeCompare(db);});
  if(!rows.length){host.innerHTML='<p class="muted">پرونده‌ای مطابق جست‌وجو پیدا نشد.</p>';return;}
- const pageRows=rows.slice((managerArchivePage-1)*MANAGER_ARCHIVE_PAGE_SIZE,managerArchivePage*MANAGER_ARCHIVE_PAGE_SIZE);
+ const pageRows=rows;
  const fields=MANAGER_FOLDER_FIELDS[folderNo]||[];
  const addMonths=(iso,n)=>{if(!iso)return null;const d=new Date(iso+'T12:00:00');if(Number.isNaN(d.getTime()))return null;const day=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+n);const last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();d.setDate(Math.min(day,last));return d;};
  const today=new Date();today.setHours(0,0,0,0);
@@ -1030,17 +1035,17 @@ function renderManagerArchiveList(){
     else reminderMarkup=`<div class="muted">موعد پیگیری: ${isoToJalali(due.toISOString().slice(0,10))}</div>`;
    }
   }
-  return `<article class="manager-archive-record" data-archive-card="${esc(x.id)}" tabindex="0" role="button" aria-expanded="false" title="برای مشاهده اطلاعات کامل لمس کنید"><b>${esc(title)}</b>${primary.length?`<div class="muted">${primary.map(esc).join(' · ')}</div>`:''}${secondary.length?`<div class="muted">${secondary.map(esc).join(' · ')}</div>`:''}${phones?`<div class="muted">${phones}</div>`:''}${reminderMarkup}<div class="muted">ثبت: ${formatTimestampJalali(x.created_at)}</div><div class="manager-archive-full-details hidden"><div class="manager-archive-detail-grid">${detailItems}</div>${notesDetail}</div><div data-archive-photos="${esc(x.id)}"></div><div class="row-actions"><button type="button" data-archive-edit="${esc(x.id)}">ویرایش</button><button type="button" class="danger" data-archive-delete="${esc(x.id)}">حذف پرونده</button></div></article>`;
- }).join('')+'</div>'+`<div class="manager-archive-pagination"><span>صفحه ${managerArchivePage.toLocaleString('fa-IR')} از ${pageCount.toLocaleString('fa-IR')} · ${rows.length.toLocaleString('fa-IR')} پرونده</span><div><button type="button" data-archive-page="prev" ${managerArchivePage<=1?'disabled':''}>صفحه قبل</button><button type="button" data-archive-page="next" ${managerArchivePage>=pageCount?'disabled':''}>صفحه بعد</button></div></div>`;
+  const compact=folderNo===7||folderNo===9;const compactLine=[d.area?`متراژ ${val('area',d.area,'number')} متر`: '',d.bedrooms?`${val('bedrooms',d.bedrooms,'number')} خواب`:'',d.floor?`طبقه ${val('floor',d.floor,'number')}`:''].filter(Boolean).join(' · ');const moneyLine=[d.deposit?`رهن ${val('deposit',d.deposit,'number')} تومان`:'',d.rent?`اجاره ${val('rent',d.rent,'number')} تومان`:''].filter(Boolean).join(' · ');const locationLine=[d.address,d.tower].filter(Boolean).join(' / ');const archiveLine=d.archive_date?`تاریخ بایگانی: ${val('archive_date',d.archive_date,'date')}`:'';return `<article class="manager-archive-record ${compact?'manager-archive-compact':''}" data-archive-card="${esc(x.id)}" data-archive-rent-card="${folderNo===7?'1':'0'}" tabindex="0" role="button" aria-expanded="false" title="${folderNo===7?'برای بایگانی، کارت را لمس ممتد کنید':'برای مشاهده اطلاعات کامل لمس کنید'}"><b>${esc(title)}</b>${compact?`<div class="manager-compact-line">${esc(compactLine)}</div><div class="manager-compact-line">${esc(moneyLine)}</div><div class="manager-compact-line">${esc(locationLine)}</div><div class="manager-compact-line">${esc(archiveLine)}</div>`:`${primary.length?`<div class="muted">${primary.map(esc).join(' · ')}</div>`:''}${secondary.length?`<div class="muted">${secondary.map(esc).join(' · ')}</div>`:''}`} ${phones?`<div class="muted">${phones}</div>`:''}${reminderMarkup}<div class="muted">ثبت: ${formatTimestampJalali(x.created_at)}</div><div class="manager-archive-full-details hidden"><div class="manager-archive-detail-grid">${detailItems}</div>${notesDetail}</div><div data-archive-photos="${esc(x.id)}"></div><div class="row-actions"><button type="button" data-archive-edit="${esc(x.id)}">ویرایش</button>${folderNo===7?`<button type="button" class="rent-archive-action hidden" data-rent-archive="${esc(x.id)}">انتقال به بایگانی</button>`:''}<button type="button" class="danger" data-archive-delete="${esc(x.id)}">حذف پرونده</button></div></article>`;
+ }).join('')+'</div>'+`<div class="muted manager-archive-count">${rows.length.toLocaleString('fa-IR')} پرونده · ${folderNo===9?'مرتب‌سازی از قدیمی به جدید':''}</div>`;
  host.querySelectorAll('[data-archive-photos]').forEach(async el=>{el.innerHTML=await managerArchivePhotoMarkup(el.dataset.archivePhotos);});
 }
 
 $('#managerArchiveSearch')?.addEventListener('input',()=>{managerArchivePage=1;renderManagerArchiveList();});
 function normalizePhone(value){return latinDigits(String(value||'')).replace(/\D/g,'').replace(/^0098/,'0').replace(/^98/,'0');}
-$('#managerGlobalPhoneSearch')?.addEventListener('input',async e=>{if(!admin())return;const raw=e.target.value.trim(),needle=normalizePhone(raw),host=$('#managerGlobalResults');if(raw.length<3){host.innerHTML='';return;}let data;try{data=await fetchAllManagerArchiveRows();}catch(error){host.innerHTML=`<p class="error-text">${esc(faErr(error))}</p>`;return;}const matches=(data||[]).filter(x=>{const d=x.data||{};if(needle.length>=3)return [d.phone1,d.phone2].some(p=>normalizePhone(p).includes(needle));return JSON.stringify([x.title,d,x.details]).toLocaleLowerCase('fa').includes(raw.toLocaleLowerCase('fa'));});host.innerHTML=matches.map(x=>{const d=x.data||{};const phones=[d.phone1,d.phone2].filter(Boolean).map(n=>tel(n)).join(' · ');return `<article class="manager-archive-record"><b>${esc(x.title||d.name||d.owner||'پرونده')}</b><small>زونکن شماره ${x.folder_no}</small>${phones?`<div class="archive-phones">${phones}</div>`:''}<div class="row-actions"><button type="button" data-global-archive-edit="${x.id}">بازکردن پرونده</button></div></article>`;}).join('')||'<p class="muted">پرونده‌ای با این شماره یا مشخصات پیدا نشد.</p>';host.querySelectorAll('[data-global-archive-edit]').forEach(btn=>btn.addEventListener('click',()=>{const x=matches.find(r=>r.id===btn.dataset.globalArchiveEdit);if(!x)return;$('#managerArchiveFolder').value=String(x.folder_no);$('#managerArchiveTitle').textContent=`زونکن ${x.folder_no}`;buildManagerArchiveForm(x.folder_no);clearManagerArchiveForm();const f=$('#managerArchiveForm'),d=x.data||{};Object.entries(d).forEach(([k,val])=>{if(f.elements[k]){const field=(MANAGER_FOLDER_FIELDS[x.folder_no]||[]).find(z=>z[0]===k);f.elements[k].value=field?.[2]==='date'&&val?isoToJalali(val):field?.[2]==='number'?formatSlashNumber(val):val;}});f.elements.archive_id.value=x.id;$('#managerArchiveFormPage').classList.remove('hidden');$('#managerArchiveListPage').classList.add('hidden');}));});
-$('#managerArchiveCancel')?.addEventListener('click',()=>{clearManagerArchiveForm();$('#managerArchiveFormPage')?.classList.add('hidden');$('#managerArchiveListPage')?.classList.remove('hidden');});
-$('#managerArchiveAdd')?.addEventListener('click',()=>{$('#managerArchiveFormPage')?.classList.remove('hidden');$('#managerArchiveListPage')?.classList.add('hidden');clearManagerArchiveForm();});
-$('#managerArchiveBack')?.addEventListener('click',()=>{$('#managerArchiveFormPage')?.classList.add('hidden');$('#managerArchiveListPage')?.classList.remove('hidden');});
+$('#managerGlobalPhoneSearch')?.addEventListener('input',async e=>{if(!admin())return;const raw=e.target.value.trim(),needle=normalizePhone(raw),host=$('#managerGlobalResults');if(raw.length<3){host.innerHTML='';return;}let data;try{data=await fetchAllManagerArchiveRows();}catch(error){host.innerHTML=`<p class="error-text">${esc(faErr(error))}</p>`;return;}const matches=(data||[]).filter(x=>{const d=x.data||{};if(needle.length>=3)return [d.phone1,d.phone2].some(p=>normalizePhone(p).includes(needle));return JSON.stringify([x.title,d,x.details]).toLocaleLowerCase('fa').includes(raw.toLocaleLowerCase('fa'));});host.innerHTML=matches.map(x=>{const d=x.data||{};const phones=[d.phone1,d.phone2].filter(Boolean).map(n=>tel(n)).join(' · ');return `<article class="manager-archive-record"><b>${esc(x.title||d.name||d.owner||'پرونده')}</b><small>زونکن شماره ${x.folder_no}</small>${phones?`<div class="archive-phones">${phones}</div>`:''}<div class="row-actions"><button type="button" data-global-archive-edit="${x.id}">بازکردن پرونده</button></div></article>`;}).join('')||'<p class="muted">پرونده‌ای با این شماره یا مشخصات پیدا نشد.</p>';host.querySelectorAll('[data-global-archive-edit]').forEach(btn=>btn.addEventListener('click',()=>{const x=matches.find(r=>r.id===btn.dataset.globalArchiveEdit);if(!x)return;$('#managerArchiveFolder').value=String(x.folder_no);$('#managerArchiveTitle').textContent=`زونکن ${x.folder_no}`;buildManagerArchiveForm(x.folder_no);clearManagerArchiveForm();const f=$('#managerArchiveForm'),d=x.data||{};Object.entries(d).forEach(([k,val])=>{if(f.elements[k]){const field=(MANAGER_FOLDER_FIELDS[x.folder_no]||[]).find(z=>z[0]===k);f.elements[k].value=field?.[2]==='date'&&val?isoToJalali(val):field?.[2]==='number'?formatSlashNumber(val):val;}});f.elements.archive_id.value=x.id;$('#managerArchiveFormPage').classList.remove('hidden');}));});
+$('#managerArchiveCancel')?.addEventListener('click',()=>{clearManagerArchiveForm();});
+$('#managerArchiveAdd')?.addEventListener('click',()=>{clearManagerArchiveForm();$('#managerArchiveFormPage')?.classList.remove('hidden');});
+$('#managerArchiveBack')?.addEventListener('click',()=>{clearManagerArchiveForm();});
 $('#managerArchiveForm')?.addEventListener('submit',async e=>{
  e.preventDefault();if(!admin())return bad('فقط مدیر مجاز است.');const f=e.currentTarget,folderNo=Number($('#managerArchiveFolder').value);
  const data={};try{(MANAGER_FOLDER_FIELDS[folderNo]||[]).forEach(([k,,t])=>{if(f.elements[k]){const raw=f.elements[k].value.trim();if(t==='date'&&raw)data[k]=jalaliToIso(raw);else if(t==='number'&&raw)data[k]=parseLocalNumber(raw);else data[k]=raw;}});}catch(err){return bad(err.message);}data.notes=f.elements.notes.value.trim();
@@ -1052,13 +1057,20 @@ $('#managerArchiveForm')?.addEventListener('submit',async e=>{
  const id=f.elements.archive_id.value;let result,archiveId=id;
  if(id)result=await sb.from('manager_archive_items').update({title,details:data.notes||null,data}).eq('id',id);
  else {result=await sb.from('manager_archive_items').insert(payload).select('id').single();archiveId=result.data?.id;}
- if(result.error)return bad(faErr(result.error));try{await uploadManagerArchivePhotos(archiveId,f.elements.archive_photos?.files);}catch(err){return bad('پرونده ذخیره شد اما بارگذاری عکس کامل نشد: '+faErr(err));}clearManagerArchiveForm();$('#managerArchiveFormPage')?.classList.add('hidden');$('#managerArchiveListPage')?.classList.remove('hidden');ok(id?'پرونده ویرایش شد.':'پرونده ثبت شد.');await loadManagerArchive(folderNo);
+ if(result.error)return bad(faErr(result.error));try{await uploadManagerArchivePhotos(archiveId,f.elements.archive_photos?.files);}catch(err){return bad('پرونده ذخیره شد اما بارگذاری عکس کامل نشد: '+faErr(err));}clearManagerArchiveForm();ok(id?'پرونده ویرایش شد.':'پرونده ثبت شد.');await loadManagerArchive(folderNo);
 });
+
+let rentLongPressTimer=null, rentLongPressTriggered=false;
+$('#managerArchiveList')?.addEventListener('pointerdown',e=>{const card=e.target.closest('[data-archive-rent-card="1"]');if(!card||e.target.closest('button,a,input'))return;rentLongPressTriggered=false;clearTimeout(rentLongPressTimer);rentLongPressTimer=setTimeout(()=>{rentLongPressTriggered=true;const id=card.dataset.archiveCard;card.classList.add('rent-press-ready');card.querySelector('[data-rent-archive]')?.classList.remove('hidden');toast('برای انتقال به بایگانی، دکمه «انتقال به بایگانی» را بزنید.');},650);});
+['pointerup','pointercancel','pointerleave'].forEach(ev=>$('#managerArchiveList')?.addEventListener(ev,()=>clearTimeout(rentLongPressTimer)));
+$('#managerArchiveList')?.addEventListener('click',e=>{const b=e.target.closest('[data-rent-archive]');if(!b)return;openRentArchiveDialog(b.dataset.rentArchive);});
+function openRentArchiveDialog(id){const x=managerArchiveCache.get(String(id));if(!x)return;let modal=$('#rentArchiveDateModal');if(!modal){modal=document.createElement('div');modal.id='rentArchiveDateModal';modal.className='modal';modal.innerHTML='<div class="modal-card"><h3>انتقال فایل به بایگانی</h3><label>تاریخ بایگانی<input id="rentArchiveDate" data-jalali-date readonly placeholder="انتخاب تاریخ شمسی"></label><div class="row-actions"><button type="button" id="rentArchiveConfirm" class="primary">تأیید انتقال</button><button type="button" id="rentArchiveCancel" class="secondary">انصراف</button></div></div>';document.body.appendChild(modal);modal.addEventListener('click',async ev=>{if(ev.target.id==='rentArchiveCancel'||ev.target===modal){modal.classList.add('hidden');return;}if(ev.target.id==='rentArchiveConfirm'){const input=$('#rentArchiveDate');if(!input.value)return bad('تاریخ بایگانی را انتخاب کنید.');let iso;try{iso=jalaliToIso(latinDigits(input.value));}catch(err){return bad('تاریخ انتخاب‌شده معتبر نیست.');}const row=managerArchiveCache.get(String(modal.dataset.archiveId));if(!row)return;const data={...(row.data||{}),archive_date:iso};const {error}=await sb.from('manager_archive_items').update({folder_no:9,data,details:row.details||null}).eq('id',row.id);if(error)return bad(faErr(error));modal.classList.add('hidden');ok('فایل به پوشه بایگانی منتقل شد.');await loadManagerArchive(7);}});}
+modal.dataset.archiveId=id;$('#rentArchiveDate').value=jalaliToday();modal.classList.remove('hidden');}
+
 $('#managerArchiveList')?.addEventListener('click',async e=>{
  const card=e.target.closest('[data-archive-card]');
  if(card&&!e.target.closest('button,a,input')&&!e.target.closest('[data-archive-page]')){const detail=card.querySelector('.manager-archive-full-details');if(detail){detail.classList.toggle('hidden');card.setAttribute('aria-expanded',String(!detail.classList.contains('hidden')));}return;}
- const pageButton=e.target.closest('[data-archive-page]');if(pageButton){managerArchivePage+=pageButton.dataset.archivePage==='next'?1:-1;renderManagerArchiveList();return;}
- const edit=e.target.closest('[data-archive-edit]');if(edit){const x=managerArchiveCache.get(String(edit.dataset.archiveEdit));if(!x)return;const f=$('#managerArchiveForm'),d=x.data||{};clearManagerArchiveForm();Object.entries(d).forEach(([k,val])=>{if(f.elements[k]){const field=(MANAGER_FOLDER_FIELDS[Number($('#managerArchiveFolder').value)]||[]).find(z=>z[0]===k);f.elements[k].value=field?.[2]==='date'&&val?isoToJalali(val):field?.[2]==='number'?formatSlashNumber(val):val;}});f.elements.archive_id.value=x.id;const b=f.querySelector('button[type="submit"]');if(b)b.textContent='ذخیره تغییرات';$('#managerArchiveFormPage')?.classList.remove('hidden');$('#managerArchiveListPage')?.classList.add('hidden');f.scrollIntoView({behavior:'smooth',block:'start'});return;}
+ const edit=e.target.closest('[data-archive-edit]');if(edit){const x=managerArchiveCache.get(String(edit.dataset.archiveEdit));if(!x)return;const f=$('#managerArchiveForm'),d=x.data||{};clearManagerArchiveForm();Object.entries(d).forEach(([k,val])=>{if(f.elements[k]){const field=(MANAGER_FOLDER_FIELDS[Number($('#managerArchiveFolder').value)]||[]).find(z=>z[0]===k);f.elements[k].value=field?.[2]==='date'&&val?isoToJalali(val):field?.[2]==='number'?formatSlashNumber(val):val;}});f.elements.archive_id.value=x.id;const b=f.querySelector('button[type="submit"]');if(b)b.textContent='ذخیره تغییرات';$('#managerArchiveFormPage')?.classList.remove('hidden');f.scrollIntoView({behavior:'smooth',block:'start'});return;}
  const del=e.target.closest('[data-archive-delete]');if(!del||!confirm('این پرونده حذف شود؟'))return;const folder=Number($('#managerArchiveFolder').value);const {error}=await sb.from('manager_archive_items').delete().eq('id',del.dataset.archiveDelete);if(error)return bad(faErr(error));await loadManagerArchive(folder);ok('پرونده حذف شد.');
 });
 
