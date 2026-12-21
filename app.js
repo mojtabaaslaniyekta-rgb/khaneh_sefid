@@ -778,7 +778,7 @@ async function loadUsers() {
 function renderUsers() {
   const qs = ($("#userSearch")?.value || "").trim().toLowerCase();
   const roleFilter = $("#roleFilter")?.value || "";
-  const statusFilter = $("#userStatusFilter")?.value || "active";
+  const statusFilter = $("#userStatusFilter")?.value || "all";
   const filtered = allUsers.filter(u =>
     (!qs || (u.full_name || "").toLowerCase().includes(qs) || (u.phone||"").includes(qs)) &&
     (!roleFilter || u.role === roleFilter) &&
@@ -960,6 +960,7 @@ const MANAGER_ARCHIVE_CARD_RENDER_VERSION = '2026-12-20-compact-cards-v3';
 const managerArchiveCache = new Map();
 let managerArchivePage = 1;
 const MANAGER_ARCHIVE_PAGE_SIZE = 6;
+let managerArchiveSortAscending = true;
 async function fetchAllManagerArchiveRows(){let rows=[],from=0;while(true){const {data,error}=await sb.from('manager_archive_items').select('id,folder_no,title,reference_no,details,data,created_at').order('created_at',{ascending:false}).range(from,from+999);if(error)throw error;rows=rows.concat(data||[]);if(!data||data.length<1000)break;from+=1000;}return rows;}
 async function uploadManagerArchivePhotos(archiveId,fileList){const files=Array.from(fileList||[]);if(files.length&&!archiveId)throw new Error('شناسه پرونده برای ذخیره عکس موجود نیست.');if(files.length>4)throw new Error('حداکثر چهار عکس برای هر پرونده مجاز است.');if(files.length){const count=await sb.from('manager_archive_photos').select('id',{count:'exact',head:true}).eq('archive_item_id',archiveId);if(count.error)throw count.error;if((count.count||0)+files.length>4)throw new Error('این پرونده چهار عکس دارد و امکان افزودن عکس بیشتر نیست.');}for(let i=0;i<files.length;i++){const f=files[i];if(!f.type.startsWith('image/'))throw new Error('فقط فایل تصویری قابل قبول است.');if(f.size>8*1024*1024)throw new Error('حجم هر عکس باید کمتر از ۸ مگابایت باشد.');const ext=(f.name.split('.').pop()||'jpg').replace(/[^a-z0-9]/gi,'').toLowerCase()||'jpg';const path=`manager-archive/${user.id}/${archiveId}/${Date.now()}-${i}.${ext}`;const up=await sb.storage.from(PHOTO_BUCKET).upload(path,f,{upsert:false,contentType:f.type});if(up.error)throw up.error;const ins=await sb.from('manager_archive_photos').insert({archive_item_id:archiveId,uploaded_by:user.id,storage_path:path,photo_order:i+1});if(ins.error)throw ins.error;}}
 async function managerArchivePhotoMarkup(id){const {data,error}=await sb.from('manager_archive_photos').select('storage_path,photo_order').eq('archive_item_id',id).order('photo_order');if(error||!data?.length)return '';const urls=await Promise.all(data.map(x=>signedPhoto(x.storage_path)));return `<div class="property-photos">${urls.filter(Boolean).map((u,i)=>`<a href="${u}" target="_blank" rel="noopener"><img src="${u}" alt="تصویر پرونده ${i+1}" loading="lazy"></a>`).join('')}</div>`;}
@@ -998,6 +999,7 @@ document.addEventListener('click', e => {
  const no=Number(b.dataset.folderNo);
  if(!Number.isInteger(no)||!MANAGER_FOLDER_FIELDS[no])return toast('شناسه زونکن معتبر نیست.');
  $('#managerArchiveFolder').value=String(no); $('#managerArchiveTitle').textContent=b.querySelector('b')?.textContent||'زونکن مدیر';
+ $('#managerArchiveSortControls')?.classList.toggle('hidden', Number(no)!==9);
  buildManagerArchiveForm(no); clearManagerArchiveForm(); panel.classList.remove('hidden');
  $('#managerArchiveFormPage')?.classList.add('hidden'); $('#managerArchiveListPage')?.classList.remove('hidden');
  const search=$('#managerArchiveSearch');if(search)search.value='';const globalSearch=$('#managerGlobalPhoneSearch');if(globalSearch)globalSearch.value='';$('#managerGlobalResults').innerHTML='';loadManagerArchive(no); return;
@@ -1012,7 +1014,7 @@ function renderManagerArchiveList(){
  const folderNo=Number($('#managerArchiveFolder')?.value);
  const q=($('#managerArchiveSearch')?.value||'').trim().toLocaleLowerCase('fa');
  const rows=[...managerArchiveCache.values()].filter(x=>JSON.stringify([x.title,x.data||{},x.details]).toLocaleLowerCase('fa').includes(q));
- if(folderNo===9)rows.sort((a,b)=>{const da=a.data?.archive_date||a.created_at?.slice(0,10)||'9999-12-31';const db=b.data?.archive_date||b.created_at?.slice(0,10)||'9999-12-31';return da.localeCompare(db);});
+ if(folderNo===9)rows.sort((a,b)=>{const da=a.data?.archive_date||a.created_at?.slice(0,10)||'9999-12-31';const db=b.data?.archive_date||b.created_at?.slice(0,10)||'9999-12-31';const cmp=da.localeCompare(db);return managerArchiveSortAscending?cmp:-cmp;});
  if(!rows.length){host.innerHTML='<p class="muted">پرونده‌ای مطابق جست‌وجو پیدا نشد.</p>';return;}
  const pageSize=MANAGER_ARCHIVE_PAGE_SIZE;
  const pageCount=Math.max(1,Math.ceil(rows.length/pageSize));
@@ -1064,11 +1066,12 @@ function renderManagerArchiveList(){
    }
   }
   const compact=folderNo===7||folderNo===9;const compactLine=[d.area?`متراژ ${val('area',d.area,'number')} متر`: '',d.bedrooms?`${val('bedrooms',d.bedrooms,'number')} خواب`:'',d.floor?`طبقه ${val('floor',d.floor,'number')}`:''].filter(Boolean).join(' · ');const moneyLine=[d.deposit?`رهن ${val('deposit',d.deposit,'number')} تومان`:'',d.rent?`اجاره ${val('rent',d.rent,'number')} تومان`:''].filter(Boolean).join(' · ');const locationLine=[d.address,d.tower].filter(Boolean).join(' / ');const archiveLine=d.archive_date?`تاریخ بایگانی: ${val('archive_date',d.archive_date,'date')}`:'';return `<article class="manager-archive-record ${compact?'manager-archive-compact':''}" data-archive-card="${esc(x.id)}" data-archive-rent-card="${folderNo===7?'1':'0'}" tabindex="0" role="button" aria-expanded="false" title="${folderNo===7?'برای بایگانی، کارت را لمس ممتد کنید':'برای مشاهده اطلاعات کامل لمس کنید'}"><b>${esc(title)}</b>${compact?`<div class="manager-compact-line">${esc(compactLine)}</div><div class="manager-compact-line">${esc(moneyLine)}</div><div class="manager-compact-line">${esc(locationLine)}</div><div class="manager-compact-line">${esc(archiveLine)}</div>`:`${primary.length?`<div class="muted">${primary.map(esc).join(' · ')}</div>`:''}${secondary.length?`<div class="muted">${secondary.map(esc).join(' · ')}</div>`:''}`} ${phones?`<div class="muted">${phones}</div>`:''}${reminderMarkup}<div class="muted">ثبت: ${formatTimestampJalali(x.created_at)}</div><div class="manager-archive-full-details hidden"><div class="manager-archive-detail-grid">${detailItems}</div>${notesDetail}</div><div data-archive-photos="${esc(x.id)}"></div><div class="row-actions"><button type="button" data-archive-edit="${esc(x.id)}">ویرایش</button>${folderNo===7?`<button type="button" class="rent-archive-action hidden" data-rent-archive="${esc(x.id)}">انتقال به بایگانی</button>`:''}<button type="button" class="danger" data-archive-delete="${esc(x.id)}">حذف پرونده</button></div></article>`;
- }).join('')+'</div>'+`<div class="manager-archive-pagination"><span>${rows.length.toLocaleString('fa-IR')} پرونده · صفحه ${managerArchivePage.toLocaleString('fa-IR')} از ${pageCount.toLocaleString('fa-IR')} ${folderNo===9?'· مرتب‌سازی از قدیمی به جدید':''}</span><div><button type="button" data-archive-page="prev" ${managerArchivePage<=1?'disabled':''}>صفحه قبل</button><button type="button" data-archive-page="next" ${managerArchivePage>=pageCount?'disabled':''}>صفحه بعد</button></div></div>`;
+ }).join('')+'</div>'+`<div class="manager-archive-pagination"><span>${rows.length.toLocaleString('fa-IR')} پرونده · صفحه ${managerArchivePage.toLocaleString('fa-IR')} از ${pageCount.toLocaleString('fa-IR')} ${folderNo===9?(managerArchiveSortAscending?'· قدیمی به جدید':'· جدید به قدیمی'):''}</span><div><button type="button" data-archive-page="prev" ${managerArchivePage<=1?'disabled':''}>صفحه قبل</button><button type="button" data-archive-page="next" ${managerArchivePage>=pageCount?'disabled':''}>صفحه بعد</button></div></div>`;
  host.querySelectorAll('[data-archive-photos]').forEach(async el=>{el.innerHTML=await managerArchivePhotoMarkup(el.dataset.archivePhotos);});
 }
 
 $('#managerArchiveSearch')?.addEventListener('input',()=>{managerArchivePage=1;renderManagerArchiveList();});
+$('#managerArchiveSortToggle')?.addEventListener('click',()=>{managerArchiveSortAscending=!managerArchiveSortAscending;managerArchivePage=1;const b=$('#managerArchiveSortToggle');if(b)b.textContent=managerArchiveSortAscending?'مرتب‌سازی نزولی (جدید به قدیم)':'مرتب‌سازی صعودی (قدیمی به جدید)';renderManagerArchiveList();});
 function normalizePhone(value){return latinDigits(String(value||'')).replace(/\D/g,'').replace(/^0098/,'0').replace(/^98/,'0');}
 $('#managerGlobalPhoneSearch')?.addEventListener('input',async e=>{if(!admin())return;const raw=e.target.value.trim(),needle=normalizePhone(raw),host=$('#managerGlobalResults');if(raw.length<3){host.innerHTML='';return;}let data;try{data=await fetchAllManagerArchiveRows();}catch(error){host.innerHTML=`<p class="error-text">${esc(faErr(error))}</p>`;return;}const matches=(data||[]).filter(x=>{const d=x.data||{};if(needle.length>=3)return [d.phone1,d.phone2].some(p=>normalizePhone(p).includes(needle));return JSON.stringify([x.title,d,x.details]).toLocaleLowerCase('fa').includes(raw.toLocaleLowerCase('fa'));});host.innerHTML=matches.map(x=>{const d=x.data||{};const phones=[d.phone1,d.phone2].filter(Boolean).map(n=>tel(n)).join(' · ');return `<article class="manager-archive-record"><b>${esc(x.title||d.name||d.owner||'پرونده')}</b><small>زونکن شماره ${x.folder_no}</small>${phones?`<div class="archive-phones">${phones}</div>`:''}<div class="row-actions"><button type="button" data-global-archive-edit="${x.id}">بازکردن پرونده</button></div></article>`;}).join('')||'<p class="muted">پرونده‌ای با این شماره یا مشخصات پیدا نشد.</p>';host.querySelectorAll('[data-global-archive-edit]').forEach(btn=>btn.addEventListener('click',()=>{const x=matches.find(r=>r.id===btn.dataset.globalArchiveEdit);if(!x)return;$('#managerArchiveFolder').value=String(x.folder_no);$('#managerArchiveTitle').textContent=`زونکن ${x.folder_no}`;buildManagerArchiveForm(x.folder_no);clearManagerArchiveForm();const f=$('#managerArchiveForm'),d=x.data||{};Object.entries(d).forEach(([k,val])=>{if(f.elements[k]){const field=(MANAGER_FOLDER_FIELDS[x.folder_no]||[]).find(z=>z[0]===k);f.elements[k].value=field?.[2]==='date'&&val?isoToJalali(val):field?.[2]==='number'?formatSlashNumber(val):val;}});f.elements.archive_id.value=x.id;showManagerArchiveForm();}));});
 $('#managerArchiveCancel')?.addEventListener('click',closeManagerArchiveForm);
@@ -1296,6 +1299,7 @@ $('#adminCreateUserForm').onsubmit = async e => {
     if(error) return bad('ایجاد حساب انجام نشد: '+await functionErrorText(error));
     f.reset();
     ok(data?.message || 'حساب مشاور ایجاد شد و در انتظار فعال‌سازی است.');
+    const statusSelect=$('#userStatusFilter');if(statusSelect)statusSelect.value='all';
     await loadUsers();
   } catch (error) {
     bad('ایجاد حساب انجام نشد: '+(error?.message || 'خطای نامشخص'));
