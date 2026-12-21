@@ -621,3 +621,12 @@ a.tel{color:var(--primary-2); font-weight:600; text-decoration:none; border-bott
 #managerArchiveFormPage:not(.hidden){position:fixed!important;inset:0!important;z-index:10050!important;overflow-y:auto!important;background:var(--bg,#f4f7f4)!important;padding:18px!important;box-sizing:border-box!important}
 @media(max-width:850px){.category-folder-strip.manager-folders{grid-template-columns:repeat(3,minmax(0,1fr))!important}#clientList,#fileList{grid-template-columns:repeat(2,minmax(0,1fr))!important}#managerArchiveList .manager-archive-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
 @media(max-width:620px){.category-folder-strip.manager-folders{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;padding:10px!important}.category-folder-strip .folder-3d{min-height:94px;padding:11px 9px 10px 13px}#clientList,#fileList{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}#clientList>article,#fileList>article{padding:9px!important;font-size:12px}#managerArchiveList .manager-archive-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}#managerArchiveList .manager-archive-record{padding:8px!important}#managerArchiveList .manager-archive-record .row-actions button{padding:5px 6px!important;font-size:10px!important}}
+
+
+/* اصلاحات نهایی: تقویم روی مودال، کارت‌های تک‌ستونه و مرتب‌سازی بایگانی */
+#jalaliDatePicker{z-index:11060!important}
+#fileList{display:grid!important;grid-template-columns:minmax(0,1fr)!important}
+#fileList>article{width:100%;box-sizing:border-box}
+#managerArchiveList .manager-archive-card-grid{display:grid!important;grid-template-columns:minmax(0,1fr)!important}
+#managerArchiveSortControls{align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0}
+#managerArchiveSortControls.hidden{display:none!important}
