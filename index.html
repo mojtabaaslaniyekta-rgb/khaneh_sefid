@@ -129,6 +129,7 @@
       </form>
 
       <h3>مشتریان</h3>
+      <div id="clientCategoryFolders" class="category-folder-strip" data-category-kind="clients"></div>
       <div class="form filter-form">
         <label style="margin:0">جستجو (نام / شماره)<input id="clientSearch"></label>
         <label style="margin:0">گروه معامله<select id="clientDealFilter"><option value="">همه</option><option>رهن و اجاره</option><option>خرید و فروش</option><option>اداری تجاری</option><option>پیش‌فروش</option></select></label>
@@ -154,6 +155,7 @@
       </form>
 
       <h3>جستجو و فیلتر</h3>
+      <div id="fileCategoryFolders" class="category-folder-strip" data-category-kind="files"></div>
       <div class="form filter-form">
         <label style="margin:0">جستجو<input id="fileSearch"></label>
         <label style="margin:0">دسته‌بندی<select id="fileCategoryFilter"><option value="">همه</option><option>آپارتمان</option><option>ویلا</option><option>کلنگی</option><option>زمین</option><option>مغازه</option><option>اداری</option><option>سایر</option></select></label>
@@ -202,7 +204,7 @@
         <button type="button" class="folder-3d folder-shop" data-folder-view="archive" data-folder-no="5"><span>▧</span><b>۵. فروش مغازه</b><small>مغازه و واحدهای تجاری</small></button>
         <button type="button" class="folder-3d folder-old" data-folder-view="archive" data-folder-no="6"><span>⌂</span><b>۶. فروش کلنگی</b><small>املاک کلنگی و قابل تخریب</small></button>
         <button type="button" class="folder-3d folder-rent" data-folder-view="archive" data-folder-no="7"><span>⌂</span><b>۷. اجاره آپارتمان</b><small>واحدهای مسکونی اجاره‌ای</small></button>
-        <button type="button" class="folder-3d folder-contract" data-folder-view="archive" data-folder-no="9"><span>▣</span><b>۸. قراردادهای اجاره</b><small>بایگانی و پیگیری قراردادها</small></button>
+        <button type="button" class="folder-3d folder-contract" data-folder-view="archive" data-folder-no="9"><span>▣</span><b>۸. بایگانی اجاره</b><small>بایگانی و پیگیری قراردادها</small></button>
       </div>
       <div id="managerArchivePanel" class="admin-view hidden">
         <h3 id="managerArchiveTitle">زونکن مدیر</h3>
@@ -214,8 +216,8 @@
           <div id="managerGlobalResults" class="list"></div>
           <div id="managerArchiveList" class="list"></div>
         </div>
-        <div id="managerArchiveFormPage" class="hidden">
-          <button type="button" class="secondary" id="managerArchiveBack">بازگشت به فهرست پرونده‌ها</button>
+        <div id="managerArchiveFormPage">
+          <button type="button" class="secondary" id="managerArchiveBack">پاک کردن فرم</button>
           <form id="managerArchiveForm" class="form manager-archive-form">
             <input type="hidden" id="managerArchiveFolder" name="folder_no">
             <input type="hidden" name="archive_id">
