@@ -546,3 +546,20 @@ a.tel{color:var(--primary-2); font-weight:600; text-decoration:none; border-bott
 #managerArchiveList .manager-archive-record .row-actions{display:flex!important;gap:6px!important;flex-wrap:wrap!important;margin-top:8px!important}
 #managerArchiveList .manager-archive-record .property-photos{display:flex!important;flex-wrap:wrap!important;gap:8px!important;margin-top:7px!important}
 #managerArchiveList .manager-archive-record .property-photos a{width:72px!important;height:58px!important}
+
+
+/* اصلاح نهایی آرشیو مدیر: کارت‌های فشرده و صفحه‌بندی شش‌تایی */
+#managerArchiveList .manager-archive-card-grid{display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr))!important;gap:10px!important;align-items:stretch!important}
+#managerArchiveList .manager-archive-record{display:flex!important;flex-direction:column!important;gap:7px!important;min-width:0;width:100%!important;height:100%!important;box-sizing:border-box!important;margin:0!important;padding:11px!important;border:1px solid var(--border)!important;border-radius:12px!important;background:var(--surface)!important;box-shadow:var(--shadow)!important}
+#managerArchiveList .manager-archive-record>b{display:block!important;margin:0 0 3px!important;font-size:14px!important}
+#managerArchiveList .manager-archive-record>.muted{display:block!important;margin:0!important;font-size:12px!important;line-height:1.65!important;overflow-wrap:anywhere!important}
+#managerArchiveList .manager-archive-record .row-actions{display:flex!important;gap:6px!important;flex-wrap:wrap!important;margin-top:auto!important;padding-top:5px!important}
+#managerArchiveList .manager-archive-record .row-actions button{padding:6px 10px!important;font-size:11px!important}
+#managerArchiveList .manager-archive-record .property-photos{display:flex!important;flex-wrap:wrap!important;gap:5px!important;margin:2px 0!important}
+#managerArchiveList .manager-archive-record .property-photos img{width:58px!important;height:48px!important;object-fit:cover!important;border-radius:6px!important}
+.manager-archive-pagination{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:14px 0;padding:10px 12px;border:1px solid var(--border);border-radius:12px;background:var(--surface)}
+.manager-archive-pagination>span{font-size:12px;color:var(--muted)}
+.manager-archive-pagination>div{display:flex;gap:7px}
+.manager-archive-pagination button{padding:8px 13px;border:1px solid var(--border);border-radius:9px;background:var(--surface);color:var(--text);font:inherit}
+.manager-archive-pagination button:disabled{opacity:.4;cursor:not-allowed}
+@media(max-width:620px){#managerArchiveList .manager-archive-card-grid{grid-template-columns:1fr!important}.manager-archive-pagination{align-items:stretch}.manager-archive-pagination>div{width:100%}.manager-archive-pagination button{flex:1}}
