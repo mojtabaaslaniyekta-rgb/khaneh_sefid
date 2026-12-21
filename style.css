@@ -576,3 +576,17 @@ a.tel{color:var(--primary-2); font-weight:600; text-decoration:none; border-bott
 #managerArchiveList .manager-archive-detail-notes{margin-top:8px;padding:8px;border-radius:8px;background:rgba(127,127,127,.09)}
 #managerArchiveList .manager-archive-detail-notes p{margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;line-height:1.7}
 @media(max-width:700px){#managerArchiveList .manager-archive-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}#managerArchiveList .manager-archive-record{padding:9px!important}#managerArchiveList .manager-archive-detail-grid{grid-template-columns:1fr}}
+
+
+/* دسته‌بندی چهارگانه مشتریان و فایل‌های مشاوران */
+.category-folder-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:12px 0 16px}
+.category-folder{border:1px solid var(--border,#d8dfd9);border-radius:11px;padding:10px 5px;background:var(--card,#fff);color:inherit;font-weight:700;font-size:12px;min-width:0}
+.category-folder.active{background:#e8f1e9;border-color:#528766;color:#205d37;box-shadow:inset 0 0 0 1px #528766}
+.manager-archive-compact{padding:10px 13px!important;gap:4px!important}
+.manager-compact-line{font-size:13px;line-height:1.65;color:var(--text,#26352b);overflow-wrap:anywhere}
+.manager-archive-count{margin:12px 2px;font-size:12px}
+#rentArchiveDateModal{position:fixed;inset:0;z-index:10050;background:#0008;display:flex;align-items:center;justify-content:center;padding:18px}
+#rentArchiveDateModal.hidden{display:none}
+#rentArchiveDateModal .modal-card{width:min(100%,390px);background:var(--card,#fff);border-radius:16px;padding:18px;box-shadow:0 12px 40px #0003}
+#rentArchiveDateModal label{display:flex;flex-direction:column;gap:8px;margin:16px 0}
+@media(max-width:520px){.category-folder-strip{grid-template-columns:repeat(2,minmax(0,1fr))}.category-folder{min-height:44px}}
