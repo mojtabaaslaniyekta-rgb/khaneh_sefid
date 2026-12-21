@@ -590,3 +590,34 @@ a.tel{color:var(--primary-2); font-weight:600; text-decoration:none; border-bott
 #rentArchiveDateModal .modal-card{width:min(100%,390px);background:var(--card,#fff);border-radius:16px;padding:18px;box-shadow:0 12px 40px #0003}
 #rentArchiveDateModal label{display:flex;flex-direction:column;gap:8px;margin:16px 0}
 @media(max-width:520px){.category-folder-strip{grid-template-columns:repeat(2,minmax(0,1fr))}.category-folder{min-height:44px}}
+
+
+/* ماشین‌حساب سه‌گانه املاک */
+.office-calculator{margin:18px 0;padding:16px;border:1px solid var(--border);border-radius:16px;background:var(--card);box-shadow:var(--shadow)}
+.office-calculator>h3{margin:0 0 5px}.calc-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}.calc-card{display:flex;flex-direction:column;gap:9px;min-width:0;padding:13px;border:1px solid var(--border);border-radius:12px;background:var(--surface)}.calc-card h4{margin:0 0 3px;font-size:14px}.calc-card label{display:flex;flex-direction:column;gap:5px;font-size:12px}.calc-card input{width:100%;min-width:0;box-sizing:border-box}.calc-result{margin-top:auto;padding:10px;border-radius:9px;background:rgba(50,130,80,.11);font-size:13px;font-weight:800;line-height:1.9;overflow-wrap:anywhere}.calc-apply{width:100%}.office-calculator .muted{font-size:11px;line-height:1.7}@media(max-width:850px){.calc-grid{grid-template-columns:1fr 1fr}}@media(max-width:560px){.office-calculator{padding:10px}.calc-grid{grid-template-columns:1fr}.calc-card{padding:11px}}
+
+
+/* یکپارچه‌سازی نهایی: پوشه‌های سه‌بعدی، کارت‌های دو ستونه و شش‌تایی */
+.category-folder-strip.manager-folders{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:12px!important;padding:12px!important;margin:12px 0 16px!important;border:1px solid #d8c69a!important;border-radius:16px!important;background:linear-gradient(145deg,#fffdf7,#f3eee1)!important}
+.category-folder-strip .folder-3d{position:relative;isolation:isolate;min-width:0;min-height:105px;padding:13px 10px 12px 16px;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-end;gap:5px;text-align:right;white-space:normal;overflow:visible;border:1px solid var(--folder-edge,#c8d8cc);border-inline-start:8px solid var(--folder-spine,#4b8b6a);border-radius:7px 13px 13px 7px;background:linear-gradient(110deg,var(--folder-paper,#e8f2eb) 0%,#fff 24%,#f7faf7 100%);box-shadow:inset 3px 0 5px #fff,0 6px 0 var(--folder-shadow,#cbd9ce),0 9px 16px #183e291a;transform:rotateY(-4deg);transition:transform .18s,box-shadow .18s}
+.category-folder-strip .folder-3d:before{content:"";position:absolute;z-index:-1;top:-8px;right:12px;width:48px;height:11px;border:1px solid var(--folder-edge,#c8d8cc);border-bottom:0;border-radius:7px 7px 0 0;background:var(--folder-paper,#e8f2eb)}
+.category-folder-strip .folder-3d:after{content:"";position:absolute;inset:5px 5px 5px auto;width:4px;border-radius:4px;background:var(--folder-shadow,#d3e2d7)}
+.category-folder-strip .folder-3d>span{display:grid;place-items:center;width:30px;height:30px;margin-bottom:3px;border-radius:8px;background:var(--folder-icon,#dcece0);color:var(--folder-spine,#246246);font-size:18px}
+.category-folder-strip .folder-3d b{font-size:12px;color:#234b37}
+.category-folder-strip .folder-3d.active{outline:2px solid var(--folder-spine,#39815a);outline-offset:2px;transform:translateY(-2px)}
+.category-folder-strip .folder-apartment{--folder-paper:#eaf5ee;--folder-edge:#c8dfce;--folder-spine:#39815a;--folder-shadow:#c9ddce;--folder-icon:#dcefe2}
+.category-folder-strip .folder-rent{--folder-paper:#fff1e5;--folder-edge:#f0d2b7;--folder-spine:#d17a32;--folder-shadow:#ead0b8;--folder-icon:#fbe2ca}
+.category-folder-strip .folder-office{--folder-paper:#edf1f8;--folder-edge:#d0d9e8;--folder-spine:#657da7;--folder-shadow:#d0d9e7;--folder-icon:#e1e8f4}
+.category-folder-strip .folder-land{--folder-paper:#f4f0e5;--folder-edge:#e2d7b8;--folder-spine:#9b8045;--folder-shadow:#e0d5b9;--folder-icon:#eee5ca}
+.category-folder-strip .folder-phone{--folder-paper:#eaf2fb;--folder-edge:#c9d9eb;--folder-spine:#4778a8;--folder-shadow:#cbd9e8;--folder-icon:#dceafa}
+#clientList,#fileList{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;align-items:stretch}
+#clientList>article,#fileList>article{min-width:0;margin:0!important;padding:12px!important;overflow-wrap:anywhere}
+#clientList>p,#fileList>p{grid-column:1/-1}
+#clientList .row-actions,#fileList .row-actions{gap:5px}
+#clientList .row-actions button,#fileList .row-actions button{padding:6px 8px;font-size:11px}
+#managerArchiveList .manager-archive-card-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+#managerArchiveList .manager-archive-record{min-width:0!important;cursor:pointer}
+#managerArchiveFormPage.hidden,#managerArchiveListPage.hidden{display:none!important}
+#managerArchiveFormPage:not(.hidden){position:fixed!important;inset:0!important;z-index:10050!important;overflow-y:auto!important;background:var(--bg,#f4f7f4)!important;padding:18px!important;box-sizing:border-box!important}
+@media(max-width:850px){.category-folder-strip.manager-folders{grid-template-columns:repeat(3,minmax(0,1fr))!important}#clientList,#fileList{grid-template-columns:repeat(2,minmax(0,1fr))!important}#managerArchiveList .manager-archive-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-width:620px){.category-folder-strip.manager-folders{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;padding:10px!important}.category-folder-strip .folder-3d{min-height:94px;padding:11px 9px 10px 13px}#clientList,#fileList{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}#clientList>article,#fileList>article{padding:9px!important;font-size:12px}#managerArchiveList .manager-archive-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}#managerArchiveList .manager-archive-record{padding:8px!important}#managerArchiveList .manager-archive-record .row-actions button{padding:5px 6px!important;font-size:10px!important}}
