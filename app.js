@@ -550,7 +550,7 @@ $('#fileForm').onsubmit = async e => {
   const {data,error}=await sb.from('properties').insert({
     owner_consultant_id:user.id, title:(v(form,'category')+' · '+v(form,'area')), deal_group:v(form,'deal_group'),
     category:v(form,'category'), area:v(form,'area'), area_m2:parseLocalNumber(v(form,'area_m2'))||null,
-    price_text:v(form,'price_text'), bedrooms:parseLocalNumber(v(form,'bedrooms'))||null, floor:v(form,'floor'),
+    price_text:v(form,'price_text'), owner_phone:v(form,'owner_phone').trim()||null, bedrooms:parseLocalNumber(v(form,'bedrooms'))||null, floor:v(form,'floor'),
     visibility:'personal', description:v(form,'description')
   }).select('id').single();
   if(error) return bad(faErr(error));
@@ -575,6 +575,7 @@ async function renderFiles() {
   const html=await Promise.all(fileFiltered.map(async f=>`<article><b>${esc(f.title)}</b> <span class="badge">${esc(f.deal_group||'')}</span>
     <div class="muted">📍 ${esc(f.area)}${f.area_m2?' · '+esc(formatSlashNumber(f.area_m2))+' متر':''}${f.price_text?' · '+esc(formatNumericDisplay(f.price_text)):''}</div>
     <div class="muted">خواب: ${esc(f.bedrooms??'—')} · ثبت‌کننده: ${f.owner?.phone?tel(f.owner.phone,displayName(f.owner.full_name)):esc(displayName(f.owner?.full_name)||'—')}</div>
+    ${f.owner_phone?`<div class="muted">تلفن مالک: ${tel(f.owner_phone)}</div>`:''}
     ${await photoMarkup('agent',f.id)}
     ${(canManageFiles()||f.owner_consultant_id===user.id)?`<div class="row-actions"><button data-file-edit="${f.id}" class="ok">ویرایش</button><button data-file-del="${f.id}" class="danger">حذف</button></div>`:''}</article>`));
   host.innerHTML=html.join('');
@@ -583,9 +584,9 @@ document.addEventListener('input',e=>{if(e.target.id==='fileSearch')applyFileFil
 document.addEventListener('change',e=>{if(['fileCategoryFilter','fileDealFilter'].includes(e.target.id))applyFileFilters();});
 $('#fileSearchClear').onclick=()=>{$('#fileSearch').value='';$('#fileCategoryFilter').value='';$('#fileDealFilter').value='';applyFileFilters();};
 const editModal=$('#propertyEditModal'), editForm=$('#propertyEditForm');
-function openPropertyEdit(id){ const f=allFiles.find(x=>x.id===id); if(!f)return; if(!canManageFiles()&&f.owner_consultant_id!==user.id)return bad('فقط ثبت‌کننده فایل یا مدیر می‌تواند ویرایش کند.'); for(const k of ['id','title','deal_group','category','area','area_m2','price_text','bedrooms','floor','description']) if(editForm.elements[k]) editForm.elements[k].value=editForm.elements[k].matches('[data-group-number]')?formatSlashNumber(f[k]??''):f[k]??''; editModal.classList.remove('hidden'); }
+function openPropertyEdit(id){ const f=allFiles.find(x=>x.id===id); if(!f)return; if(!canManageFiles()&&f.owner_consultant_id!==user.id)return bad('فقط ثبت‌کننده فایل یا مدیر می‌تواند ویرایش کند.'); for(const k of ['id','title','deal_group','category','area','area_m2','price_text','owner_phone','bedrooms','floor','description']) if(editForm.elements[k]) editForm.elements[k].value=editForm.elements[k].matches('[data-group-number]')?formatSlashNumber(f[k]??''):f[k]??''; editModal.classList.remove('hidden'); }
 $('#propertyEditCancel').onclick=()=>editModal.classList.add('hidden');
-editForm.onsubmit=async e=>{e.preventDefault();const id=editForm.elements.id.value;const f=allFiles.find(x=>x.id===id);if(!f||(!canManageFiles()&&f.owner_consultant_id!==user.id))return bad('اجازه ویرایش این فایل را ندارید.');const patch={title:(v(editForm,'category')+' · '+v(editForm,'area')),deal_group:v(editForm,'deal_group'),category:v(editForm,'category'),area:v(editForm,'area'),area_m2:parseLocalNumber(v(editForm,'area_m2'))||null,price_text:v(editForm,'price_text'),bedrooms:parseLocalNumber(v(editForm,'bedrooms'))||null,floor:v(editForm,'floor'),description:v(editForm,'description')};const {error}=await sb.from('properties').update(patch).eq('id',id);if(error)return bad(faErr(error));editModal.classList.add('hidden');ok('تغییرات فایل ذخیره شد.');await files();};
+editForm.onsubmit=async e=>{e.preventDefault();const id=editForm.elements.id.value;const f=allFiles.find(x=>x.id===id);if(!f||(!canManageFiles()&&f.owner_consultant_id!==user.id))return bad('اجازه ویرایش این فایل را ندارید.');const patch={title:(v(editForm,'category')+' · '+v(editForm,'area')),deal_group:v(editForm,'deal_group'),category:v(editForm,'category'),area:v(editForm,'area'),area_m2:parseLocalNumber(v(editForm,'area_m2'))||null,price_text:v(editForm,'price_text'),owner_phone:v(editForm,'owner_phone').trim()||null,bedrooms:parseLocalNumber(v(editForm,'bedrooms'))||null,floor:v(editForm,'floor'),description:v(editForm,'description')};const {error}=await sb.from('properties').update(patch).eq('id',id);if(error)return bad(faErr(error));editModal.classList.add('hidden');ok('تغییرات فایل ذخیره شد.');await files();};
 $('#fileList').addEventListener('click',async e=>{const edit=e.target.closest('[data-file-edit]');if(edit){openPropertyEdit(edit.dataset.fileEdit);return;}const btn=e.target.closest('[data-file-del]');if(!btn||!confirm('این فایل حذف شود؟'))return;const {error}=await sb.from('properties').delete().eq('id',btn.dataset.fileDel);if(error)return bad(faErr(error));ok('فایل حذف شد.');await files();});
 
 // ============================================
