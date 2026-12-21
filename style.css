@@ -623,10 +623,35 @@ a.tel{color:var(--primary-2); font-weight:600; text-decoration:none; border-bott
 @media(max-width:620px){.category-folder-strip.manager-folders{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important;padding:10px!important}.category-folder-strip .folder-3d{min-height:94px;padding:11px 9px 10px 13px}#clientList,#fileList{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}#clientList>article,#fileList>article{padding:9px!important;font-size:12px}#managerArchiveList .manager-archive-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}#managerArchiveList .manager-archive-record{padding:8px!important}#managerArchiveList .manager-archive-record .row-actions button{padding:5px 6px!important;font-size:10px!important}}
 
 
-/* اصلاحات نهایی: تقویم روی مودال، کارت‌های تک‌ستونه و مرتب‌سازی بایگانی */
-#jalaliDatePicker{z-index:11060!important}
-#fileList{display:grid!important;grid-template-columns:minmax(0,1fr)!important}
-#fileList>article{width:100%;box-sizing:border-box}
-#managerArchiveList .manager-archive-card-grid{display:grid!important;grid-template-columns:minmax(0,1fr)!important}
-#managerArchiveSortControls{align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0}
-#managerArchiveSortControls.hidden{display:none!important}
+/* اصلاح نهایی نمایش پرونده‌ها: کارت فشرده دو ستونه و جزئیات با لمس */
+#fileList,#adminPropertyList,#managerArchiveList .manager-archive-card-grid{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important;align-items:stretch!important}
+#fileList>article,#adminPropertyList>article,#managerArchiveList .manager-archive-record{min-width:0!important;margin:0!important;padding:10px!important;border-radius:12px!important;overflow-wrap:anywhere!important;box-sizing:border-box!important}
+#fileList>article,.admin-agent-file-card,#managerArchiveList .manager-archive-record{cursor:pointer!important}
+#fileList>article>b,#adminPropertyList>article>b,#managerArchiveList .manager-archive-record>b{display:block!important;font-size:12px!important;line-height:1.55!important;margin-bottom:4px!important;overflow-wrap:anywhere!important}
+#fileList>article .muted,#adminPropertyList>article small,#managerArchiveList .manager-archive-record .manager-compact-line{font-size:10.5px!important;line-height:1.65!important;overflow-wrap:anywhere!important}
+.agent-file-full-details,.admin-agent-file-details{grid-column:1/-1;margin-top:7px;padding-top:7px;border-top:1px solid var(--border);font-size:11px;line-height:1.7}
+.agent-file-full-details .row-actions,.admin-agent-file-details .row-actions{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
+.agent-file-full-details .row-actions button,.admin-agent-file-details .row-actions button{padding:5px 7px;font-size:10px}
+.agent-file-full-details .property-photos,.admin-agent-file-details .property-photos{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0}
+.agent-file-full-details .property-photos img,.admin-agent-file-details .property-photos img{width:58px;height:48px;object-fit:cover;border-radius:6px}
+.file-open-hint{display:block;margin-top:5px;font-size:9px!important;color:var(--muted);text-align:left}
+.file-description{white-space:pre-wrap;overflow-wrap:anywhere;margin:5px 0}
+#managerArchiveList .manager-archive-record .manager-archive-full-details{margin-top:7px;padding-top:7px;border-top:1px solid var(--border)}
+#managerArchiveList .manager-archive-record .row-actions{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
+#managerArchiveList .manager-archive-record .row-actions button{padding:5px 6px!important;font-size:9px!important;white-space:normal}
+#managerArchiveList .manager-archive-record .property-photos img{width:52px!important;height:44px!important;object-fit:cover!important}
+.manager-archive-count{font-size:11px;color:var(--muted);padding:8px 2px}
+.manager-sort-button{margin:4px 0 10px;padding:7px 10px;font-size:11px}
+.calculator-toggle{width:100%;margin:0 0 8px;padding:10px;font-weight:700}
+#agentCalculatorPanel .office-calculator{margin:8px 0 14px}
+#agentCalculatorPanel .calc-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.notification-target{outline:2px solid #d5a12b!important;box-shadow:0 0 0 4px #d5a12b22!important}
+#notifPanel [data-notif]{cursor:pointer}
+@media(max-width:850px){#fileList,#adminPropertyList,#managerArchiveList .manager-archive-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+@media(max-width:620px){#fileList,#adminPropertyList,#managerArchiveList .manager-archive-card-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important}#fileList>article,#adminPropertyList>article,#managerArchiveList .manager-archive-record{padding:8px!important}#fileList>article>b,#adminPropertyList>article>b,#managerArchiveList .manager-archive-record>b{font-size:11px!important}#agentCalculatorPanel .calc-grid{grid-template-columns:1fr!important}}
+
+/* تقویم انتخاب تاریخ باید بالاتر از فرم و پنجره انتقال نمایش داده شود. */
+#rentArchiveDateModal{z-index:10060!important}
+#jalaliDatePicker.jalali-picker{z-index:10070!important}
+
+#notifPanel .notif-delete-btn{display:block;margin:6px 0 2px auto;padding:4px 8px;border:1px solid var(--border);border-radius:7px;background:transparent;color:var(--muted);font:inherit;font-size:10px}
