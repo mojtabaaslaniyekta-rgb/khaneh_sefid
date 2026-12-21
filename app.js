@@ -99,8 +99,8 @@ let officeBankData = {
   mellat:{bank_name:'ملت',card_number:'6104337182777944',iban:'IR040120010000001782591078'}
 };
 function renderOfficeBankDetails(){
-  const ids={blue:['bankBlueCard','bankBlueIban'],melli:['bankMelliCard','bankMelliIban'],mellat:['bankMellatCard','bankMellatIban']};
-  Object.entries(ids).forEach(([key,[cardId,ibanId]])=>{const d=officeBankData[key]||{};const c=document.getElementById(cardId),i=document.getElementById(ibanId);if(c)c.textContent=d.card_number?formatCard(d.card_number):'شماره کارت ثبت نشده';if(i)i.textContent=d.iban?formatIban(d.iban):'شماره شبا ثبت نشده';});
+  const ids={blue:['bankBlueCard','bankBlueIban','bankBlueName'],melli:['bankMelliCard','bankMelliIban','bankMelliName'],mellat:['bankMellatCard','bankMellatIban','bankMellatName']};
+  Object.entries(ids).forEach(([key,[cardId,ibanId,nameId]])=>{const d=officeBankData[key]||{};const c=document.getElementById(cardId),i=document.getElementById(ibanId),n=document.getElementById(nameId);if(c)c.textContent=d.card_number?formatCard(d.card_number):'شماره کارت ثبت نشده';if(i)i.textContent=d.iban?formatIban(d.iban):'شماره شبا ثبت نشده';if(n)n.textContent=d.bank_name||'نام بانک';});
   const editBtn=$('#editOfficeBanks'); if(editBtn)editBtn.classList.toggle('hidden',!admin());
   const section=$('#officeBankAccounts');
   if(section&&!section.dataset.copyReady){section.dataset.copyReady='1';section.addEventListener('click',e=>{const btn=e.target.closest('[data-copy-bank]');if(!btn)return;const [bank,kind]=btn.dataset.copyBank.split('-');copyBankValue(officeBankData[bank]?.[kind==='card'?'card_number':'iban']);});}
@@ -112,15 +112,15 @@ async function loadOfficeBankDetails(){
   (data||[]).forEach(row=>{if(officeBankData[row.bank_code])officeBankData[row.bank_code]={bank_name:row.bank_name,card_number:row.card_number||'',iban:row.iban||''};});
   renderOfficeBankDetails();
 }
-function openOfficeBankEditor(){const f=$('#officeBankEditForm');if(!f)return;Object.entries(officeBankData).forEach(([k,d])=>{f.elements[k+'_card'].value=d.card_number||'';f.elements[k+'_iban'].value=d.iban||'';});f.classList.remove('hidden');}
+function openOfficeBankEditor(){const f=$('#officeBankEditForm');if(!f)return;Object.entries(officeBankData).forEach(([k,d])=>{f.elements[k+'_bank_name'].value=d.bank_name||'';f.elements[k+'_card'].value=d.card_number||'';f.elements[k+'_iban'].value=d.iban||'';});f.classList.remove('hidden');}
 $('#editOfficeBanks')?.addEventListener('click',()=>{if(!admin())return bad('فقط مدیر اصلی اجازه ویرایش دارد.');openOfficeBankEditor();});
 $('#cancelOfficeBankEdit')?.addEventListener('click',()=>$('#officeBankEditForm')?.classList.add('hidden'));
 $('#officeBankEditForm')?.addEventListener('submit',async e=>{
   e.preventDefault();if(!admin())return bad('فقط مدیر اصلی اجازه ویرایش دارد.');const f=e.currentTarget;
-  const rows=['blue','melli','mellat'].map(k=>({bank_code:k,bank_name:officeBankData[k].bank_name,card_number:latinDigits(f.elements[k+'_card'].value).replace(/\D/g,'')||null,iban:f.elements[k+'_iban'].value.toUpperCase().replace(/[^A-Z0-9]/g,'')||null,updated_by:user.id,updated_at:new Date().toISOString()}));
-  for(const r of rows){if(r.card_number&&r.card_number.length!==16)return bad('شماره کارت هر بانک باید ۱۶ رقم باشد.');if(r.iban&&(!/^IR[0-9]{24}$/.test(r.iban)))return bad('شماره شبا باید با IR و ۲۴ رقم وارد شود.');}
+  const rows=['blue','melli','mellat'].map(k=>({bank_code:k,bank_name:String(f.elements[k+'_bank_name'].value||'').trim(),card_number:latinDigits(f.elements[k+'_card'].value).replace(/\D/g,'')||null,iban:f.elements[k+'_iban'].value.toUpperCase().replace(/[^A-Z0-9]/g,'')||null,updated_by:user.id,updated_at:new Date().toISOString()}));
+  for(const r of rows){if(!r.bank_name)return bad('نام هر سه بانک باید وارد شود.');if(r.card_number&&r.card_number.length!==16)return bad('شماره کارت هر بانک باید ۱۶ رقم باشد.');if(r.iban&&(!/^IR[0-9]{24}$/.test(r.iban)))return bad('شماره شبا باید با IR و ۲۴ رقم وارد شود.');}
   const {error}=await sb.from('office_bank_accounts').upsert(rows,{onConflict:'bank_code'});if(error)return bad(faErr(error));
-  rows.forEach(r=>officeBankData[r.bank_code]={bank_name:r.bank_name,card_number:r.card_number||'',iban:r.iban||''});renderOfficeBankDetails();f.classList.add('hidden');ok('اطلاعات بانکی برای همه کاربران ذخیره شد.');
+  rows.forEach(r=>officeBankData[r.bank_code]={bank_name:r.bank_name,card_number:r.card_number||'',iban:r.iban||''});renderOfficeBankDetails();f.classList.add('hidden');ok('نام بانک‌ها، شماره کارت و شبا برای همه کاربران ذخیره شد.');
 });
 
 
