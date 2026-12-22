@@ -655,3 +655,17 @@ a.tel{color:var(--primary-2); font-weight:600; text-decoration:none; border-bott
 #jalaliDatePicker.jalali-picker{z-index:10070!important}
 
 #notifPanel .notif-delete-btn{display:block;margin:6px 0 2px auto;padding:4px 8px;border:1px solid var(--border);border-radius:7px;background:transparent;color:var(--muted);font:inherit;font-size:10px}
+
+
+/* ماشین‌حساب ساده */
+.simple-calculator-wrap{margin:0 0 12px}
+.simple-calculator-toggle{width:100%;font-weight:800;padding:11px}
+.simple-calculator-panel{max-width:360px;margin:9px auto 14px;padding:12px;border:1px solid var(--border);border-radius:16px;background:var(--card,#fff);box-shadow:0 8px 24px #00000012}
+.simple-calculator-panel.hidden{display:none!important}
+.simple-calc-display{min-height:58px;padding:12px 10px;margin-bottom:9px;border-radius:10px;background:var(--input-bg,#f1f4f2);color:var(--text);font-size:27px;font-weight:800;text-align:left;direction:ltr;display:flex;align-items:center;justify-content:flex-end;overflow:hidden;overflow-wrap:anywhere}
+.simple-calc-keys{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.simple-calc-keys button{min-height:48px;border:1px solid var(--border);border-radius:10px;background:var(--surface,#f7f8f7);color:var(--text);font-size:19px;font-weight:700}
+.simple-calc-keys button:active{transform:scale(.97)}
+.simple-calc-keys .calc-equals{grid-row:span 2;background:var(--primary,#176b4a);color:white}
+.simple-calc-keys .calc-clear{color:#b42318}
+.price-per-meter{display:block;margin-top:5px;color:var(--primary,#176b4a);font-size:11px;font-weight:700}
