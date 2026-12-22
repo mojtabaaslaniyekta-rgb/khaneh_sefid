@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0f2e26">
 <title>املاک خانه سفید</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=20261222-1">
+<link rel="stylesheet" href="style.css?v=20261222-2">
 </head>
 <body>
 
@@ -156,7 +156,7 @@
       <button type="button" id="agentCalculatorToggle" class="secondary calculator-toggle" aria-expanded="false">ماشین‌حساب سه‌منظوره املاک</button>
       <div id="agentCalculatorPanel" class="hidden"><section class="office-calculator" data-calculator="file">
   <h3>ماشین‌حساب املاک</h3>
-  <p class="muted">محاسبات زیر تخمینی‌اند؛ ضریب تبدیل و درصدهای تعدیل قابل تغییر هستند.</p>
+  <p class="muted">۱) قیمت هر متر = قیمت کل ÷ متراژ. ۲) تبدیل رهن/اجاره با ضریب اجاره هر یک میلیون رهن. ۳) برآورد قیمت با تعدیل سن بنا، طبقه و امکانات. نتایج با تغییر ورودی‌ها خودکار محاسبه می‌شوند؛ برآوردها قطعی نیستند.</p>
   <div class="calc-grid">
     <article class="calc-card"><h4>۱. محاسبه قیمت هر متر</h4><label>قیمت کل ملک (تومان)<input data-calc="total" data-group-number inputmode="numeric" placeholder="مثلاً ۱۲/۰۰۰/۰۰۰/۰۰۰"></label><label>متراژ (مترمربع)<input data-calc="area" data-group-number inputmode="numeric" placeholder="مثلاً ۱۲۰"></label><div class="calc-result" data-result="rate">قیمت هر متر: —</div></article>
     <article class="calc-card"><h4>۲. تبدیل رهن و اجاره</h4><label>مبلغ رهن (تومان)<input data-calc="deposit" data-group-number inputmode="numeric" placeholder="مثلاً ۱/۰۰۰/۰۰۰/۰۰۰"></label><label>اجاره ماهانه (تومان)<input data-calc="rent" data-group-number inputmode="numeric" placeholder="مثلاً ۲۰/۰۰۰/۰۰۰"></label><label>اجاره ماهانه هر یک میلیون رهن (تومان)<input data-calc="factor" data-group-number inputmode="numeric" value="۳۰/۰۰۰"></label><div class="calc-result" data-result="rent">معادل رهن کامل و اجاره معادل: —</div></article>
@@ -257,11 +257,11 @@
       <button type="button" id="managerCalculatorToggle" class="secondary calculator-toggle" aria-expanded="false">ماشین‌حساب سه‌منظوره مدیریت</button>
       <div id="managerCalculatorPanel" class="hidden"><section class="office-calculator" data-calculator="office">
   <h3>ماشین‌حساب املاک</h3>
-  <p class="muted">محاسبات زیر تخمینی‌اند؛ ضریب تبدیل و درصدهای تعدیل قابل تغییر هستند.</p>
+  <p class="muted">۱) قیمت هر متر = قیمت کل ÷ متراژ. ۲) تبدیل رهن/اجاره با ضریب اجاره هر یک میلیون رهن. ۳) برآورد قیمت با تعدیل سن بنا، طبقه و امکانات. نتایج با تغییر ورودی‌ها خودکار محاسبه می‌شوند؛ برآوردها قطعی نیستند.</p>
   <div class="calc-grid">
     <article class="calc-card"><h4>۱. محاسبه قیمت هر متر</h4><label>قیمت کل ملک (تومان)<input data-calc="total" data-group-number inputmode="numeric" placeholder="مثلاً ۱۲/۰۰۰/۰۰۰/۰۰۰"></label><label>متراژ (مترمربع)<input data-calc="area" data-group-number inputmode="numeric" placeholder="مثلاً ۱۲۰"></label><div class="calc-result" data-result="rate">قیمت هر متر: —</div></article>
     <article class="calc-card"><h4>۲. تبدیل رهن و اجاره</h4><label>مبلغ رهن (تومان)<input data-calc="deposit" data-group-number inputmode="numeric" placeholder="مثلاً ۱/۰۰۰/۰۰۰/۰۰۰"></label><label>اجاره ماهانه (تومان)<input data-calc="rent" data-group-number inputmode="numeric" placeholder="مثلاً ۲۰/۰۰۰/۰۰۰"></label><label>اجاره ماهانه هر یک میلیون رهن (تومان)<input data-calc="factor" data-group-number inputmode="numeric" value="۳۰/۰۰۰"></label><div class="calc-result" data-result="rent">معادل رهن کامل و اجاره معادل: —</div></article>
-    <article class="calc-card"><h4>۳. برآورد قیمت واحد</h4><label>قیمت هر متر واحد نوساز (تومان)<input data-calc="base" data-group-number inputmode="numeric" placeholder="قیمت پایه منطقه/برج"></label><label>متراژ واحد (مترمربع)<input data-calc="unitarea" data-group-number inputmode="numeric"></label><label>سن بنا (سال)<input data-calc="age" data-group-number inputmode="numeric" value="۰"></label><label>افت سالانه سن بنا (درصد)<input data-calc="depreciation" data-group-number inputmode="decimal" value="1.5"></label><label>تعدیل طبقه (درصد؛ مثبت یا منفی)<input data-calc="flooradj" inputmode="decimal" value="۰"></label><label>تعدیل امکانات (درصد؛ مثبت یا منفی)<input data-calc="amenities" inputmode="decimal" value="۰"></label><small class="muted">درصد طبقه و امکانات را با توجه به عرف همان برج/محله وارد کنید؛ مثلاً ۳+ یا ۲-.</small><div class="calc-result" data-result="valuation">قیمت تعدیل‌شده هر متر: —<br>ارزش تخمینی کل: —</div><button type="button" class="secondary calc-apply" data-calc-action="apply">ثبت برآورد در فیلد قیمت فایل</button></article>
+    <article class="calc-card"><h4>۳. برآورد قیمت واحد</h4><label>قیمت هر متر واحد نوساز (تومان)<input data-calc="base" data-group-number inputmode="numeric" placeholder="قیمت پایه منطقه/برج"></label><label>متراژ واحد (مترمربع)<input data-calc="unitarea" data-group-number inputmode="numeric"></label><label>سن بنا (سال)<input data-calc="age" data-group-number inputmode="numeric" value="۰"></label><label>افت سالانه سن بنا (درصد)<input data-calc="depreciation" data-group-number inputmode="decimal" value="1.5"></label><label>تعدیل طبقه (درصد؛ مثبت یا منفی)<input data-calc="flooradj" inputmode="decimal" value="۰"></label><label>تعدیل امکانات (درصد؛ مثبت یا منفی)<input data-calc="amenities" inputmode="decimal" value="۰"></label><small class="muted">درصد طبقه و امکانات را با توجه به عرف همان برج/محله وارد کنید؛ مثلاً ۳+ یا ۲-.</small><div class="calc-result" data-result="valuation">قیمت تعدیل‌شده هر متر: —<br>ارزش تخمینی کل: —</div><button type="button" class="secondary calc-apply" data-calc-action="apply">انتقال برآورد به فیلد قیمت پرونده</button></article>
   </div>
 </section></div>
       <div class="admin-subnav admin-tile-grid">
@@ -278,7 +278,8 @@
 </div>
       <div id="adminView-properties" class="admin-view hidden">
         <h3>فایل‌های ثبت‌شده مشاوران</h3>
-        <p class="muted">فایل‌های مدیر در زونکن‌های تخصصی بالا نگهداری می‌شوند؛ این قسمت برای بررسی و ارجاع فایل‌های مشاوران است.</p>
+        <p class="muted">مدیر اصلی می‌تواند جزئیات را باز کند، فایل را ویرایش یا حذف کند؛ عکس‌ها نیز در جزئیات قابل مشاهده‌اند.</p>
+        <label class="admin-search">جستجوی فایل<input id="adminPropertySearch" type="search" placeholder="عنوان، محله، قیمت یا شماره مالک"></label>
         <div id="adminPropertyList" class="list"></div>
       </div>
       <div id="adminView-rentals" class="admin-view hidden">
@@ -296,8 +297,8 @@
         <div class="form filter-form"><label style="margin:0">جستجو<input id="rentalSearch" placeholder="ملک، موجر یا مستأجر"></label><label style="margin:0">وضعیت<select id="rentalStatus"><option value="active">قراردادهای فعال</option><option value="ended">پایان‌یافته</option><option value="cancelled">لغوشده</option><option value="archived">بایگانی‌شده</option><option value="all">همه</option></select></label><button id="refreshRentals" type="button" class="ghost-btn-dark">به‌روزرسانی</button></div>
         <div id="rentalList" class="list"></div>
       </div>
-      <div id="adminView-clients" class="admin-view hidden"><h3>بررسی مشتریان ثبت‌شده</h3><div id="adminClientList" class="list"></div></div>
-      <div id="adminView-cooperation" class="admin-view hidden"><h3>پیگیری درخواست‌های همکاری</h3><div id="adminCooperationList" class="list"></div></div>
+      <div id="adminView-clients" class="admin-view hidden"><h3>بررسی مشتریان ثبت‌شده</h3><label class="admin-search">جستجوی مشتری<input id="adminClientSearch" type="search" placeholder="نام، شماره تماس یا درخواست"></label><div id="adminClientList" class="list"></div></div>
+      <div id="adminView-cooperation" class="admin-view hidden"><h3>پیگیری درخواست‌های همکاری</h3><label class="admin-search">جستجوی درخواست<input id="adminCooperationSearch" type="search" placeholder="نام مشتری، محله یا وضعیت"></label><div id="adminCooperationList" class="list"></div></div>
       <div id="adminView-performance" class="admin-view hidden">
         <h3>ارزیابی و درآمد ماهانه مشاوران</h3>
         <p class="muted">این صفحه فقط برای مدیر است. مبلغ درآمد محرمانه می‌ماند و فقط امتیاز و رتبه بدون مبلغ در تابلوی عمومی نمایش داده می‌شود.</p>
@@ -404,18 +405,18 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="bank-accounts.js"></script>
-<script src="app.js?v=20261222-1"></script>
+<script src="app.js?v=20261222-2"></script>
 <script>
 if ('serviceWorker' in navigator) {
   let refreshed = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (refreshed) return; refreshed = true;
-    if (!sessionStorage.getItem('khaneh-sefid-sw-refresh-20261222')) {
-      sessionStorage.setItem('khaneh-sefid-sw-refresh-20261222','1'); location.reload();
+    if (!sessionStorage.getItem('khaneh-sefid-sw-refresh-20261222-2')) {
+      sessionStorage.setItem('khaneh-sefid-sw-refresh-20261222-2','1'); location.reload();
     }
   });
   window.addEventListener('load', async () => {
-    try { const reg = await navigator.serviceWorker.register('./sw.js?v=20261222-1', {updateViaCache:'none'}); await reg.update(); } catch (e) { console.warn('Service worker update failed', e); }
+    try { const reg = await navigator.serviceWorker.register('./sw.js?v=20261222-2', {updateViaCache:'none'}); await reg.update(); } catch (e) { console.warn('Service worker update failed', e); }
   });
 }
 </script>
