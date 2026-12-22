@@ -17,7 +17,26 @@ const v = (form, key) => { const raw=new FormData(form).get(key)?.toString().tri
 const parseLocalNumber = value => { const n=Number(latinDigits(String(value??'')).replace(/[^0-9.-]/g,'')); return Number.isFinite(n)?n:0; };
 const formatSlashNumber = value => { const raw=String(value??''); const digits=latinDigits(raw).replace(/[^0-9]/g,''); return digits.replace(/\B(?=(\d{3})+(?!\d))/g,'/').replace(/[0-9]/g,d=>'۰۱۲۳۴۵۶۷۸۹'[Number(d)]); };
 const formatNumericDisplay = value => /^[0-9۰-۹٠-٩/.,٬\s-]+$/.test(String(value??'')) && String(value??'').trim() ? formatSlashNumber(value) : String(value??'');
-document.addEventListener('input',e=>{const el=e.target;if(el.matches('[data-group-number]')){const pos=el.selectionStart;const before=el.value.length;el.value=formatSlashNumber(el.value);const diff=el.value.length-before;try{el.setSelectionRange(Math.max(0,pos+diff),Math.max(0,pos+diff));}catch(_){}}});
+const pricePerMeterDisplay = (total,area) => { const p=parseLocalNumber(total),a=parseLocalNumber(area); return p>0&&a>0 ? 'قیمت هر متر: '+Math.round(p/a).toLocaleString('fa-IR')+' تومان' : ''; };
+document.addEventListener('input',e=>{const el=e.target;if(el.matches('[data-group-number],input[type=number]') || (el.matches('[data-money-text]') && /^[\s۰-۹٠-٩0-9/.,٬-]+$/.test(el.value))){const pos=el.selectionStart;const before=el.value.length;el.value=formatSlashNumber(el.value);const diff=el.value.length-before;try{el.setSelectionRange(Math.max(0,pos+diff),Math.max(0,pos+diff));}catch(_){}}});
+// قیمت هر متر به‌صورت خودکار برای فرم‌های ثبت/ویرایش فایل و فرم‌های زونکن فروش
+(function initAutoPricePerMeter(){
+ const number = x => Number(latinDigits(String(x??'')).replace(/[^0-9.-]/g,''))||0;
+ const money = n => Math.round(n).toLocaleString('fa-IR')+' تومان';
+ function update(form){
+   if(!form)return;
+   const price=form.elements.price_text || form.elements.price;
+   const area=form.elements.area_m2 || form.elements.area || form.elements.land_area;
+   const output=form.querySelector('[data-price-per-meter]') || (price?.closest('label')?.querySelector('[data-price-per-meter]'));
+   if(!price || !area || !output)return;
+   const p=number(price.value), a=number(area.value);
+   output.textContent=(p>0&&a>0)?'قیمت هر متر: '+money(p/a):'قیمت هر متر: —';
+ }
+ document.addEventListener('input',e=>{const form=e.target.closest('form');if(form)update(form);});
+ document.addEventListener('change',e=>{const form=e.target.closest('form');if(form)update(form);});
+ document.addEventListener('focusin',e=>{const form=e.target.closest('form');if(!form)return;const price=form.elements.price_text||form.elements.price;const area=form.elements.area_m2||form.elements.area||form.elements.land_area;if(!price||!area||form.querySelector('[data-price-per-meter]'))return;const label=price.closest('label');if(label){const hint=document.createElement('small');hint.className='price-per-meter';hint.dataset.pricePerMeter='';hint.textContent='قیمت هر متر: —';label.appendChild(hint);}update(form);});
+})();
+
 const admin = () => profile?.role === "admin";
 const internalManager = () => profile?.role === "internal_manager";
 const canManageFiles = () => admin() || internalManager();
@@ -594,6 +613,7 @@ async function renderFiles() {
     <div class="agent-file-card-head"><b>${esc(f.title||((f.category||'ملک')+' · '+(f.area||'')))}</b><span class="badge">${esc(f.deal_group||'')}</span></div>
     <div class="muted">📍 ${esc(f.area||'—')}${f.area_m2?' · '+esc(formatSlashNumber(f.area_m2))+' متر':''}</div>
     <div class="muted">${f.price_text?esc(formatNumericDisplay(f.price_text)):'قیمت ثبت نشده'}</div>
+    ${pricePerMeterDisplay(f.price_text,f.area_m2)?`<small class="price-per-meter">${esc(pricePerMeterDisplay(f.price_text,f.area_m2))}</small>`:''}
     <div class="agent-file-full-details hidden">
       <div class="muted">دسته‌بندی: ${esc(f.category||'—')} · خواب: ${esc(f.bedrooms??'—')} · طبقه: ${esc(f.floor||'—')}</div>
       <div class="muted">ثبت‌کننده: ${f.owner?.phone?tel(f.owner.phone,displayName(f.owner.full_name)):esc(displayName(f.owner?.full_name)||'—')}</div>
@@ -889,7 +909,7 @@ async function loadAdminProperties() {
   if (!canManageFiles()) return;
   let agents;try{agents=await fetchAllPropertyRows();}catch(error){return bad(faErr(error));}
   const ar=await sb.from('profiles').select('id,full_name').eq('is_active',true).in('role',['agent','internal_manager']).order('full_name'); window.__agentOptions=ar.data||[];
-  $('#adminPropertyList').innerHTML=await Promise.all((agents||[]).map(async x=>`<article class="admin-agent-file-card" data-admin-file-card="${esc(x.id)}" tabindex="0" role="button" aria-expanded="false"><b>${esc(x.title||((x.category||'ملک')+' · '+(x.area||'')))}</b> <span class="badge">فایل مشاور</span><small>${esc(x.deal_group||'')} · ${esc(x.area||'')} · ${esc(formatSlashNumber(x.area_m2||'')||'—')} متر</small><small>${esc(formatNumericDisplay(x.price_text||'قیمت ثبت نشده'))}</small><div class="admin-agent-file-details hidden"><small>دسته‌بندی: ${esc(x.category||'—')} · خواب: ${esc(x.bedrooms??'—')} · طبقه: ${esc(x.floor||'—')}</small><small>ثبت‌کننده: ${x.owner?.phone?tel(x.owner.phone,displayName(x.owner.full_name)):esc(displayName(x.owner?.full_name)||'—')}</small>${x.owner_phone?`<small>تلفن مالک: ${tel(x.owner_phone)}</small>`:''}${x.description?`<p>${esc(x.description)}</p>`:''}${await photoMarkup('agent',x.id)}<div class="row-actions"><label>ارجاع به مشاور<select data-assign-file="${x.id}"><option value="">بدون ارجاع اختصاصی</option>${(window.__agentOptions||[]).map(a=>`<option value="${a.id}" ${x.assigned_consultant_id===a.id?'selected':''}>${esc(displayName(a.full_name))}</option>`).join('')}</select></label><div class="row-actions"><button type="button" class="primary" data-share-file="${x.id}">انتشار برای همه</button><button type="button" class="secondary" data-unshare-file="${x.id}">لغو انتشار/ارجاع</button><button type="button" class="danger" data-admin-file-delete="${x.id}">حذف فایل</button></div></div></div><small class="file-open-hint">برای مشاهده جزئیات لمس کنید</small></article>`)).then(a=>a.join('')) || '<p class="muted">فایل مشاوری ثبت نشده است.</p>';
+  $('#adminPropertyList').innerHTML=await Promise.all((agents||[]).map(async x=>`<article class="admin-agent-file-card" data-admin-file-card="${esc(x.id)}" tabindex="0" role="button" aria-expanded="false"><b>${esc(x.title||((x.category||'ملک')+' · '+(x.area||'')))}</b> <span class="badge">فایل مشاور</span><small>${esc(x.deal_group||'')} · ${esc(x.area||'')} · ${esc(formatSlashNumber(x.area_m2||'')||'—')} متر</small><small>${esc(formatNumericDisplay(x.price_text||'قیمت ثبت نشده'))}</small>${pricePerMeterDisplay(x.price_text,x.area_m2)?`<small class="price-per-meter">${esc(pricePerMeterDisplay(x.price_text,x.area_m2))}</small>`:''}<div class="admin-agent-file-details hidden"><small>دسته‌بندی: ${esc(x.category||'—')} · خواب: ${esc(x.bedrooms??'—')} · طبقه: ${esc(x.floor||'—')}</small><small>ثبت‌کننده: ${x.owner?.phone?tel(x.owner.phone,displayName(x.owner.full_name)):esc(displayName(x.owner?.full_name)||'—')}</small>${x.owner_phone?`<small>تلفن مالک: ${tel(x.owner_phone)}</small>`:''}${x.description?`<p>${esc(x.description)}</p>`:''}${await photoMarkup('agent',x.id)}<div class="row-actions"><label>ارجاع به مشاور<select data-assign-file="${x.id}"><option value="">بدون ارجاع اختصاصی</option>${(window.__agentOptions||[]).map(a=>`<option value="${a.id}" ${x.assigned_consultant_id===a.id?'selected':''}>${esc(displayName(a.full_name))}</option>`).join('')}</select></label><div class="row-actions"><button type="button" class="primary" data-share-file="${x.id}">انتشار برای همه</button><button type="button" class="secondary" data-unshare-file="${x.id}">لغو انتشار/ارجاع</button><button type="button" class="danger" data-admin-file-delete="${x.id}">حذف فایل</button></div></div></div><small class="file-open-hint">برای مشاهده جزئیات لمس کنید</small></article>`)).then(a=>a.join('')) || '<p class="muted">فایل مشاوری ثبت نشده است.</p>';
 }
 $('#adminPropertyList')?.addEventListener('click',async e=>{
  const card=e.target.closest('[data-admin-file-card]');
@@ -1065,7 +1085,7 @@ function renderManagerArchiveList(){
     else reminderMarkup=`<div class="muted">موعد پیگیری: ${isoToJalali(due.toISOString().slice(0,10))}</div>`;
    }
   }
-  const compact=true;const compactLine=[d.area?`متراژ ${val('area',d.area,'number')} متر`: '',d.bedrooms?`${val('bedrooms',d.bedrooms,'number')} خواب`:'',d.floor?`طبقه ${val('floor',d.floor,'number')}`:''].filter(Boolean).join(' · ');const moneyLine=[d.price?`قیمت ${val('price',d.price,'number')} تومان`:'',d.deposit?`رهن ${val('deposit',d.deposit,'number')} تومان`:'',d.rent?`اجاره ${val('rent',d.rent,'number')} تومان`:''].filter(Boolean).join(' · ');const locationLine=[d.address,d.tower].filter(Boolean).join(' / ');const archiveLine=d.archive_date?`تاریخ بایگانی: ${val('archive_date',d.archive_date,'date')}`:'';return `<article class="manager-archive-record ${compact?'manager-archive-compact':''}" data-archive-card="${esc(x.id)}" data-archive-rent-card="${folderNo===7?'1':'0'}" tabindex="0" role="button" aria-expanded="false" title="${folderNo===7?'برای بایگانی، کارت را لمس ممتد کنید':'برای مشاهده اطلاعات کامل لمس کنید'}"><b>${esc(title)}</b>${compact?`<div class="manager-compact-line">${esc(compactLine||primary.slice(0,1).join(' · ')||'اطلاعات پرونده')}</div><div class="manager-compact-line">${esc(moneyLine||primary.slice(1,2).join(' · '))}</div><div class="manager-compact-line">${esc(locationLine||secondary.slice(0,1).join(' · '))}</div><div class="manager-compact-line">${esc(archiveLine)}</div>`:''}${phones?`<div class="muted">${phones}</div>`:''}${reminderMarkup}<div class="muted">ثبت: ${formatTimestampJalali(x.created_at)}</div><div class="manager-archive-full-details hidden"><div class="manager-archive-detail-grid">${detailItems}</div>${notesDetail}</div><div data-archive-photos="${esc(x.id)}"></div><div class="row-actions"><button type="button" data-archive-edit="${esc(x.id)}">ویرایش</button>${folderNo===7?`<button type="button" class="rent-archive-action hidden" data-rent-archive="${esc(x.id)}">انتقال به بایگانی</button>`:''}<button type="button" class="danger" data-archive-delete="${esc(x.id)}">حذف پرونده</button></div></article>`;
+  const compact=true;const compactLine=[d.area?`متراژ ${val('area',d.area,'number')} متر`: '',d.bedrooms?`${val('bedrooms',d.bedrooms,'number')} خواب`:'',d.floor?`طبقه ${val('floor',d.floor,'number')}`:''].filter(Boolean).join(' · ');const moneyLine=[d.price?`قیمت ${val('price',d.price,'number')} تومان`:'',d.deposit?`رهن ${val('deposit',d.deposit,'number')} تومان`:'',d.rent?`اجاره ${val('rent',d.rent,'number')} تومان`:''].filter(Boolean).join(' · ');const managerArea=d.area||d.land_area||d.built_area;const perMeter=(folderNo>=2&&folderNo<=6)?pricePerMeterDisplay(d.price,managerArea):'';const locationLine=[d.address,d.tower].filter(Boolean).join(' / ');const archiveLine=d.archive_date?`تاریخ بایگانی: ${val('archive_date',d.archive_date,'date')}`:'';return `<article class="manager-archive-record ${compact?'manager-archive-compact':''}" data-archive-card="${esc(x.id)}" data-archive-rent-card="${folderNo===7?'1':'0'}" tabindex="0" role="button" aria-expanded="false" title="${folderNo===7?'برای بایگانی، کارت را لمس ممتد کنید':'برای مشاهده اطلاعات کامل لمس کنید'}"><b>${esc(title)}</b>${compact?`<div class="manager-compact-line">${esc(compactLine||primary.slice(0,1).join(' · ')||'اطلاعات پرونده')}</div><div class="manager-compact-line">${esc(moneyLine||primary.slice(1,2).join(' · '))}</div>${perMeter?`<div class="manager-compact-line price-per-meter">${esc(perMeter)}</div>`:''}<div class="manager-compact-line">${esc(locationLine||secondary.slice(0,1).join(' · '))}</div><div class="manager-compact-line">${esc(archiveLine)}</div>`:''}${phones?`<div class="muted">${phones}</div>`:''}${reminderMarkup}<div class="muted">ثبت: ${formatTimestampJalali(x.created_at)}</div><div class="manager-archive-full-details hidden"><div class="manager-archive-detail-grid">${detailItems}</div>${notesDetail}</div><div data-archive-photos="${esc(x.id)}"></div><div class="row-actions"><button type="button" data-archive-edit="${esc(x.id)}">ویرایش</button>${folderNo===7?`<button type="button" class="rent-archive-action hidden" data-rent-archive="${esc(x.id)}">انتقال به بایگانی</button>`:''}<button type="button" class="danger" data-archive-delete="${esc(x.id)}">حذف پرونده</button></div></article>`;
  }).join('')+'</div>'+`<div class="manager-archive-count">${rows.length.toLocaleString('fa-IR')} پرونده · نمایش همه پرونده‌ها در همین صفحه${folderNo===9?(managerArchiveSortDirection==='asc'?' · قدیمی به جدید':' · جدید به قدیمی'):''}</div>`;
  host.querySelectorAll('[data-archive-photos]').forEach(async el=>{el.innerHTML=await managerArchivePhotoMarkup(el.dataset.archivePhotos);});
 }
@@ -1316,6 +1336,28 @@ $('#managerCalculatorToggle')?.addEventListener('click',()=>{const panel=$('#man
 const originalTab = tab;
 tab = function(name) { if(name === 'rentals' && !admin()) return toast('این بخش فقط برای مدیر است.'); originalTab(name); };
 
+
+// ماشین‌حساب ساده چهارعمل اصلی، مستقل از محاسبه‌گرهای ملکی
+(function initSimpleCalculator(){
+ const toggle=$('#simpleCalculatorToggle'),panel=$('#simpleCalculatorPanel'),display=$('#simpleCalcDisplay');
+ if(!toggle||!panel||!display)return;
+ let current='0',stored=null,operator=null,replace=false;
+ const fmt=x=>{if(!Number.isFinite(x))return 'خطا';const t=String(Number(x.toPrecision(12)));return t.length>18?Number(x.toPrecision(8)).toLocaleString('en-US'):t;};
+ const paint=()=>{display.textContent=persianDigits(current.replace('.', '٫'));};
+ const reset=()=>{current='0';stored=null;operator=null;replace=false;paint();};
+ const calculate=()=>{if(stored===null||!operator)return;const a=stored,b=Number(current);let r=operator==='+'?a+b:operator==='-'?a-b:operator==='*'?a*b:b===0?NaN:a/b;current=fmt(r);stored=null;operator=null;replace=true;};
+ toggle.addEventListener('click',()=>{panel.classList.toggle('hidden');const open=!panel.classList.contains('hidden');toggle.setAttribute('aria-expanded',String(open));if(open)panel.scrollIntoView({behavior:'smooth',block:'nearest'});});
+ panel.addEventListener('click',e=>{const b=e.target.closest('[data-simple-calc]');if(!b)return;const action=b.dataset.simpleCalc,value=b.dataset.value;
+  if(action==='clear')reset();
+  else if(action==='digit'){if(current==='خطا'||replace){current=value;replace=false;}else if(current==='0')current=value;else if(current.replace('-','').length<16)current+=value;paint();}
+  else if(action==='dot'){if(replace){current='0.';replace=false;}else if(!current.includes('.'))current+='.';paint();}
+  else if(action==='sign'){if(current!=='0'&&current!=='خطا')current=current.startsWith('-')?current.slice(1):'-'+current;paint();}
+  else if(action==='back'){current=current.length>1?current.slice(0,-1):'0';if(current==='-')current='0';paint();}
+  else if(action==='op'){if(current==='خطا')return;if(stored!==null&&operator&&!replace)calculate();stored=Number(current);operator=value;replace=true;paint();}
+  else if(action==='equals'){if(operator)calculate();else paint();}
+ });
+ paint();
+})();
 
 // ماشین‌حساب‌های مستقل: قیمت متری، تبدیل رهن/اجاره و برآورد ارزش واحد
 (function initPropertyCalculators(){
