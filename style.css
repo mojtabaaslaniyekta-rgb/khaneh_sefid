@@ -669,3 +669,24 @@ a.tel{color:var(--primary-2); font-weight:600; text-decoration:none; border-bott
 .simple-calc-keys .calc-equals{grid-row:span 2;background:var(--primary,#176b4a);color:white}
 .simple-calc-keys .calc-clear{color:#b42318}
 .price-per-meter{display:block;margin-top:5px;color:var(--primary,#176b4a);font-size:11px;font-weight:700}
+
+/* پنل‌های بررسی مدیریت: کارت‌های فشرده دو ستونه */
+#adminClientList,#adminCooperationList{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important;align-items:stretch!important}
+#adminClientList>article,#adminCooperationList>article{min-width:0!important;margin:0!important;padding:10px!important;box-sizing:border-box!important;overflow-wrap:anywhere!important}
+#adminClientList>article[hidden],#adminCooperationList>article[hidden],#adminPropertyList>article[hidden]{display:none!important}
+.admin-search{display:block;margin:10px 0 12px;font-size:12px;font-weight:700}
+.admin-search input{display:block;width:100%;margin-top:5px;box-sizing:border-box}
+#adminClientList>article>b,#adminCooperationList>article>b{display:block;font-size:12px;line-height:1.6;margin-bottom:5px}
+#adminClientList small,#adminCooperationList small{font-size:10.5px;line-height:1.7;overflow-wrap:anywhere}
+@media(max-width:620px){#adminClientList,#adminCooperationList{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important}#adminClientList>article,#adminCooperationList>article{padding:8px!important}}
+
+#adminCooperationList>article{min-width:0!important}
+#adminPropertyList>article .admin-agent-file-details{grid-column:1/-1}
+#adminPropertyList>article .row-actions{flex-wrap:wrap}
+
+/* یکدست‌سازی کارت‌های فهرست مشتریان در پنل مشاور و مدیریت */
+#clientList{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important;align-items:stretch!important}
+#clientList>article{min-width:0!important;margin:0!important;padding:10px!important;box-sizing:border-box!important;overflow-wrap:anywhere!important}
+#clientList>article>b{display:block;font-size:12px;line-height:1.6}
+#clientList .muted{font-size:10.5px;line-height:1.7;overflow-wrap:anywhere}
+@media(max-width:620px){#clientList{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important}#clientList>article{padding:8px!important}}
