@@ -690,3 +690,13 @@ a.tel{color:var(--primary-2); font-weight:600; text-decoration:none; border-bott
 #clientList>article>b{display:block;font-size:12px;line-height:1.6}
 #clientList .muted{font-size:10.5px;line-height:1.7;overflow-wrap:anywhere}
 @media(max-width:620px){#clientList{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important}#clientList>article{padding:8px!important}}
+
+/* کارت‌های درخواست همکاری در تمام نماها: دو ستون فشرده */
+#requestList{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important;align-items:stretch!important}
+#requestList>article{min-width:0!important;margin:0!important;padding:10px!important;box-sizing:border-box!important;overflow-wrap:anywhere!important}
+#requestList>article>b{display:block;font-size:12px;line-height:1.6;margin-bottom:5px}
+#requestList>article .muted,#requestList>article small{font-size:10.5px;line-height:1.7;overflow-wrap:anywhere}
+#requestList>article .row-actions{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+#requestList>article .row-actions button{padding:6px 8px;font-size:10px}
+.rent-values{display:block;color:var(--primary,#176b4a);font-size:10.5px;font-weight:700;line-height:1.7;overflow-wrap:anywhere}
+@media(max-width:620px){#requestList{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important}#requestList>article{padding:8px!important}#requestList>article>b{font-size:11px}}
