@@ -700,3 +700,7 @@ a.tel{color:var(--primary-2); font-weight:600; text-decoration:none; border-bott
 #requestList>article .row-actions button{padding:6px 8px;font-size:10px}
 .rent-values{display:block;color:var(--primary,#176b4a);font-size:10.5px;font-weight:700;line-height:1.7;overflow-wrap:anywhere}
 @media(max-width:620px){#requestList{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important}#requestList>article{padding:8px!important}#requestList>article>b{font-size:11px}}
+
+/* اصلاح نمایش فیلدهای رهن/اجاره و پنل ماشین‌حساب مدیریت */
+[data-rent-only-field][hidden], [data-rent-only-field].hidden { display:none !important; }
+#managerCalculatorPanel:not(.hidden):not([hidden]) { display:block !important; visibility:visible !important; }
