@@ -703,4 +703,9 @@ a.tel{color:var(--primary-2); font-weight:600; text-decoration:none; border-bott
 
 /* اصلاح نمایش فیلدهای رهن/اجاره و پنل ماشین‌حساب مدیریت */
 [data-rent-only-field][hidden], [data-rent-only-field].hidden { display:none !important; }
-#managerCalculatorPanel:not(.hidden):not([hidden]) { display:block !important; visibility:visible !important; }
+#managerCalculatorPanel:not(.hidden):not([hidden]) { display:block !important; visibility:visible !important; position:fixed !important; inset:12px !important; z-index:10080 !important; max-height:calc(100dvh - 24px) !important; overflow-y:auto !important; overscroll-behavior:contain !important; box-sizing:border-box !important; padding:14px !important; border:1px solid var(--border,#d8dce2) !important; border-radius:16px !important; background:var(--bg,#f4f7f4) !important; box-shadow:0 18px 55px #0005 !important; }
+#managerCalculatorPanel .office-calculator{width:min(100%,1100px);margin:0 auto 20px}
+#managerCalculatorPanel .calc-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.manager-calculator-close{position:sticky;top:0;z-index:2;display:block;margin:0 0 12px auto;padding:8px 14px}
+body.manager-calculator-open{overflow:hidden}
+@media(max-width:700px){#managerCalculatorPanel:not(.hidden):not([hidden]){inset:6px!important;max-height:calc(100dvh - 12px)!important;padding:10px!important}#managerCalculatorPanel .calc-grid{grid-template-columns:1fr!important}}
