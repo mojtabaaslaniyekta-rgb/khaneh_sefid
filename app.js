@@ -1364,8 +1364,28 @@ $('#adminCreateUserForm').onsubmit = async e => {
 
 // نمایش/مخفی‌سازی ماشین‌حساب سه‌منظوره در سربرگ بانک فایل مشاوران
 $('#agentCalculatorToggle')?.addEventListener('click',()=>{const panel=$('#agentCalculatorPanel'),btn=$('#agentCalculatorToggle');if(!panel||!btn)return;panel.classList.toggle('hidden');const open=!panel.classList.contains('hidden');btn.setAttribute('aria-expanded',String(open));btn.textContent=open?'بستن ماشین‌حساب سه‌منظوره':'ماشین‌حساب سه‌منظوره املاک';if(open)panel.scrollIntoView({behavior:'smooth',block:'start'});});
-// ماشین‌حساب مدیریت: شنونده در فاز capture تا کلیک سایر کنترل‌ها مانع بازشدن آن نشود.
-document.addEventListener('click',e=>{const btn=e.target.closest('#managerCalculatorToggle');if(!btn)return;e.preventDefault();const panel=document.getElementById('managerCalculatorPanel');if(!panel){bad('بخش ماشین‌حساب مدیریت در صفحه پیدا نشد.');return;}const opening=panel.classList.contains('hidden')||panel.hidden;panel.classList.toggle('hidden',!opening);panel.hidden=!opening;panel.style.display=opening?'block':'none';btn.setAttribute('aria-expanded',String(opening));btn.textContent=opening?'بستن ماشین‌حساب مدیریت':'ماشین‌حساب سه‌منظوره مدیریت';if(opening){panel.scrollIntoView({behavior:'smooth',block:'start'});panel.querySelectorAll('[data-calculator]').forEach(box=>box.dispatchEvent(new Event('change',{bubbles:true})));}},true);
+// ماشین‌حساب مدیریت به‌صورت پنجره مستقل روی صفحه باز می‌شود تا زیر پنل‌ها یا محدوده‌های اسکرول پنهان نماند.
+(function initManagerCalculatorPanel(){
+ const btn=document.getElementById('managerCalculatorToggle');
+ const panel=document.getElementById('managerCalculatorPanel');
+ const close=document.getElementById('managerCalculatorClose');
+ if(!btn||!panel)return;
+ const setOpen=open=>{
+   panel.classList.toggle('hidden',!open);
+   panel.hidden=!open;
+   panel.setAttribute('aria-hidden',String(!open));
+   btn.setAttribute('aria-expanded',String(open));
+   btn.textContent=open?'ماشین‌حساب مدیریت باز است':'ماشین‌حساب سه‌منظوره مدیریت';
+   document.body.classList.toggle('manager-calculator-open',open);
+   if(open){
+     panel.querySelectorAll('[data-calculator]').forEach(box=>box.dispatchEvent(new Event('change',{bubbles:true})));
+     close?.focus({preventScroll:true});
+   }else btn.focus({preventScroll:true});
+ };
+ btn.addEventListener('click',e=>{e.preventDefault();setOpen(panel.hidden||panel.classList.contains('hidden'));});
+ close?.addEventListener('click',()=>setOpen(false));
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden)setOpen(false);});
+})();
 
 // فیلدهای رهن و اجاره فقط در معامله رهن و اجاره نمایش داده شوند.
 function syncPropertyRentFields(form){if(!form)return;const isRent=form.querySelector('[name="deal_group"]')?.value==='رهن و اجاره';form.querySelectorAll('[data-rent-only-field]').forEach(label=>{label.classList.toggle('hidden',!isRent);label.hidden=!isRent;});}
