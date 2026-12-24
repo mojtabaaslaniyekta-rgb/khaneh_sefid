@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0f2e26">
 <title>املاک خانه سفید</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=20261224-1">
+<link rel="stylesheet" href="style.css?v=20261224-2">
 </head>
 <body>
 
@@ -169,8 +169,8 @@
         <label>محله / محدوده<input name="area" required></label>
         <label>متراژ<input name="area_m2"  data-group-number inputmode="numeric"></label>
         <label>قیمت کل ملک (تومان)<input name="price_text" data-money-text inputmode="numeric" placeholder="مثلاً ۱۲/۵۰۰/۰۰۰/۰۰۰"><small class="price-per-meter" data-price-per-meter>قیمت هر متر: —</small></label>
-        <label>مبلغ رهن (تومان؛ فقط رهن و اجاره)<input name="deposit_amount" data-group-number inputmode="numeric" value="0"></label>
-        <label>اجاره ماهانه (تومان؛ فقط رهن و اجاره)<input name="monthly_rent" data-group-number inputmode="numeric" value="0"></label>
+        <label data-rent-only-field>مبلغ رهن (تومان؛ فقط رهن و اجاره)<input name="deposit_amount" data-group-number inputmode="numeric" value="0"></label>
+        <label data-rent-only-field>اجاره ماهانه (تومان؛ فقط رهن و اجاره)<input name="monthly_rent" data-group-number inputmode="numeric" value="0"></label>
         <label>شماره تلفن مالک (اختیاری)<input name="owner_phone" type="tel" inputmode="tel" placeholder="۰۹۱۲..."></label>
         <label>خواب<input name="bedrooms"  data-group-number inputmode="numeric"></label>
         <label>طبقه<input name="floor"></label>
@@ -377,8 +377,8 @@
       <label>محله / محدوده<input name="area" required></label>
       <label>متراژ<input name="area_m2"  data-group-number inputmode="numeric"></label>
       <label>قیمت کل ملک (تومان)<input name="price_text" data-money-text inputmode="numeric" placeholder="مثلاً ۱۲/۵۰۰/۰۰۰/۰۰۰"><small class="price-per-meter" data-price-per-meter>قیمت هر متر: —</small></label>
-      <label>مبلغ رهن (تومان؛ فقط رهن و اجاره)<input name="deposit_amount" data-group-number inputmode="numeric"></label>
-      <label>اجاره ماهانه (تومان؛ فقط رهن و اجاره)<input name="monthly_rent" data-group-number inputmode="numeric"></label>
+      <label data-rent-only-field>مبلغ رهن (تومان؛ فقط رهن و اجاره)<input name="deposit_amount" data-group-number inputmode="numeric"></label>
+      <label data-rent-only-field>اجاره ماهانه (تومان؛ فقط رهن و اجاره)<input name="monthly_rent" data-group-number inputmode="numeric"></label>
       <label>شماره تلفن مالک (اختیاری)<input name="owner_phone" type="tel" inputmode="tel" placeholder="۰۹۱۲..."></label>
       <label>تعداد خواب<input name="bedrooms"  data-group-number inputmode="numeric"></label>
       <label>طبقه<input name="floor"></label>
@@ -409,18 +409,18 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="bank-accounts.js"></script>
-<script src="app.js?v=20261224-1"></script>
+<script src="app.js?v=20261224-2"></script>
 <script>
 if ('serviceWorker' in navigator) {
   let refreshed = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (refreshed) return; refreshed = true;
-    if (!sessionStorage.getItem('khaneh-sefid-sw-refresh-20261224-1')) {
-      sessionStorage.setItem('khaneh-sefid-sw-refresh-20261224-1','1'); location.reload();
+    if (!sessionStorage.getItem('khaneh-sefid-sw-refresh-20261224-2')) {
+      sessionStorage.setItem('khaneh-sefid-sw-refresh-20261224-2','1'); location.reload();
     }
   });
   window.addEventListener('load', async () => {
-    try { const reg = await navigator.serviceWorker.register('./sw.js?v=20261224-1', {updateViaCache:'none'}); await reg.update(); } catch (e) { console.warn('Service worker update failed', e); }
+    try { const reg = await navigator.serviceWorker.register('./sw.js?v=20261224-2', {updateViaCache:'none'}); await reg.update(); } catch (e) { console.warn('Service worker update failed', e); }
   });
 }
 </script>
