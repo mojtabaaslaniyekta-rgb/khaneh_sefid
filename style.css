@@ -718,3 +718,12 @@ body.manager-calculator-open{overflow:hidden}
 #agentCalculatorPanel .office-calculator{width:min(100%,1100px);margin:0 auto 20px}
 #agentCalculatorPanel .calc-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
 @media(max-width:700px){#agentCalculatorPanel:not(.hidden):not([hidden]){inset:6px!important;max-height:calc(100dvh - 12px)!important;padding:10px!important}#agentCalculatorPanel .calc-grid{grid-template-columns:1fr!important}}
+
+/* هشدار تمدید و زیباسازی زونکن‌های مدیر */
+.rent-due-banner{margin:0 0 12px;padding:12px 14px;border:2px solid #d9822b;border-radius:14px;background:#fff2df;color:#6b3a08;line-height:1.9;font-size:13px}
+#users .manager-folders{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;overflow:visible}
+#users .manager-folders>button{min-height:104px;min-width:0;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;text-align:center;box-shadow:0 8px 20px #0000001a}
+#users .manager-folders>button>small{display:none}
+#users .manager-folders>button>b{font-size:13px;line-height:1.7}
+#users .manager-folders>button>span{font-size:24px}
+@media(min-width:800px){#users .manager-folders{grid-template-columns:repeat(4,minmax(0,1fr))}}
