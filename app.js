@@ -220,10 +220,13 @@ async function enter(authUser) {
   $("#login").classList.add("hidden");
   $("#app").classList.remove("hidden");
   $("#who").textContent = `${displayName(profile.full_name)} · ${admin() ? "مدیر اصلی" : internalManager() ? "مدیر داخلی" : "مشاور"}`;
+  const managerHeading=$("#users h2");if(managerHeading)managerHeading.textContent=internalManager()?"مدیریت فایل‌ها":"مدیریت دفتر";
   $("#adminTab").classList.toggle("hidden", !canManageFiles());
+  $("#internalManagerTab")?.classList.toggle("hidden", !internalManager());
+  if (internalManager()) { $("#adminTab").textContent = "مدیریت فایل‌ها"; } else { $("#adminTab").textContent = "مدیریت"; }
   document.querySelectorAll('[data-admin-view="rentals"]').forEach(b => b.classList.toggle('hidden', !isSoleymani()));
   if (internalManager()) {
-    document.querySelectorAll('.manager-folders, #managerArchivePanel, [data-admin-view="overview"], [data-admin-view="rentals"], [data-admin-view="performance"], [data-admin-view="users"]').forEach(el=>el.classList.add('hidden'));
+    document.querySelectorAll('.manager-folders, #managerArchivePanel, [data-admin-view="overview"], [data-admin-view="rentals"], [data-admin-view="performance"], [data-admin-view="users"], [data-admin-view="attendance"], #adminView-attendance').forEach(el=>el.classList.add('hidden'));
   } else { document.querySelectorAll('.manager-folders').forEach(el=>el.classList.remove('hidden')); }
   if ($('#reportMonth')) $('#reportMonth').value = jalaliMonthToday();
   if ($('#adminPerformanceStart')) $('#adminPerformanceStart').value = isoToJalali(jalaliYearBounds().start);
@@ -276,6 +279,7 @@ $("#logout").onclick = async () => { await sb?.auth.signOut(); };
 // ============================================
 function tab(name) {
   if (name === "users" && !canManageFiles()) return toast("دسترسی ندارید.");
+  if (name === "internalManager" && !internalManager()) return toast("این پنل فقط برای مدیر داخلی است.");
   if (name === "rentals" && !isSoleymani()) return toast("بایگانی اجاره فقط در اختیار سلیمانی است.");
   document.querySelectorAll("main section").forEach(s => s.classList.add("hidden"));
   document.querySelectorAll(".tabs button").forEach(b => b.classList.remove("active"));
@@ -288,7 +292,8 @@ function tab(name) {
   if (name === "files") files();
   if (name === "requests") requests();
   if (name === "reports") reports();
-  if (name === "users") { if(admin()){ users(); adminView("overview"); } else { adminView("attendance"); } }
+  if (name === "users") { if(admin()){ users(); adminView("overview"); } else { adminView("properties"); } }
+  if (name === "internalManager") loadAttendanceBoard();
 }
 document.querySelector("nav").onclick = e => {
   const b = e.target.closest("[data-tab]");
@@ -897,7 +902,7 @@ $("#userList").onclick = async e => {
 // ---------- زیر‌بخش‌های مدیریت (فقط مدیر) ----------
 function adminView(name) {
   if (!canManageFiles()) return;
-  if (internalManager() && !['properties','cooperation','clients','attendance'].includes(name)) return toast('این بخش فقط برای مدیر اصلی است.');
+  if (internalManager() && !['properties','cooperation','clients'].includes(name)) return toast('این بخش فقط برای مدیر اصلی است.');
   if (name === 'rentals' && !isSoleymani()) return toast('بایگانی اجاره فقط در اختیار سلیمانی است.');
   document.querySelectorAll('.admin-view').forEach(x => x.classList.add('hidden'));
   document.querySelectorAll('[data-admin-view]').forEach(x => x.classList.toggle('active', x.dataset.adminView === name));
@@ -1150,7 +1155,7 @@ $('#managerArchiveForm')?.addEventListener('submit',async e=>{
  const id=f.elements.archive_id.value;let result,archiveId=id;
  if(id)result=await sb.from('manager_archive_items').update({title,details:data.notes||null,data}).eq('id',id);
  else {result=await sb.from('manager_archive_items').insert(payload).select('id').single();archiveId=result.data?.id;}
- if(result.error)return bad(faErr(result.error));try{await uploadManagerArchivePhotos(archiveId,f.elements.archive_photos?.files);}catch(err){return bad('پرونده ذخیره شد اما بارگذاری عکس کامل نشد: '+faErr(err));}clearManagerArchiveForm();$('#managerArchiveFormPage')?.classList.add('hidden');$('#managerArchiveListPage')?.classList.remove('hidden');ok(id?'پرونده ویرایش شد.':'پرونده ثبت شد.');await loadManagerArchive(folderNo);
+ if(result.error)return bad(faErr(result.error));try{await uploadManagerArchivePhotos(archiveId,f.elements.archive_photos?.files);}catch(err){return bad('پرونده ذخیره شد اما بارگذاری عکس کامل نشد: '+faErr(err));}clearManagerArchiveForm();$('#managerArchiveFormPage')?.classList.add('hidden');$('#managerArchiveListPage')?.classList.remove('hidden');ok(id?'پرونده ویرایش شد.':'پرونده ثبت شد.');await loadManagerArchive(folderNo);if(folderNo===9)await rentDueAlert();
 });
 
 let rentLongPressTimer=null, rentLongPressTriggered=false;
@@ -1516,9 +1521,12 @@ $('#managerArchiveList')?.addEventListener('click',async e=>{
 // حضور و غیاب و صف نوبت پذیرش؛ زمان‌ها فقط از توابع سمت سرور ثبت می‌شوند.
 async function loadAttendanceBoard(){
  if(!canManageFiles())return;
+ const isManagerPanel=internalManager();
+ const summaryId=isManagerPanel?'#internalAttendanceSummary':'#attendanceSummary';
+ const boardId=isManagerPanel?'#internalAttendanceBoard':'#attendanceBoard';
  const day=jalaliToIso(jalaliToday()),monthBounds=jalaliMonthBounds(jalaliMonthToday());
  const [agentsRes,attRes,queueRes,bonusRes]=await Promise.all([
-  sb.from('profiles').select('id,full_name,phone').eq('is_active',true).eq('role','agent').order('full_name'),
+  sb.from('profiles').select('id,full_name,phone,role').eq('is_active',true).in('role',['agent','consultant','admin']).order('full_name'),
   sb.from('attendance_records').select('*').gte('attendance_date',monthBounds.start).lte('attendance_date',monthBounds.end),
   sb.from('consultant_queue').select('*').eq('queue_date',day).order('queue_no'),
   admin()?sb.from('attendance_bonuses').select('*').eq('period_start',jalaliMonthBounds(jalaliMonthToday()).start):Promise.resolve({data:[],error:null})
@@ -1532,20 +1540,26 @@ async function loadAttendanceBoard(){
  const lateMinutes=x=>Math.max(0,minsAt(x.check_in_at)-(x.is_holiday?660:600));
  const monthLate=atts.filter(x=>x.check_in_at&&lateMinutes(x)>0).length,monthHoliday=atts.filter(x=>x.is_holiday).length;
  const current=queue.find(x=>x.status==='called');
- $('#attendanceSummary').innerHTML=`<div class="attendance-stat"><b>${agents.length.toLocaleString('fa-IR')}</b><small>مشاور فعال</small></div><div class="attendance-stat"><b>${todayAtts.filter(x=>x.check_in_at).length.toLocaleString('fa-IR')}</b><small>حاضر امروز</small></div><div class="attendance-stat"><b>${monthLate.toLocaleString('fa-IR')}</b><small>روزهای تأخیر این ماه</small></div><div class="attendance-stat"><b>${monthHoliday.toLocaleString('fa-IR')}</b><small>حضور در تعطیلات این ماه</small></div><div class="attendance-stat"><b>${queue.filter(x=>x.status==='waiting').length.toLocaleString('fa-IR')}</b><small>در انتظار نوبت</small></div><div class="attendance-stat"><b>${current?esc(displayName(agents.find(a=>a.id===current.consultant_id)?.full_name)||'—'):'—'}</b><small>نوبت پذیرش فعلی</small></div>`;
- $('#attendanceBoard').innerHTML=agents.map(a=>{const at=byId[a.id],q=qById[a.id],b=bById[a.id];const time=x=>x?new Intl.DateTimeFormat('fa-IR',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Tehran'}).format(new Date(x)):'—';const qlabel=!q?'ثبت نشده':q.status==='called'?'نوبت فعلی':q.status==='waiting'?'در انتظار':q.status==='received'?'مشتری تحویل گرفته':'تمام شده';const start=at?.is_holiday?660:600,end=at?.is_holiday?1080:1200;const late=at?.check_in_at?Math.max(0,minsAt(at.check_in_at)-start):0;const early=at?.check_out_at?Math.max(0,end-minsAt(at.check_out_at)):0;const state=at?.check_in_at?(late?`تأخیر ${late.toLocaleString('fa-IR')} دقیقه`:'به‌موقع'):(nowMin>=start+30?'ورود ثبت نشده · غیبت احتمالی':'هنوز وارد نشده');return `<article class="attendance-card"><b>${esc(displayName(a.full_name))}</b><small>وضعیت: ${state}${at?.is_holiday?' · حضور در تعطیلات':''}</small><small>ورود: ${time(at?.check_in_at)} · خروج: ${time(at?.check_out_at)}${early?` · خروج زودهنگام ${early.toLocaleString('fa-IR')} دقیقه`:''}</small><small>گزارش ماه: ${atts.filter(x=>x.consultant_id===a.id).length.toLocaleString('fa-IR')} روز حضور · ${atts.filter(x=>x.consultant_id===a.id&&x.check_in_at&&lateMinutes(x)>0).length.toLocaleString('fa-IR')} روز تأخیر · ${atts.filter(x=>x.consultant_id===a.id&&x.is_holiday).length.toLocaleString('fa-IR')} روز تعطیل</small><small>نوبت: ${q?('#'+q.queue_no.toLocaleString('fa-IR')+' · '+qlabel):'—'}</small><div class="row-actions">${!at?.check_in_at?`<button type="button" class="primary" data-att-checkin="${a.id}">ثبت ورود</button>`:!at?.check_out_at?`<button type="button" class="secondary" data-att-checkout="${a.id}">ثبت خروج</button>`:'<span class="muted">تردد امروز کامل است</span>'}${q?.status==='called'?`<button type="button" class="ok" data-att-received="${q.id}">تحویل مشتری / نوبت بعدی</button>`:''}</div>${admin()?`<div class="row-actions"><input data-bonus-amount="${a.id}" inputmode="numeric" placeholder="پاداش این ماه (تومان)" value="${b?.amount?formatSlashNumber(b.amount):''}"><button type="button" data-bonus-save="${a.id}">ثبت پاداش دستی</button></div>`:''}</article>`;}).join('')||'<p class="muted">مشاور فعالی ثبت نشده است.</p>';
+ const orderedAgents=[...agents].sort((a,b)=>{const an=qById[a.id]?.queue_no??Number.MAX_SAFE_INTEGER,bn=qById[b.id]?.queue_no??Number.MAX_SAFE_INTEGER;return an-bn||displayName(a.full_name).localeCompare(displayName(b.full_name),'fa');});
+ const summary=$(summaryId),board=$(boardId);if(!summary||!board)return;
+ summary.innerHTML=`<div class="attendance-stat"><b>${agents.length.toLocaleString('fa-IR')}</b><small>افراد حاضر در صف</small></div><div class="attendance-stat"><b>${todayAtts.filter(x=>x.check_in_at).length.toLocaleString('fa-IR')}</b><small>حاضر امروز</small></div><div class="attendance-stat"><b>${monthLate.toLocaleString('fa-IR')}</b><small>روزهای تأخیر این ماه</small></div><div class="attendance-stat"><b>${monthHoliday.toLocaleString('fa-IR')}</b><small>حضور در تعطیلات این ماه</small></div><div class="attendance-stat"><b>${queue.filter(x=>x.status==='waiting').length.toLocaleString('fa-IR')}</b><small>در انتظار نوبت</small></div><div class="attendance-stat"><b>${current?esc(displayName(agents.find(a=>a.id===current.consultant_id)?.full_name)||'—'):'—'}</b><small>نوبت پذیرش فعلی</small></div>`;
+ board.innerHTML=orderedAgents.map(a=>{const at=byId[a.id],q=qById[a.id],b=bById[a.id];const time=x=>x?new Intl.DateTimeFormat('fa-IR',{hour:'2-digit',minute:'2-digit',timeZone:'Asia/Tehran'}).format(new Date(x)):'—';const qlabel=!q?'ثبت نشده':q.status==='called'?'نوبت فعلی':q.status==='waiting'?'در انتظار':q.status==='received'?'مشتری تحویل گرفته':'تمام شده';const start=at?.is_holiday?660:600,end=at?.is_holiday?1080:1200;const late=at?.check_in_at?Math.max(0,minsAt(at.check_in_at)-start):0;const early=at?.check_out_at?Math.max(0,end-minsAt(at.check_out_at)):0;const state=at?.check_in_at?(late?`تأخیر ${late.toLocaleString('fa-IR')} دقیقه`:'به‌موقع'):(nowMin>=start+30?'ورود ثبت نشده · غیبت احتمالی':'هنوز وارد نشده');const isMainAdmin=a.role==='admin';return `<article class="attendance-card"><div class="attendance-card-head"><b>${esc(displayName(a.full_name))}</b><span class="attendance-role-tag">${isMainAdmin?'مدیر اصلی':'مشاور'}</span></div><small>وضعیت: ${state}${at?.is_holiday?' · حضور در تعطیلات':''}</small><small>ورود: ${time(at?.check_in_at)} · خروج: ${time(at?.check_out_at)}${early?` · خروج زودهنگام ${early.toLocaleString('fa-IR')} دقیقه`:''}</small><small>گزارش ماه: ${atts.filter(x=>x.consultant_id===a.id).length.toLocaleString('fa-IR')} روز حضور · ${atts.filter(x=>x.consultant_id===a.id&&x.check_in_at&&lateMinutes(x)>0).length.toLocaleString('fa-IR')} روز تأخیر · ${atts.filter(x=>x.consultant_id===a.id&&x.is_holiday).length.toLocaleString('fa-IR')} روز تعطیل</small><small>نوبت: ${q?('#'+q.queue_no.toLocaleString('fa-IR')+' · '+qlabel):'—'}</small><div class="row-actions">${!at?.check_in_at?`<button type="button" class="primary" data-att-checkin="${a.id}">ثبت ورود</button>`:!at?.check_out_at?`<button type="button" class="secondary" data-att-checkout="${a.id}">ثبت خروج</button>`:'<span class="muted">تردد امروز کامل است</span>'}${q?.status==='called'?`<button type="button" class="ok" data-att-received="${q.id}">تحویل مشتری / نوبت بعدی</button>`:''}</div>${admin()&&!isMainAdmin?`<div class="row-actions"><input data-bonus-amount="${a.id}" inputmode="numeric" placeholder="پاداش این ماه (تومان)" value="${b?.amount?formatSlashNumber(b.amount):''}"><button type="button" data-bonus-save="${a.id}">ثبت پاداش دستی</button></div>`:''}</article>`;}).join('')||'<p class="muted">مشاور یا مدیر فعالی برای صف ثبت نشده است.</p>';
 }
-$('#attendanceRefresh')?.addEventListener('click',loadAttendanceBoard);
-$('#attendanceBoard')?.addEventListener('click',async e=>{
+async function handleAttendanceBoardClick(e){
  const ci=e.target.closest('[data-att-checkin]'),co=e.target.closest('[data-att-checkout]'),rc=e.target.closest('[data-att-received]'),bs=e.target.closest('[data-bonus-save]');
  if(ci){const holiday=confirm('آیا امروز روز تعطیل است؟\nتأیید = تعطیل | انصراف = روز عادی');const {data,error}=await sb.rpc('record_consultant_checkin',{p_consultant_id:ci.dataset.attCheckin,p_is_holiday:holiday});if(error)return bad(faErr(error));ok(`ورود ثبت شد؛ نوبت ${data?.queue_no||''} به صف اضافه شد.`);await loadAttendanceBoard();return;}
  if(co){const {error}=await sb.rpc('record_consultant_checkout',{p_consultant_id:co.dataset.attCheckout});if(error)return bad(faErr(error));ok('ساعت خروج ثبت شد.');await loadAttendanceBoard();return;}
  if(rc){const {data,error}=await sb.rpc('mark_consultant_received_customer',{p_queue_id:rc.dataset.attReceived});if(error)return bad(faErr(error));ok(data?.next_consultant_name?`نوبت بعدی: ${displayName(data.next_consultant_name)}`:'این نوبت ثبت شد؛ نفر دیگری در صف نیست.');await loadAttendanceBoard();return;}
  if(bs){if(!admin())return bad('ثبت پاداش فقط برای مدیر اصلی مجاز است.');const input=$(`[data-bonus-amount="${bs.dataset.bonusSave}"]`);const amount=parseLocalNumber(input?.value);if(amount<0)return bad('مبلغ پاداش معتبر نیست.');const bounds=jalaliMonthBounds(jalaliMonthToday());const {error}=await sb.rpc('save_attendance_bonus',{p_consultant_id:bs.dataset.bonusSave,p_period_start:bounds.start,p_period_end:bounds.end,p_amount:amount});if(error)return bad(faErr(error));ok('پاداش دستی ثبت شد.');await loadAttendanceBoard();}
-});
+}
+$('#attendanceBoard')?.addEventListener('click',handleAttendanceBoardClick);
+$('#internalAttendanceBoard')?.addEventListener('click',handleAttendanceBoardClick);
+$('#attendanceRefresh')?.addEventListener('click',loadAttendanceBoard);
+$('#internalAttendanceRefresh')?.addEventListener('click',loadAttendanceBoard);
 
 const addMonthsShared=(iso,n)=>{if(!iso)return null;const d=new Date(iso+'T12:00:00');if(Number.isNaN(d.getTime()))return null;const day=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+n);const last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();d.setDate(Math.min(day,last));return d;};
-// هشدار قراردادهای ۱۱ ماهه برای مدیر
+// هشدار قراردادهای ۱۱ ماهه برای مدیر؛ هر هشدار مستقیماً پرونده را برای اصلاح باز می‌کند.
+let rentDueRowsCache = new Map();
 async function rentDueAlert(){
  document.querySelectorAll('.rent-due-banner').forEach(el=>el.remove());
  if(!admin())return;
@@ -1553,6 +1567,18 @@ async function rentDueAlert(){
  const limit=Date.now()+30*86400000;
  const due=rows.filter(x=>{if(Number(x.folder_no)!==9)return false;const d=x.data||{};const when=d.reminder_date?new Date(d.reminder_date+'T00:00:00'):addMonthsShared(d.contract_date||d.archive_date,11);return when&&when.getTime()<=limit;});
  if(!due.length)return;
- const html='<b>⚠️ '+due.length.toLocaleString('fa-IR')+' قرارداد اجاره نزدیک یا گذشته از موعد تمدید است</b><br>'+due.slice(0,8).map(x=>esc(x.title)).join('، ');
+ rentDueRowsCache=new Map(due.map(x=>[String(x.id),x]));
+ const html='<b>⚠️ '+due.length.toLocaleString('fa-IR')+' قرارداد اجاره نزدیک یا گذشته از موعد تمدید است</b>'+due.slice(0,20).map(x=>`<div class="rent-due-alert-row"><span>${esc(x.title||x.data?.tenant||'قرارداد اجاره')}</span><button type="button" class="secondary" data-rent-alert-edit="${esc(x.id)}">بررسی و اصلاح قرارداد</button></div>`).join('');
  const host=$('#users');if(host){const el=document.createElement('div');el.className='rent-due-banner';el.innerHTML=html;host.prepend(el);}
 }
+function openRentDueArchiveEdit(id){
+ if(!admin())return bad('فقط مدیر اصلی می‌تواند قرارداد را اصلاح کند.');
+ const x=rentDueRowsCache.get(String(id));if(!x)return bad('پرونده اخطار پیدا نشد؛ فهرست را به‌روزرسانی کنید.');
+ tab('users');document.querySelectorAll('.admin-view').forEach(v=>v.classList.add('hidden'));
+ const panel=$('#managerArchivePanel');if(panel)panel.classList.remove('hidden');
+ $('#managerArchiveFolder').value='9';$('#managerArchiveTitle').textContent='۸. بایگانی اجاره';
+ buildManagerArchiveForm(9);clearManagerArchiveForm();const f=$('#managerArchiveForm'),d=x.data||{};
+ Object.entries(d).forEach(([k,val])=>{if(f.elements[k]){const field=(MANAGER_FOLDER_FIELDS[9]||[]).find(z=>z[0]===k);f.elements[k].value=field?.[2]==='date'&&val?isoToJalali(val):field?.[2]==='number'?formatSlashNumber(val):val;}});
+ f.elements.archive_id.value=x.id;const submit=f.querySelector('button[type="submit"]');if(submit)submit.textContent='ذخیره اصلاحات قرارداد';showManagerArchiveForm();
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-rent-alert-edit]');if(b)openRentDueArchiveEdit(b.dataset.rentAlertEdit);});
