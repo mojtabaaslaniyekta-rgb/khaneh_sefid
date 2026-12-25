@@ -729,10 +729,10 @@ body.manager-calculator-open{overflow:hidden}
 @media(min-width:800px){#users .manager-folders{grid-template-columns:repeat(4,minmax(0,1fr))}}
 
 /* حضور و غیاب و صف پذیرش */
-.attendance-summary{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
-.attendance-stat,.attendance-card{background:var(--card,#fff);border:1px solid var(--line,#dce5df);border-radius:14px;padding:10px;min-width:0}
-.attendance-stat b{display:block;font-size:1rem;margin-bottom:4px;overflow-wrap:anywhere}.attendance-stat small,.attendance-card small{display:block;color:var(--muted,#66756e);margin-top:5px}
-.attendance-card{margin:0}.attendance-card .row-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.attendance-card input{max-width:230px;min-width:140px}
+.attendance-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px;margin:14px 0}
+.attendance-stat,.attendance-card{background:var(--card,#fff);border:1px solid var(--line,#dce5df);border-radius:14px;padding:12px}
+.attendance-stat b{display:block;font-size:1.15rem;margin-bottom:4px}.attendance-stat small,.attendance-card small{display:block;color:var(--muted,#66756e);margin-top:5px}
+.attendance-card{margin:8px 0}.attendance-card .row-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.attendance-card input{max-width:230px;min-width:140px}
 
 /* حضور و نوبت پذیرش: کارت‌های فشرده دو ستونه */
 .attendance-board-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:start;margin:10px 0}
@@ -748,7 +748,14 @@ body.manager-calculator-open{overflow:hidden}
 .rent-due-alert-row button{font-size:.75rem;padding:5px 8px;white-space:nowrap}
 @media(max-width:420px){.attendance-board-grid{gap:6px}.attendance-board-grid .attendance-card{padding:7px}.attendance-card-head b{font-size:.82rem}.attendance-card small{font-size:.67rem}.attendance-board-grid .row-actions button{font-size:.66rem;padding:5px 6px}}
 
-/* نسخه نهایی: خلاصه حضور نیز دو ستونه و فشرده */
-.attendance-summary .attendance-stat{padding:8px;border-radius:11px}
-.attendance-summary .attendance-stat small{font-size:.7rem;line-height:1.5}
-#attendanceBoard.attendance-board-grid{display:grid}
+/* پنل عملیاتی و گزارش تاریخی حضور */
+.manager-operations-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0 18px}
+.manager-operations-grid button{min-height:42px;font-size:.82rem;padding:8px}
+.attendance-history-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.attendance-history-row{display:flex;flex-direction:column;gap:2px;border-top:1px solid var(--line,#dce5df);padding:6px 0;font-size:.75rem}
+.attendance-card details{margin-top:8px}.attendance-card summary{cursor:pointer;font-size:.78rem;color:var(--accent,#276749)}
+.bonus-detail{padding:5px;border-radius:8px;background:var(--soft,#edf2ef)}
+@media(max-width:420px){.manager-operations-grid,.attendance-history-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.manager-operations-grid button{font-size:.72rem;padding:6px}}
+
+#attendanceBoard,.attendance-board-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:start}
+#attendanceBoard .attendance-card{margin:0;padding:9px;min-width:0}
