@@ -305,10 +305,13 @@
       <div id="adminView-clients" class="admin-view hidden"><h3>بررسی مشتریان ثبت‌شده</h3><label class="admin-search">جستجوی مشتری<input id="adminClientSearch" type="search" placeholder="نام، شماره تماس یا درخواست"></label><div id="adminClientList" class="list"></div></div>
       <div id="adminView-attendance" class="admin-view hidden">
         <h3>گزارش حضور و غیاب و نوبت پذیرش</h3>
-        <p class="muted">این بخش فقط برای مشاهده گزارش‌ها و کنترل وضعیت صف است. ثبت ورود و خروج و تحویل مشتری فقط در پنل مدیر داخلی انجام می‌شود.</p>
+        <p class="muted">مدیر اصلی فقط گزارش‌ها و سوابق را مشاهده می‌کند؛ ثبت تردد و مدیریت صف بر عهده مدیر داخلی است.</p>
         <div class="attendance-summary" id="attendanceSummary"></div>
-        <div id="attendanceBoard" class="attendance-board-grid"><p class="muted">برای دریافت اطلاعات، دکمه به‌روزرسانی را بزنید.</p></div>
-        <button type="button" class="secondary" id="attendanceRefresh">به‌روزرسانی صف و حضور</button>
+        <div id="attendanceBoard" class="list"><p class="muted">برای دریافت اطلاعات، دکمه به‌روزرسانی را بزنید.</p></div>
+        <button type="button" class="secondary" id="attendanceRefresh">به‌روزرسانی گزارش امروز</button>
+        <h3>گزارش عملکرد حضور و غیاب در بازه دلخواه</h3>
+        <div class="form filter-form"><label>از تاریخ<input type="text" id="attendanceRangeStart" data-jalali-date readonly></label><label>تا تاریخ<input type="text" id="attendanceRangeEnd" data-jalali-date readonly></label><button type="button" class="primary" id="runAttendanceRangeReport">نمایش گزارش بازه</button></div>
+        <div id="attendanceRangeReport" class="list"></div><h3>سابقه نوبت‌های پذیرش</h3><div id="attendanceQueueHistory" class="list"></div><h3>دفتر ثبت پرداخت پاداش‌ها</h3><div id="attendanceBonusHistory" class="list"></div>
       </div>
       <div id="adminView-cooperation" class="admin-view hidden"><h3>پیگیری درخواست‌های همکاری</h3><label class="admin-search">جستجوی درخواست<input id="adminCooperationSearch" type="search" placeholder="نام مشتری، محله یا وضعیت"></label><div id="adminCooperationList" class="list"></div></div>
       <div id="adminView-performance" class="admin-view hidden">
@@ -336,11 +339,17 @@
     </section>
 
     <section id="internalManager" class="hidden">
-      <h2>پنل اختصاصی مدیر داخلی</h2>
-      <p class="muted">مدیر داخلی عملیات حضور و غیاب و صف پذیرش را انجام می‌دهد. مدیر اصلی نیز به این پنل دسترسی مشاهده و نظارت دارد؛ امکانات مدیریتی اصلی برای مدیر داخلی در دسترس نیست.</p>
+      <h2>پنل عملیاتی مدیر داخلی</h2>
+      <p class="muted">ثبت تردد، مدیریت صف پذیرش و ثبت فایل‌های دفتر از این بخش انجام می‌شود. گزارش‌های مدیریتی و پاداش در اختیار مدیر اصلی است.</p>
+      <div class="manager-operations-grid">
+        <button type="button" class="primary" id="internalRegisterFile">ثبت فایل جدید</button>
+        <button type="button" class="secondary" id="internalOpenFiles">مدیریت و ارجاع فایل‌های دفتر</button>
+        <button type="button" class="secondary" id="internalOpenClients">ثبت و مشاهده مشتریان</button>
+        <button type="button" class="secondary" id="internalAttendanceRefresh">به‌روزرسانی حضور و صف</button>
+      </div>
+      <h3>وضعیت امروز و صف پذیرش</h3>
       <div class="attendance-summary" id="internalAttendanceSummary"></div>
       <div id="internalAttendanceBoard" class="attendance-board-grid"><p class="muted">برای دریافت اطلاعات، دکمه به‌روزرسانی را بزنید.</p></div>
-      <button type="button" class="secondary" id="internalAttendanceRefresh">به‌روزرسانی صف و حضور</button>
     </section>
 
   </main>
@@ -434,8 +443,8 @@ if ('serviceWorker' in navigator) {
   let refreshed = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (refreshed) return; refreshed = true;
-    if (!sessionStorage.getItem('khaneh-sefid-sw-refresh-20261225-12')) {
-      sessionStorage.setItem('khaneh-sefid-sw-refresh-20261225-12','1'); location.reload();
+    if (!sessionStorage.getItem('khaneh-sefid-sw-refresh-20261225-13')) {
+      sessionStorage.setItem('khaneh-sefid-sw-refresh-20261225-13','1'); location.reload();
     }
   });
   window.addEventListener('load', async () => {
