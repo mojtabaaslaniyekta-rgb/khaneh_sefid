@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0f2e26">
 <title>املاک خانه سفید</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=20261225-11">
+<link rel="stylesheet" href="style.css?v=20261225-12">
 </head>
 <body>
 
@@ -74,6 +74,7 @@
     <button data-tab="requests">درخواست همکاری</button>
     <button data-tab="reports">تابلوی عملکرد مشاوران</button>
     <button data-tab="users" id="adminTab" class="hidden">مدیریت</button>
+    <button data-tab="internalManager" id="internalManagerTab" class="hidden">پنل مدیر داخلی</button>
   </nav>
 
   <main>
@@ -303,8 +304,8 @@
       </div>
       <div id="adminView-clients" class="admin-view hidden"><h3>بررسی مشتریان ثبت‌شده</h3><label class="admin-search">جستجوی مشتری<input id="adminClientSearch" type="search" placeholder="نام، شماره تماس یا درخواست"></label><div id="adminClientList" class="list"></div></div>
       <div id="adminView-attendance" class="admin-view hidden">
-        <h3>حضور و غیاب و نوبت پذیرش مشاوران</h3>
-        <p class="muted">ثبت ورود و خروج توسط مدیر داخلی یا مدیر اصلی انجام می‌شود. با ثبت ورود، نوبت پذیرش به‌صورت خودکار در انتهای صف قرار می‌گیرد.</p>
+        <h3>گزارش حضور و غیاب و نوبت پذیرش</h3>
+        <p class="muted">مدیر اصلی گزارش‌ها را مشاهده می‌کند و در صورت نیاز ثبت ورود، خروج یا تحویل مشتری را نیز انجام می‌دهد.</p>
         <div class="attendance-summary" id="attendanceSummary"></div>
         <div id="attendanceBoard" class="list"><p class="muted">برای دریافت اطلاعات، دکمه به‌روزرسانی را بزنید.</p></div>
         <button type="button" class="secondary" id="attendanceRefresh">به‌روزرسانی صف و حضور</button>
@@ -332,6 +333,14 @@
         <h3>افزودن مشاور جدید</h3><form id="adminCreateUserForm" class="form"><label>نام و نام خانوادگی<input name="full_name" required></label><label>ایمیل ورود<input name="email" type="email" required></label><label>رمز اولیه (حداقل ۸ کاراکتر)<input name="password" type="password" minlength="8" required></label><button class="primary span2">ایجاد حساب مشاور</button><p class="muted span2">ایجاد حساب از مسیر امن سرور انجام می‌شود؛ تابع admin-create-user باید در Supabase مستقر شود.</p></form>
         <h3>کاربران</h3><div class="form filter-form"><label style="margin:0">جستجو<input id="userSearch"></label><label style="margin:0">نقش<select id="roleFilter"><option value="">همه</option><option value="admin">مدیر</option><option value="agent">مشاور</option><option value="internal_manager">مدیر داخلی</option></select></label><label style="margin:0">وضعیت<select id="userStatusFilter"><option value="active">فقط فعال‌ها</option><option value="inactive">فقط غیرفعال‌ها</option><option value="all">همه وضعیت‌ها</option></select></label><button id="refreshUsers" type="button" class="ghost-btn-dark">به‌روزرسانی</button></div><div id="userList" class="list"></div>
       </div>
+    </section>
+
+    <section id="internalManager" class="hidden">
+      <h2>پنل اختصاصی مدیر داخلی</h2>
+      <p class="muted">در این پنل فقط عملیات حضور و غیاب و صف پذیرش در دسترس است. دسترسی به بخش‌های مدیریتی اصلی وجود ندارد.</p>
+      <div class="attendance-summary" id="internalAttendanceSummary"></div>
+      <div id="internalAttendanceBoard" class="attendance-board-grid"><p class="muted">برای دریافت اطلاعات، دکمه به‌روزرسانی را بزنید.</p></div>
+      <button type="button" class="secondary" id="internalAttendanceRefresh">به‌روزرسانی صف و حضور</button>
     </section>
 
   </main>
@@ -419,18 +428,18 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="bank-accounts.js"></script>
-<script src="app.js?v=20261225-11"></script>
+<script src="app.js?v=20261225-12"></script>
 <script>
 if ('serviceWorker' in navigator) {
   let refreshed = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (refreshed) return; refreshed = true;
-    if (!sessionStorage.getItem('khaneh-sefid-sw-refresh-20261225-11')) {
-      sessionStorage.setItem('khaneh-sefid-sw-refresh-20261225-11','1'); location.reload();
+    if (!sessionStorage.getItem('khaneh-sefid-sw-refresh-20261225-12')) {
+      sessionStorage.setItem('khaneh-sefid-sw-refresh-20261225-12','1'); location.reload();
     }
   });
   window.addEventListener('load', async () => {
-    try { const reg = await navigator.serviceWorker.register('./sw.js?v=20261225-11', {updateViaCache:'none'}); await reg.update(); } catch (e) { console.warn('Service worker update failed', e); }
+    try { const reg = await navigator.serviceWorker.register('./sw.js?v=20261225-12', {updateViaCache:'none'}); await reg.update(); } catch (e) { console.warn('Service worker update failed', e); }
   });
 }
 </script>
