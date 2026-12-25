@@ -1196,13 +1196,20 @@ $('#depositEditForm')?.addEventListener('submit',async e=>{e.preventDefault();co
 
 // اعلان‌ها
 // ============================================
+let knownNotifIds = null, audioCtx = null;
+document.addEventListener('pointerdown',()=>{try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();audioCtx.resume();}catch(_){}});
+function beep(){if(!audioCtx)return;[0,0.25].forEach(t=>{const o=audioCtx.createOscillator(),g=audioCtx.createGain(),at=audioCtx.currentTime+t;o.frequency.value=880;g.gain.value=0.25;o.connect(g);g.connect(audioCtx.destination);o.start(at);o.stop(at+0.18);});}
+
 async function loadNotifications() {
   if (!user) return;
   const { data, error } = await sb.from("notifications")
     .select("*").eq("user_id", user.id).order("created_at", { ascending: false }).limit(20);
   if (error) return;
+  const fresh = (data || []).some(n => !n.is_read && knownNotifIds && !knownNotifIds.has(n.id));
+  knownNotifIds = new Set((data || []).map(n => n.id));
   notifs = data || [];
   renderNotifications();
+  if (fresh) beep();
 }
 
 function renderNotifications() {
@@ -1428,9 +1435,16 @@ tab = function(name) { if(name === 'rentals' && !admin()) return toast('این �
 
 // ماشین‌حساب‌های مستقل: قیمت متری، تبدیل رهن/اجاره و برآورد ارزش واحد
 (function initPropertyCalculators(){
-  const num = value => { const s=String(value??'').replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^0-9.\-]/g,''); return Number(s)||0; };
+  const num = value => { const s=String(value??'').replace(/[٫]/g,'.').replace(/[۰-۹]/g,d=>'۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^0-9.\-]/g,''); return Number(s)||0; };
   const money = n => Number.isFinite(n) ? Math.round(n).toLocaleString('fa-IR')+' تومان' : '—';
   const decimal = n => Number.isFinite(n) ? n.toLocaleString('fa-IR',{maximumFractionDigits:2}) : '—';
+  const adjust = box => {
+    const get=k=>num(box.querySelector(`[data-calc="${k}"]`)?.value), has=k=>box.querySelector(`[data-calc="${k}"]`)?.checked!==false;
+    const age=Math.max(.5,1-get('age')*Math.max(0,get('depreciation'))/100);
+    const floor=Math.max(.5,1-(has('elevator')?0:Math.max(0,get('floorno'))*5/100));
+    const amen=Math.max(.5,1+(get('amenities')-(has('parking')?0:10)-(has('storage')?0:2))/100);
+    return {age,floor,amen,price:get('base')*age*floor*amen};
+  };
   function update(box){
     const get=k=>num(box.querySelector(`[data-calc="${k}"]`)?.value);
     const rate=box.querySelector('[data-result="rate"]');
@@ -1440,10 +1454,8 @@ tab = function(name) { if(name === 'rentals' && !admin()) return toast('این �
     const dep=get('deposit'), rent=get('rent'), factor=get('factor');
     if(rr){const equivalentRent=rent+(dep/1000000)*factor;const fullDeposit=factor>0?dep+(rent*1000000/factor):NaN;rr.innerHTML='اجاره معادل با احتساب رهن: '+(dep||rent?money(equivalentRent):'—')+'<br>رهن کامل معادل: '+(Number.isFinite(fullDeposit)&&(dep||rent)?money(fullDeposit):'—');}
     const vr=box.querySelector('[data-result="valuation"]');
-    const base=get('base'), unitArea=get('unitarea'), age=get('age'), depreciation=get('depreciation'), floorAdj=get('flooradj'), amenities=get('amenities');
-    const ageFactor=Math.max(.5,1-(age*Math.max(0,depreciation)/100));
-    const floorFactor=Math.max(.5,1+floorAdj/100), amenitiesFactor=Math.max(.5,1+amenities/100);
-    const adjusted=base*ageFactor*floorFactor*amenitiesFactor;
+    const base=get('base'), unitArea=get('unitarea');
+    const {age:ageFactor,floor:floorFactor,amen:amenitiesFactor,price:adjusted}=adjust(box);
     const value=adjusted*unitArea;
     if(vr)vr.innerHTML='ضریب سن بنا: '+decimal(ageFactor)+' · ضریب طبقه: '+decimal(floorFactor)+' · ضریب امکانات: '+decimal(amenitiesFactor)+'<br>قیمت تعدیل‌شده هر متر: '+(base>0?money(adjusted):'—')+'<br>ارزش تخمینی کل: '+(base>0&&unitArea>0?money(value):'—');
   }
@@ -1454,9 +1466,9 @@ tab = function(name) { if(name === 'rentals' && !admin()) return toast('این �
    const btn=e.target.closest('[data-calc-action="apply"]');if(!btn)return;
    const box=btn.closest('[data-calculator]');if(!box)return;
    const get=k=>num(box.querySelector(`[data-calc="${k}"]`)?.value);
-   const base=get('base'),area=get('unitarea'),age=get('age'),dep=get('depreciation'),floor=get('flooradj'),amen=get('amenities');
+   const base=get('base'),area=get('unitarea');
    if(!(base>0&&area>0))return bad('قیمت پایه نوساز و متراژ را وارد کنید.');
-   const adjusted=base*Math.max(.5,1-age*Math.max(0,dep)/100)*Math.max(.5,1+floor/100)*Math.max(.5,1+amen/100);
+   const adjusted=adjust(box).price;
    const priceText='برآورد '+Math.round(adjusted*area).toLocaleString('en-US')+' تومان؛ هر متر '+Math.round(adjusted).toLocaleString('en-US')+' تومان';
    let price=null;
    if(box.dataset.calculator==='file') price=$('#fileForm')?.elements?.price_text;
