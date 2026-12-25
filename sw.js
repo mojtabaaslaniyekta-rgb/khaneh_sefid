@@ -1,4 +1,4 @@
-const CACHE_NAME = "khaneh-sefid-20261225-attendance-v3";
+const CACHE_NAME = "khaneh-sefid-20261225-internal-workspace-v4";
 const CORE = ["./", "./index.html", "./style.css?v=20261225-13", "./app.js?v=20261225-13", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./logo-khaneh-sefid.png", "./bank-accounts.js"];
 const NETWORK_FIRST = new Set(["/", "/index.html", "/app.js", "/style.css", "/sw.js"]);
 self.addEventListener("install", event => { self.skipWaiting(); event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(CORE))); });
