@@ -733,3 +733,17 @@ body.manager-calculator-open{overflow:hidden}
 .attendance-stat,.attendance-card{background:var(--card,#fff);border:1px solid var(--line,#dce5df);border-radius:14px;padding:12px}
 .attendance-stat b{display:block;font-size:1.15rem;margin-bottom:4px}.attendance-stat small,.attendance-card small{display:block;color:var(--muted,#66756e);margin-top:5px}
 .attendance-card{margin:8px 0}.attendance-card .row-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.attendance-card input{max-width:230px;min-width:140px}
+
+/* حضور و نوبت پذیرش: کارت‌های فشرده دو ستونه */
+.attendance-board-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:start;margin:10px 0}
+.attendance-board-grid .attendance-card{margin:0;padding:9px;min-width:0;border-radius:12px}
+.attendance-card-head{display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap}
+.attendance-card-head b{font-size:.92rem;line-height:1.5}
+.attendance-role-tag{font-size:.68rem;color:var(--muted,#66756e);background:var(--soft,#edf2ef);border-radius:20px;padding:2px 6px}
+.attendance-card small{font-size:.72rem;line-height:1.6;margin-top:3px;overflow-wrap:anywhere}
+.attendance-board-grid .row-actions{gap:5px;margin-top:7px}
+.attendance-board-grid .row-actions button{font-size:.72rem;padding:6px 8px;min-height:32px}
+.attendance-board-grid .attendance-card input{max-width:100%;min-width:0;width:100%;font-size:.75rem}
+.rent-due-alert-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 0;border-top:1px solid currentColor;font-size:.85rem}
+.rent-due-alert-row button{font-size:.75rem;padding:5px 8px;white-space:nowrap}
+@media(max-width:420px){.attendance-board-grid{gap:6px}.attendance-board-grid .attendance-card{padding:7px}.attendance-card-head b{font-size:.82rem}.attendance-card small{font-size:.67rem}.attendance-board-grid .row-actions button{font-size:.66rem;padding:5px 6px}}
