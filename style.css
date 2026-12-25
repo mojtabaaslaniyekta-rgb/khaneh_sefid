@@ -727,3 +727,9 @@ body.manager-calculator-open{overflow:hidden}
 #users .manager-folders>button>b{font-size:13px;line-height:1.7}
 #users .manager-folders>button>span{font-size:24px}
 @media(min-width:800px){#users .manager-folders{grid-template-columns:repeat(4,minmax(0,1fr))}}
+
+/* حضور و غیاب و صف پذیرش */
+.attendance-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:10px;margin:14px 0}
+.attendance-stat,.attendance-card{background:var(--card,#fff);border:1px solid var(--line,#dce5df);border-radius:14px;padding:12px}
+.attendance-stat b{display:block;font-size:1.15rem;margin-bottom:4px}.attendance-stat small,.attendance-card small{display:block;color:var(--muted,#66756e);margin-top:5px}
+.attendance-card{margin:8px 0}.attendance-card .row-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.attendance-card input{max-width:230px;min-width:140px}
