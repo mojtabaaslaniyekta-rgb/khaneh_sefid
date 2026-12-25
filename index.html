@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0f2e26">
 <title>املاک خانه سفید</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=20261225-12">
+<link rel="stylesheet" href="style.css?v=20261225-13">
 </head>
 <body>
 
@@ -305,9 +305,9 @@
       <div id="adminView-clients" class="admin-view hidden"><h3>بررسی مشتریان ثبت‌شده</h3><label class="admin-search">جستجوی مشتری<input id="adminClientSearch" type="search" placeholder="نام، شماره تماس یا درخواست"></label><div id="adminClientList" class="list"></div></div>
       <div id="adminView-attendance" class="admin-view hidden">
         <h3>گزارش حضور و غیاب و نوبت پذیرش</h3>
-        <p class="muted">مدیر اصلی گزارش‌ها را مشاهده می‌کند و در صورت نیاز ثبت ورود، خروج یا تحویل مشتری را نیز انجام می‌دهد.</p>
+        <p class="muted">این بخش فقط برای مشاهده گزارش‌ها و کنترل وضعیت صف است. ثبت ورود و خروج و تحویل مشتری فقط در پنل مدیر داخلی انجام می‌شود.</p>
         <div class="attendance-summary" id="attendanceSummary"></div>
-        <div id="attendanceBoard" class="list"><p class="muted">برای دریافت اطلاعات، دکمه به‌روزرسانی را بزنید.</p></div>
+        <div id="attendanceBoard" class="attendance-board-grid"><p class="muted">برای دریافت اطلاعات، دکمه به‌روزرسانی را بزنید.</p></div>
         <button type="button" class="secondary" id="attendanceRefresh">به‌روزرسانی صف و حضور</button>
       </div>
       <div id="adminView-cooperation" class="admin-view hidden"><h3>پیگیری درخواست‌های همکاری</h3><label class="admin-search">جستجوی درخواست<input id="adminCooperationSearch" type="search" placeholder="نام مشتری، محله یا وضعیت"></label><div id="adminCooperationList" class="list"></div></div>
@@ -337,7 +337,7 @@
 
     <section id="internalManager" class="hidden">
       <h2>پنل اختصاصی مدیر داخلی</h2>
-      <p class="muted">در این پنل فقط عملیات حضور و غیاب و صف پذیرش در دسترس است. دسترسی به بخش‌های مدیریتی اصلی وجود ندارد.</p>
+      <p class="muted">مدیر داخلی عملیات حضور و غیاب و صف پذیرش را انجام می‌دهد. مدیر اصلی نیز به این پنل دسترسی مشاهده و نظارت دارد؛ امکانات مدیریتی اصلی برای مدیر داخلی در دسترس نیست.</p>
       <div class="attendance-summary" id="internalAttendanceSummary"></div>
       <div id="internalAttendanceBoard" class="attendance-board-grid"><p class="muted">برای دریافت اطلاعات، دکمه به‌روزرسانی را بزنید.</p></div>
       <button type="button" class="secondary" id="internalAttendanceRefresh">به‌روزرسانی صف و حضور</button>
@@ -428,7 +428,7 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="bank-accounts.js"></script>
-<script src="app.js?v=20261225-12"></script>
+<script src="app.js?v=20261225-13"></script>
 <script>
 if ('serviceWorker' in navigator) {
   let refreshed = false;
@@ -439,7 +439,7 @@ if ('serviceWorker' in navigator) {
     }
   });
   window.addEventListener('load', async () => {
-    try { const reg = await navigator.serviceWorker.register('./sw.js?v=20261225-12', {updateViaCache:'none'}); await reg.update(); } catch (e) { console.warn('Service worker update failed', e); }
+    try { const reg = await navigator.serviceWorker.register('./sw.js?v=20261225-13', {updateViaCache:'none'}); await reg.update(); } catch (e) { console.warn('Service worker update failed', e); }
   });
 }
 </script>
