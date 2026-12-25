@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0f2e26">
 <title>املاک خانه سفید</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=20261225-10">
+<link rel="stylesheet" href="style.css?v=20261225-11">
 </head>
 <body>
 
@@ -270,6 +270,7 @@
       <div class="admin-subnav admin-tile-grid">
         <button type="button" data-admin-view="overview" class="active"><span>▦</span><b>خلاصه مدیریت</b><small>نمای کلی دفتر</small></button>
         <button type="button" data-admin-view="properties"><span>▣</span><b>فایل‌های مشاوران</b><small>بررسی و ارجاع فایل‌ها</small></button>
+        <button type="button" data-admin-view="attendance"><span>◷</span><b>حضور و نوبت پذیرش</b><small>ثبت ورود و خروج و صف مشاوران</small></button>
         <button type="button" data-admin-view="rentals"><span>⌂</span><b>بایگانی اجاره</b><small>پیگیری قراردادها</small></button>
         <button type="button" data-admin-view="clients"><span>♙</span><b>بررسی مشتریان</b><small>پرونده‌های دفتر</small></button>
         <button type="button" data-admin-view="cooperation"><span>⇄</span><b>پیگیری همکاری‌ها</b><small>درخواست‌های بین مشاوران</small></button>
@@ -301,6 +302,13 @@
         <div id="rentalList" class="list"></div>
       </div>
       <div id="adminView-clients" class="admin-view hidden"><h3>بررسی مشتریان ثبت‌شده</h3><label class="admin-search">جستجوی مشتری<input id="adminClientSearch" type="search" placeholder="نام، شماره تماس یا درخواست"></label><div id="adminClientList" class="list"></div></div>
+      <div id="adminView-attendance" class="admin-view hidden">
+        <h3>حضور و غیاب و نوبت پذیرش مشاوران</h3>
+        <p class="muted">ثبت ورود و خروج توسط مدیر داخلی یا مدیر اصلی انجام می‌شود. با ثبت ورود، نوبت پذیرش به‌صورت خودکار در انتهای صف قرار می‌گیرد.</p>
+        <div class="attendance-summary" id="attendanceSummary"></div>
+        <div id="attendanceBoard" class="list"><p class="muted">برای دریافت اطلاعات، دکمه به‌روزرسانی را بزنید.</p></div>
+        <button type="button" class="secondary" id="attendanceRefresh">به‌روزرسانی صف و حضور</button>
+      </div>
       <div id="adminView-cooperation" class="admin-view hidden"><h3>پیگیری درخواست‌های همکاری</h3><label class="admin-search">جستجوی درخواست<input id="adminCooperationSearch" type="search" placeholder="نام مشتری، محله یا وضعیت"></label><div id="adminCooperationList" class="list"></div></div>
       <div id="adminView-performance" class="admin-view hidden">
         <h3>ارزیابی و درآمد ماهانه مشاوران</h3>
@@ -411,18 +419,18 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="bank-accounts.js"></script>
-<script src="app.js?v=20261225-10"></script>
+<script src="app.js?v=20261225-11"></script>
 <script>
 if ('serviceWorker' in navigator) {
   let refreshed = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (refreshed) return; refreshed = true;
-    if (!sessionStorage.getItem('khaneh-sefid-sw-refresh-20261225-10')) {
-      sessionStorage.setItem('khaneh-sefid-sw-refresh-20261225-10','1'); location.reload();
+    if (!sessionStorage.getItem('khaneh-sefid-sw-refresh-20261225-11')) {
+      sessionStorage.setItem('khaneh-sefid-sw-refresh-20261225-11','1'); location.reload();
     }
   });
   window.addEventListener('load', async () => {
-    try { const reg = await navigator.serviceWorker.register('./sw.js?v=20261225-10', {updateViaCache:'none'}); await reg.update(); } catch (e) { console.warn('Service worker update failed', e); }
+    try { const reg = await navigator.serviceWorker.register('./sw.js?v=20261225-11', {updateViaCache:'none'}); await reg.update(); } catch (e) { console.warn('Service worker update failed', e); }
   });
 }
 </script>
