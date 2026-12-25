@@ -759,3 +759,11 @@ body.manager-calculator-open{overflow:hidden}
 
 #attendanceBoard,.attendance-board-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:start}
 #attendanceBoard .attendance-card{margin:0;padding:9px;min-width:0}
+
+/* فضای کاری مستقل مدیر داخلی */
+#internalManager .internal-workspace{margin:14px 0;padding:12px;border:1px solid var(--border,#d8dee8);border-radius:14px;background:var(--card,#fff)}
+#internalManager .internal-workspace.hidden{display:none!important}
+#internalManagerViews>.admin-view{display:block}
+#internalManagerViews>.admin-view.hidden{display:none!important}
+#internalManager #internalFileWorkspace .form{margin-top:12px}
+#internalManager .manager-operations-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
