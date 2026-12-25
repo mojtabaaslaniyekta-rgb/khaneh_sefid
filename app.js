@@ -233,6 +233,7 @@ async function enter(authUser) {
   if($("#myPhone")) $("#myPhone").value=profile.phone||"";
   tab("dash");
   await loadNotifications();
+  rentDueAlert();
   if (!pollTimer) {
     pollTimer = setInterval(loadNotifications, 10000);
     sb.channel('my-notifications').on('postgres_changes',{event:'*',schema:'public',table:'notifications',filter:'user_id=eq.'+user.id},()=>loadNotifications()).subscribe();
@@ -1079,7 +1080,6 @@ function renderManagerArchiveList(){
  if(!rows.length){host.innerHTML='<p class="muted">پرونده‌ای مطابق جست‌وجو پیدا نشد.</p>';return;}
  const pageRows=rows;
  const fields=MANAGER_FOLDER_FIELDS[folderNo]||[];
- const addMonths=(iso,n)=>{if(!iso)return null;const d=new Date(iso+'T12:00:00');if(Number.isNaN(d.getTime()))return null;const day=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+n);const last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();d.setDate(Math.min(day,last));return d;};
  const today=new Date();today.setHours(0,0,0,0);
  const val=(key,value,type)=>{
   if(value==null||value==='')return '';
@@ -1115,7 +1115,7 @@ function renderManagerArchiveList(){
   let reminderMarkup='';
   if(folderNo===9){
    const reminderDate=d.reminder_date||null;
-   const due=reminderDate?new Date(reminderDate+'T00:00:00'):addMonths(d.contract_date,11);
+   const due=reminderDate?new Date(reminderDate+'T00:00:00'):addMonthsShared(d.contract_date||d.archive_date,11);
    if(due&&!Number.isNaN(due.getTime())){
     const days=Math.ceil((due.getTime()-today.getTime())/86400000);
     if(days<=0)reminderMarkup='<div class="rental-reminder overdue">اخطار پیگیری: موعد ۱۱ماهه قرارداد رسیده است</div>';
@@ -1123,7 +1123,7 @@ function renderManagerArchiveList(){
     else reminderMarkup=`<div class="muted">موعد پیگیری: ${isoToJalali(due.toISOString().slice(0,10))}</div>`;
    }
   }
-  const compact=true;const compactLine=[d.area?`متراژ ${val('area',d.area,'number')} متر`: '',d.bedrooms?`${val('bedrooms',d.bedrooms,'number')} خواب`:'',d.floor?`طبقه ${val('floor',d.floor,'number')}`:''].filter(Boolean).join(' · ');const moneyLine=[d.price?`قیمت ${val('price',d.price,'number')} تومان`:'',d.deposit?`رهن ${val('deposit',d.deposit,'number')} تومان`:'',d.rent?`اجاره ${val('rent',d.rent,'number')} تومان`:''].filter(Boolean).join(' · ');const managerArea=d.area||d.land_area||d.built_area;const perMeter=(folderNo>=2&&folderNo<=6)?pricePerMeterDisplay(d.price,managerArea):'';const locationLine=[d.address,d.tower].filter(Boolean).join(' / ');const archiveLine=d.archive_date?`تاریخ بایگانی: ${val('archive_date',d.archive_date,'date')}`:'';return `<article class="manager-archive-record ${compact?'manager-archive-compact':''}" data-archive-card="${esc(x.id)}" data-archive-rent-card="${folderNo===7?'1':'0'}" tabindex="0" role="button" aria-expanded="false" title="${folderNo===7?'برای بایگانی، کارت را لمس ممتد کنید':'برای مشاهده اطلاعات کامل لمس کنید'}"><b>${esc(title)}</b>${compact?`<div class="manager-compact-line">${esc(compactLine||primary.slice(0,1).join(' · ')||'اطلاعات پرونده')}</div><div class="manager-compact-line">${esc(moneyLine||primary.slice(1,2).join(' · '))}</div>${perMeter?`<div class="manager-compact-line price-per-meter">${esc(perMeter)}</div>`:''}<div class="manager-compact-line">${esc(locationLine||secondary.slice(0,1).join(' · '))}</div><div class="manager-compact-line">${esc(archiveLine)}</div>`:''}${phones?`<div class="muted">${phones}</div>`:''}${reminderMarkup}<div class="muted">ثبت: ${formatTimestampJalali(x.created_at)}</div><div class="manager-archive-full-details hidden"><div class="manager-archive-detail-grid">${detailItems}</div>${notesDetail}</div><div data-archive-photos="${esc(x.id)}"></div><div class="row-actions"><button type="button" data-archive-edit="${esc(x.id)}">ویرایش</button>${folderNo===7?`<button type="button" class="rent-archive-action hidden" data-rent-archive="${esc(x.id)}">انتقال به بایگانی</button>`:''}<button type="button" class="danger" data-archive-delete="${esc(x.id)}">حذف پرونده</button></div></article>`;
+  const compact=true;const compactLine=[d.area?`متراژ ${val('area',d.area,'number')} متر`: '',d.bedrooms?`${val('bedrooms',d.bedrooms,'number')} خواب`:'',d.floor?`طبقه ${val('floor',d.floor,'number')}`:''].filter(Boolean).join(' · ');const moneyLine=[d.price?`قیمت ${val('price',d.price,'number')} تومان`:'',d.deposit?`رهن ${val('deposit',d.deposit,'number')} تومان`:'',d.rent?`اجاره ${val('rent',d.rent,'number')} تومان`:''].filter(Boolean).join(' · ');const managerArea=d.area||d.land_area||d.built_area;const perMeter=(folderNo>=2&&folderNo<=6)?pricePerMeterDisplay(d.price,managerArea):'';const locationLine=[d.address,d.tower].filter(Boolean).join(' / ');const archiveLine=d.archive_date?`تاریخ بایگانی: ${val('archive_date',d.archive_date,'date')}`:'';return `<article class="manager-archive-record ${compact?'manager-archive-compact':''}" data-archive-card="${esc(x.id)}" data-archive-rent-card="${folderNo===7?'1':'0'}" tabindex="0" role="button" aria-expanded="false" title="${folderNo===7?'برای بایگانی، کارت را لمس ممتد کنید':'برای مشاهده اطلاعات کامل لمس کنید'}"><b>${esc(title)}</b>${compact?`<div class="manager-compact-line">${esc(compactLine||primary.slice(0,1).join(' · ')||'اطلاعات پرونده')}</div><div class="manager-compact-line">${esc(moneyLine||primary.slice(1,2).join(' · '))}</div>${perMeter?`<div class="manager-compact-line price-per-meter">${esc(perMeter)}</div>`:''}<div class="manager-compact-line">${esc(locationLine||secondary.slice(0,1).join(' · '))}</div><div class="manager-compact-line">${esc(archiveLine)}</div>`:''}${phones?`<div class="muted">${phones}</div>`:''}${reminderMarkup}<div class="muted">ثبت: ${formatTimestampJalali(x.created_at)}</div><div class="manager-archive-full-details hidden"><div class="manager-archive-detail-grid">${detailItems}</div>${notesDetail}</div><div data-archive-photos="${esc(x.id)}"></div><div class="row-actions"><button type="button" data-archive-edit="${esc(x.id)}">ویرایش</button>${folderNo===7?`<button type="button" class="rent-archive-action hidden" data-rent-archive="${esc(x.id)}">انتقال به بایگانی</button>`:''}${folderNo>=2&&folderNo<=7?`<button type="button" data-publish-all="${esc(x.id)}">ارجاع به همه</button><button type="button" data-publish-one="${esc(x.id)}">انتقال به مشاور</button>`:''}<button type="button" class="danger" data-archive-delete="${esc(x.id)}">حذف پرونده</button></div></article>`;
  }).join('')+'</div>'+`<div class="manager-archive-count">${rows.length.toLocaleString('fa-IR')} پرونده · نمایش همه پرونده‌ها در همین صفحه${folderNo===9?(managerArchiveSortDirection==='asc'?' · قدیمی به جدید':' · جدید به قدیمی'):''}</div>`;
  host.querySelectorAll('[data-archive-photos]').forEach(async el=>{el.innerHTML=await managerArchivePhotoMarkup(el.dataset.archivePhotos);});
 }
@@ -1143,7 +1143,9 @@ $('#managerArchiveForm')?.addEventListener('submit',async e=>{
  const normPhone=x=>latinDigits(String(x||'')).replace(/\D/g,'').replace(/^0098/,'0').replace(/^98/,'0');
  const newPhones=[data.phone1,data.phone2].map(normPhone).filter(Boolean);
  if(newPhones.length){let existing;try{existing=await fetchAllManagerArchiveRows();}catch(phoneErr){return bad(faErr(phoneErr));}const matches=(existing||[]).filter(row=>row.id!==f.elements.archive_id.value&&[row.data?.phone1,row.data?.phone2].map(normPhone).some(n=>n&&newPhones.includes(n)));if(matches.length){const details=matches.map(row=>`زونکن ${row.folder_no}: ${row.title||'پرونده'}`).join('\n');if(!confirm('این شماره تلفن قبلاً در زونکن دیگری ثبت شده است:\n'+details+'\nآیا با وجود پرونده‌های قبلی ادامه می‌دهید؟'))return;}}
- const payload={folder_no:folderNo,title,reference_no:null,details:data.notes||null,data,created_by:user.id};
+ // کلیدهای سیستمی (منبع فایل و سابقه ارسال) هنگام ویرایش حفظ شوند
+  Object.entries(managerArchiveCache.get(String(f.elements.archive_id.value))?.data||{}).forEach(([k,val])=>{if(k==='source_property_id'||k.startsWith('sent_'))data[k]=val;});
+  const payload={folder_no:folderNo,title,reference_no:null,details:data.notes||null,data,created_by:user.id};
  const id=f.elements.archive_id.value;let result,archiveId=id;
  if(id)result=await sb.from('manager_archive_items').update({title,details:data.notes||null,data}).eq('id',id);
  else {result=await sb.from('manager_archive_items').insert(payload).select('id').single();archiveId=result.data?.id;}
@@ -1491,3 +1493,34 @@ tab = function(name) { if(name === 'rentals' && !admin()) return toast('این �
    price.value=priceText;price.dispatchEvent(new Event('input',{bubbles:true}));ok('برآورد در فیلد قیمت ثبت شد.');
  });
 })();
+
+// ارجاع فایل مدیریت به همه مشاوران یا انتقال به بانک فایل یک مشاور
+async function publishArchive(id,consultant){
+ const {error}=await sb.rpc('publish_archive_file',{p_archive_id:id,p_consultant:consultant});
+ if(error)return bad(faErr(error));
+ ok(consultant?'فایل به بانک فایل مشاور منتقل شد.':'فایل برای همه مشاوران ارسال شد.');
+}
+$('#managerArchiveList')?.addEventListener('click',async e=>{
+ const all=e.target.closest('[data-publish-all]');
+ if(all){if(confirm('این فایل با شماره مالک برای همه مشاوران نمایش داده شود؟'))await publishArchive(all.dataset.publishAll,null);return;}
+ const one=e.target.closest('[data-publish-one]');if(!one)return;
+ const {data,error}=await sb.from('profiles').select('id,full_name').eq('role','consultant').eq('is_active',true).order('full_name');
+ if(error)return bad(faErr(error));
+ const modal=document.createElement('div');modal.className='modal';
+ modal.innerHTML='<div class="modal-card"><h3>انتقال به مشاور</h3><select>'+data.map(p=>`<option value="${esc(p.id)}">${esc(p.full_name)}</option>`).join('')+'</select><div class="row-actions"><button type="button" class="primary" data-ok>انتقال</button><button type="button" class="secondary" data-no>انصراف</button></div></div>';
+ document.body.appendChild(modal);
+ modal.addEventListener('click',async ev=>{if(ev.target.closest('[data-ok]')){const who=modal.querySelector('select').value;modal.remove();if(who)await publishArchive(one.dataset.publishOne,who);}else if(ev.target.closest('[data-no]'))modal.remove();});
+});
+
+const addMonthsShared=(iso,n)=>{if(!iso)return null;const d=new Date(iso+'T12:00:00');if(Number.isNaN(d.getTime()))return null;const day=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+n);const last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();d.setDate(Math.min(day,last));return d;};
+// هشدار قراردادهای ۱۱ ماهه برای مدیر
+async function rentDueAlert(){
+ document.querySelectorAll('.rent-due-banner').forEach(el=>el.remove());
+ if(!admin())return;
+ let rows;try{rows=await fetchAllManagerArchiveRows();}catch(_){return;}
+ const limit=Date.now()+30*86400000;
+ const due=rows.filter(x=>{if(Number(x.folder_no)!==9)return false;const d=x.data||{};const when=d.reminder_date?new Date(d.reminder_date+'T00:00:00'):addMonthsShared(d.contract_date||d.archive_date,11);return when&&when.getTime()<=limit;});
+ if(!due.length)return;
+ const html='<b>⚠️ '+due.length.toLocaleString('fa-IR')+' قرارداد اجاره نزدیک یا گذشته از موعد تمدید است</b><br>'+due.slice(0,8).map(x=>esc(x.title)).join('، ');
+ ['#dash','#users'].forEach(s=>{const host=$(s);if(!host)return;const el=document.createElement('div');el.className='rent-due-banner';el.innerHTML=html;host.prepend(el);});
+}
