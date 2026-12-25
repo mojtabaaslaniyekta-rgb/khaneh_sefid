@@ -598,7 +598,7 @@ $('#fileForm').onsubmit = async e => {
   catch(err) { bad('فایل ثبت شد، اما بارگذاری عکس کامل نشد: '+faErr(err)); }
   form.reset(); await files(); ok('فایل ثبت شد.');
 };
-async function fetchAllPropertyRows(){let rows=[],from=0;while(true){const {data,error}=await sb.from('properties').select('*,owner:profiles!properties_owner_consultant_id_fkey(full_name,phone)').order('created_at',{ascending:false}).range(from,from+999);if(error)throw error;rows=rows.concat(data||[]);if(!data||data.length<1000)break;from+=1000;}return rows;}
+async function fetchAllPropertyRows(){let rows=[],from=0;while(true){const {data,error}=await sb.from('properties').select('*,owner:profiles!properties_owner_consultant_id_fkey(full_name,phone,role)').order('created_at',{ascending:false}).range(from,from+999);if(error)throw error;rows=rows.concat(data||[]);if(!data||data.length<1000)break;from+=1000;}return rows;}
 async function files() {
   let data;try{data=await fetchAllPropertyRows();}catch(error){return bad(faErr(error));}
   allFiles=(data||[]).filter(f=>f.visibility==='shared' || f.assigned_consultant_id===user.id || f.owner_consultant_id===user.id || canManageFiles());
@@ -613,11 +613,11 @@ function applyFileFilters() {
 async function renderFiles() {
   const host=$('#fileList');
   if(!fileFiltered.length){host.innerHTML='<p class="muted">فایلی برای نمایش وجود ندارد.</p>';return;}
-  const html=await Promise.all(fileFiltered.map(async f=>`<article class="agent-file-card" data-file-card="${esc(f.id)}" tabindex="0" role="button" aria-expanded="false">
+  const html=await Promise.all(fileFiltered.map(async f=>`<article class="agent-file-card${f.owner?.role==='internal_manager'?' by-internal-manager':''}" data-file-card="${esc(f.id)}" tabindex="0" role="button" aria-expanded="false">
     <div class="agent-file-card-head"><b>${esc(f.title||((f.category||'ملک')+' · '+(f.area||'')))}</b><span class="badge">${esc(f.deal_group||'')}</span></div>
     <div>👤 ${esc(f.customer_name||'نام مشتری ثبت نشده')}</div>
     <div class="muted">📍 ${esc(f.area||'—')}${f.area_m2?' · '+esc(formatSlashNumber(f.area_m2))+' متر':''}</div>
-    <div class="muted">${f.price_text?esc(formatNumericDisplay(f.price_text)):'قیمت ثبت نشده'}</div>
+    ${f.deal_group==='رهن و اجاره'?'':`<div class="muted">${f.price_text?esc(formatNumericDisplay(f.price_text)):'قیمت ثبت نشده'}</div>`}
     ${f.deal_group==='رهن و اجاره'?`<small class="rent-values">رهن: ${esc(formatSlashNumber(f.deposit_amount||0))} تومان · اجاره ماهانه: ${esc(formatSlashNumber(f.monthly_rent||0))} تومان</small>`:''}
     ${pricePerMeterDisplay(f.price_text,f.area_m2)?`<small class="price-per-meter">${esc(pricePerMeterDisplay(f.price_text,f.area_m2))}</small>`:''}
     <div class="agent-file-full-details hidden">
@@ -1375,7 +1375,18 @@ $('#adminCreateUserForm').onsubmit = async e => {
 };
 
 // نمایش/مخفی‌سازی ماشین‌حساب سه‌منظوره در سربرگ بانک فایل مشاوران
-$('#agentCalculatorToggle')?.addEventListener('click',()=>{const panel=$('#agentCalculatorPanel'),btn=$('#agentCalculatorToggle');if(!panel||!btn)return;panel.classList.toggle('hidden');const open=!panel.classList.contains('hidden');btn.setAttribute('aria-expanded',String(open));btn.textContent=open?'بستن ماشین‌حساب سه‌منظوره':'ماشین‌حساب سه‌منظوره املاک';if(open)panel.scrollIntoView({behavior:'smooth',block:'start'});});
+(function initAgentCalculatorPanel(){
+ const btn=$('#agentCalculatorToggle'),panel=$('#agentCalculatorPanel');
+ if(!btn||!panel)return;
+ document.body.appendChild(panel);
+ const close=document.createElement('button');
+ close.type='button';close.className='secondary manager-calculator-close';close.textContent='بستن ماشین‌حساب';
+ panel.prepend(close);
+ const setOpen=open=>{panel.classList.toggle('hidden',!open);btn.setAttribute('aria-expanded',String(open));document.body.classList.toggle('manager-calculator-open',open);if(open)panel.scrollTop=0;};
+ btn.addEventListener('click',()=>setOpen(true));
+ close.addEventListener('click',()=>setOpen(false));
+ panel.addEventListener('click',e=>{if(e.target.closest('[data-calc-action="apply"]'))setOpen(false);});
+})();
 // ماشین‌حساب مدیریت به‌صورت پنجره مستقل روی صفحه باز می‌شود تا زیر پنل‌ها یا محدوده‌های اسکرول پنهان نماند.
 (function initManagerCalculatorPanel(){
  const btn=document.getElementById('managerCalculatorToggle');
@@ -1402,7 +1413,7 @@ $('#agentCalculatorToggle')?.addEventListener('click',()=>{const panel=$('#agent
 })();
 
 // فیلدهای رهن و اجاره فقط در معامله رهن و اجاره نمایش داده شوند.
-function syncPropertyRentFields(form){if(!form)return;const isRent=form.querySelector('[name="deal_group"]')?.value==='رهن و اجاره';form.querySelectorAll('[data-rent-only-field]').forEach(label=>{label.classList.toggle('hidden',!isRent);label.hidden=!isRent;});}
+function syncPropertyRentFields(form){if(!form)return;const isRent=form.querySelector('[name="deal_group"]')?.value==='رهن و اجاره';form.querySelectorAll('[data-rent-only-field]').forEach(label=>{label.classList.toggle('hidden',!isRent);label.hidden=!isRent;});const price=form.querySelector('[name="price_text"]');if(price){const l=price.closest('label');l.classList.toggle('hidden',isRent);l.hidden=isRent;if(isRent)price.value='';}}
 ['#fileForm','#propertyEditForm'].forEach(selector=>{const form=document.querySelector(selector);if(!form)return;syncPropertyRentFields(form);form.querySelector('[name="deal_group"]')?.addEventListener('change',()=>syncPropertyRentFields(form));});
 document.addEventListener('change',e=>{if(e.target.matches('#fileForm [name="deal_group"],#propertyEditForm [name="deal_group"]'))syncPropertyRentFields(e.target.form);});
 
