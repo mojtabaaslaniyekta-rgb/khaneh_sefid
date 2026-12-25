@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0f2e26">
 <title>املاک خانه سفید</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=20261225-4">
+<link rel="stylesheet" href="style.css?v=20261225-6">
 </head>
 <body>
 
@@ -160,7 +160,7 @@
   <div class="calc-grid">
     <article class="calc-card"><h4>۱. محاسبه قیمت هر متر</h4><label>قیمت کل ملک (تومان)<input data-calc="total" data-group-number inputmode="numeric" placeholder="مثلاً ۱۲/۰۰۰/۰۰۰/۰۰۰"></label><label>متراژ (مترمربع)<input data-calc="area" data-group-number inputmode="numeric" placeholder="مثلاً ۱۲۰"></label><div class="calc-result" data-result="rate">قیمت هر متر: —</div></article>
     <article class="calc-card"><h4>۲. تبدیل رهن و اجاره</h4><label>مبلغ رهن (تومان)<input data-calc="deposit" data-group-number inputmode="numeric" placeholder="مثلاً ۱/۰۰۰/۰۰۰/۰۰۰"></label><label>اجاره ماهانه (تومان)<input data-calc="rent" data-group-number inputmode="numeric" placeholder="مثلاً ۲۰/۰۰۰/۰۰۰"></label><label>اجاره ماهانه هر یک میلیون رهن (تومان)<input data-calc="factor" data-group-number inputmode="numeric" value="۳۰/۰۰۰"></label><div class="calc-result" data-result="rent">معادل رهن کامل و اجاره معادل: —</div></article>
-    <article class="calc-card"><h4>۳. برآورد قیمت واحد</h4><label>قیمت هر متر واحد نوساز (تومان)<input data-calc="base" data-group-number inputmode="numeric" placeholder="قیمت پایه منطقه/برج"></label><label>متراژ واحد (مترمربع)<input data-calc="unitarea" data-group-number inputmode="numeric"></label><label>سن بنا (سال)<input data-calc="age" data-group-number inputmode="numeric" value="۰"></label><label>افت سالانه سن بنا (درصد)<input data-calc="depreciation" data-group-number inputmode="decimal" value="1.5"></label><label>تعدیل طبقه (درصد؛ مثبت یا منفی)<input data-calc="flooradj" inputmode="decimal" value="۰"></label><label>تعدیل امکانات (درصد؛ مثبت یا منفی)<input data-calc="amenities" inputmode="decimal" value="۰"></label><small class="muted">درصد طبقه و امکانات را با توجه به عرف همان برج/محله وارد کنید؛ مثلاً ۳+ یا ۲-.</small><div class="calc-result" data-result="valuation">قیمت تعدیل‌شده هر متر: —<br>ارزش تخمینی کل: —</div><button type="button" class="secondary calc-apply" data-calc-action="apply">ثبت برآورد در فیلد قیمت فایل</button></article>
+    <article class="calc-card"><h4>۳. برآورد قیمت واحد</h4><label>قیمت هر متر واحد نوساز (تومان)<input data-calc="base" data-group-number inputmode="numeric" placeholder="قیمت پایه منطقه/برج"></label><label>متراژ واحد (مترمربع)<input data-calc="unitarea" data-group-number inputmode="numeric"></label><label>سن بنا (سال)<input data-calc="age" data-group-number inputmode="numeric" value="۰"></label><label>افت سالانه سن بنا (درصد)<input data-calc="depreciation" inputmode="decimal" value="1.5"></label><label style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" data-calc="parking" checked style="width:auto">پارکینگ دارد (نداشتن: ۱۰٪ کسر)</label><label style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" data-calc="storage" checked style="width:auto">انباری دارد (نداشتن: ۲٪ کسر)</label><label style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" data-calc="elevator" checked style="width:auto">آسانسور دارد (نداشتن: هر طبقه ۵٪ کسر)</label><label>طبقه واحد (همکف = ۰)<input data-calc="floorno" inputmode="numeric" value="۰"></label><label>سایر تعدیل‌ها (درصد؛ مثبت یا منفی)<input data-calc="amenities" inputmode="decimal" value="۰"></label><div class="calc-result" data-result="valuation">قیمت تعدیل‌شده هر متر: —<br>ارزش تخمینی کل: —</div><button type="button" class="secondary calc-apply" data-calc-action="apply">ثبت برآورد در فیلد قیمت فایل</button></article>
   </div>
 </section></div>
       <form id="fileForm" class="form">
@@ -264,7 +264,7 @@
   <div class="calc-grid">
     <article class="calc-card"><h4>۱. محاسبه قیمت هر متر</h4><label>قیمت کل ملک (تومان)<input data-calc="total" data-group-number inputmode="numeric" placeholder="مثلاً ۱۲/۰۰۰/۰۰۰/۰۰۰"></label><label>متراژ (مترمربع)<input data-calc="area" data-group-number inputmode="numeric" placeholder="مثلاً ۱۲۰"></label><div class="calc-result" data-result="rate">قیمت هر متر: —</div></article>
     <article class="calc-card"><h4>۲. تبدیل رهن و اجاره</h4><label>مبلغ رهن (تومان)<input data-calc="deposit" data-group-number inputmode="numeric" placeholder="مثلاً ۱/۰۰۰/۰۰۰/۰۰۰"></label><label>اجاره ماهانه (تومان)<input data-calc="rent" data-group-number inputmode="numeric" placeholder="مثلاً ۲۰/۰۰۰/۰۰۰"></label><label>اجاره ماهانه هر یک میلیون رهن (تومان)<input data-calc="factor" data-group-number inputmode="numeric" value="۳۰/۰۰۰"></label><div class="calc-result" data-result="rent">معادل رهن کامل و اجاره معادل: —</div></article>
-    <article class="calc-card"><h4>۳. برآورد قیمت واحد</h4><label>قیمت هر متر واحد نوساز (تومان)<input data-calc="base" data-group-number inputmode="numeric" placeholder="قیمت پایه منطقه/برج"></label><label>متراژ واحد (مترمربع)<input data-calc="unitarea" data-group-number inputmode="numeric"></label><label>سن بنا (سال)<input data-calc="age" data-group-number inputmode="numeric" value="۰"></label><label>افت سالانه سن بنا (درصد)<input data-calc="depreciation" data-group-number inputmode="decimal" value="1.5"></label><label>تعدیل طبقه (درصد؛ مثبت یا منفی)<input data-calc="flooradj" inputmode="decimal" value="۰"></label><label>تعدیل امکانات (درصد؛ مثبت یا منفی)<input data-calc="amenities" inputmode="decimal" value="۰"></label><small class="muted">درصد طبقه و امکانات را با توجه به عرف همان برج/محله وارد کنید؛ مثلاً ۳+ یا ۲-.</small><div class="calc-result" data-result="valuation">قیمت تعدیل‌شده هر متر: —<br>ارزش تخمینی کل: —</div><button type="button" class="secondary calc-apply" data-calc-action="apply">انتقال برآورد به فیلد قیمت پرونده</button></article>
+    <article class="calc-card"><h4>۳. برآورد قیمت واحد</h4><label>قیمت هر متر واحد نوساز (تومان)<input data-calc="base" data-group-number inputmode="numeric" placeholder="قیمت پایه منطقه/برج"></label><label>متراژ واحد (مترمربع)<input data-calc="unitarea" data-group-number inputmode="numeric"></label><label>سن بنا (سال)<input data-calc="age" data-group-number inputmode="numeric" value="۰"></label><label>افت سالانه سن بنا (درصد)<input data-calc="depreciation" inputmode="decimal" value="1.5"></label><label style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" data-calc="parking" checked style="width:auto">پارکینگ دارد (نداشتن: ۱۰٪ کسر)</label><label style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" data-calc="storage" checked style="width:auto">انباری دارد (نداشتن: ۲٪ کسر)</label><label style="flex-direction:row;align-items:center;gap:8px"><input type="checkbox" data-calc="elevator" checked style="width:auto">آسانسور دارد (نداشتن: هر طبقه ۵٪ کسر)</label><label>طبقه واحد (همکف = ۰)<input data-calc="floorno" inputmode="numeric" value="۰"></label><label>سایر تعدیل‌ها (درصد؛ مثبت یا منفی)<input data-calc="amenities" inputmode="decimal" value="۰"></label><div class="calc-result" data-result="valuation">قیمت تعدیل‌شده هر متر: —<br>ارزش تخمینی کل: —</div><button type="button" class="secondary calc-apply" data-calc-action="apply">انتقال برآورد به فیلد قیمت پرونده</button></article>
   </div>
 </section></div>
       <div class="admin-subnav admin-tile-grid">
@@ -411,18 +411,18 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="bank-accounts.js"></script>
-<script src="app.js?v=20261225-4"></script>
+<script src="app.js?v=20261225-6"></script>
 <script>
 if ('serviceWorker' in navigator) {
   let refreshed = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (refreshed) return; refreshed = true;
-    if (!sessionStorage.getItem('khaneh-sefid-sw-refresh-20261225-4')) {
-      sessionStorage.setItem('khaneh-sefid-sw-refresh-20261225-4','1'); location.reload();
+    if (!sessionStorage.getItem('khaneh-sefid-sw-refresh-20261225-6')) {
+      sessionStorage.setItem('khaneh-sefid-sw-refresh-20261225-6','1'); location.reload();
     }
   });
   window.addEventListener('load', async () => {
-    try { const reg = await navigator.serviceWorker.register('./sw.js?v=20261225-4', {updateViaCache:'none'}); await reg.update(); } catch (e) { console.warn('Service worker update failed', e); }
+    try { const reg = await navigator.serviceWorker.register('./sw.js?v=20261225-6', {updateViaCache:'none'}); await reg.update(); } catch (e) { console.warn('Service worker update failed', e); }
   });
 }
 </script>
