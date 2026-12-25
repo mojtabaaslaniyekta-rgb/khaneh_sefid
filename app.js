@@ -233,7 +233,11 @@ async function enter(authUser) {
   if($("#myPhone")) $("#myPhone").value=profile.phone||"";
   tab("dash");
   await loadNotifications();
-  if (!pollTimer) pollTimer = setInterval(loadNotifications, 30000);
+  if (!pollTimer) {
+    pollTimer = setInterval(loadNotifications, 10000);
+    sb.channel('my-notifications').on('postgres_changes',{event:'*',schema:'public',table:'notifications',filter:'user_id=eq.'+user.id},()=>loadNotifications()).subscribe();
+    document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadNotifications();});
+  }
 }
 
 // ============================================
@@ -585,7 +589,7 @@ $('#fileForm').onsubmit = async e => {
   if(photos.length>4) return bad('حداکثر چهار عکس انتخاب کنید.');
   const {data,error}=await sb.from('properties').insert({
     owner_consultant_id:user.id, title:(v(form,'category')+' · '+v(form,'area')), deal_group:v(form,'deal_group'),
-    category:v(form,'category'), area:v(form,'area'), area_m2:parseLocalNumber(v(form,'area_m2'))||null,
+    category:v(form,'category'), customer_name:v(form,'customer_name'), area:v(form,'area'), area_m2:parseLocalNumber(v(form,'area_m2'))||null,
     price_text:v(form,'price_text'), deposit_amount:parseLocalNumber(v(form,'deposit_amount'))||0, monthly_rent:parseLocalNumber(v(form,'monthly_rent'))||0, owner_phone:v(form,'owner_phone').trim()||null, bedrooms:parseLocalNumber(v(form,'bedrooms'))||null, floor:v(form,'floor'),
     visibility:'personal', description:v(form,'description')
   }).select('id').single();
@@ -603,7 +607,7 @@ async function files() {
 function applyFileFilters() {
   const qs=($('#fileSearch')?.value||'').trim().toLowerCase(), cat=$('#fileCategoryFilter')?.value||'', deal=fileFolder||$('#fileDealFilter')?.value||'';
   renderCategoryFolders('fileCategoryFolders',fileFolder,'files');
-  fileFiltered=allFiles.filter(f=>(!qs||[f.title,f.area,f.price_text,f.description].some(x=>(x||'').toLowerCase().includes(qs)))&&(!cat||f.category===cat)&&(!deal||officeCategory(f.deal_group,f.category)===deal));
+  fileFiltered=allFiles.filter(f=>(!qs||[f.title,f.customer_name,f.area,f.price_text,f.description].some(x=>(x||'').toLowerCase().includes(qs)))&&(!cat||f.category===cat)&&(!deal||officeCategory(f.deal_group,f.category)===deal));
   renderFiles();
 }
 async function renderFiles() {
@@ -611,6 +615,7 @@ async function renderFiles() {
   if(!fileFiltered.length){host.innerHTML='<p class="muted">فایلی برای نمایش وجود ندارد.</p>';return;}
   const html=await Promise.all(fileFiltered.map(async f=>`<article class="agent-file-card" data-file-card="${esc(f.id)}" tabindex="0" role="button" aria-expanded="false">
     <div class="agent-file-card-head"><b>${esc(f.title||((f.category||'ملک')+' · '+(f.area||'')))}</b><span class="badge">${esc(f.deal_group||'')}</span></div>
+    <div>👤 ${esc(f.customer_name||'نام مشتری ثبت نشده')}</div>
     <div class="muted">📍 ${esc(f.area||'—')}${f.area_m2?' · '+esc(formatSlashNumber(f.area_m2))+' متر':''}</div>
     <div class="muted">${f.price_text?esc(formatNumericDisplay(f.price_text)):'قیمت ثبت نشده'}</div>
     ${f.deal_group==='رهن و اجاره'?`<small class="rent-values">رهن: ${esc(formatSlashNumber(f.deposit_amount||0))} تومان · اجاره ماهانه: ${esc(formatSlashNumber(f.monthly_rent||0))} تومان</small>`:''}
@@ -629,9 +634,9 @@ document.addEventListener('input',e=>{if(e.target.id==='fileSearch')applyFileFil
 document.addEventListener('change',e=>{if(['fileCategoryFilter','fileDealFilter'].includes(e.target.id))applyFileFilters();});
 $('#fileSearchClear').onclick=()=>{$('#fileSearch').value='';$('#fileCategoryFilter').value='';$('#fileDealFilter').value='';applyFileFilters();};
 const editModal=$('#propertyEditModal'), editForm=$('#propertyEditForm');
-function openPropertyEdit(id){ const f=allFiles.find(x=>x.id===id); if(!f)return; if(!canManageFiles()&&f.owner_consultant_id!==user.id)return bad('فقط ثبت‌کننده فایل یا مدیر می‌تواند ویرایش کند.'); for(const k of ['id','title','deal_group','category','area','area_m2','price_text','deposit_amount','monthly_rent','owner_phone','bedrooms','floor','description']) if(editForm.elements[k]) editForm.elements[k].value=editForm.elements[k].matches('[data-group-number]')?formatSlashNumber(f[k]??''):f[k]??''; syncPropertyRentFields(editForm); editModal.classList.remove('hidden'); }
+function openPropertyEdit(id){ const f=allFiles.find(x=>x.id===id); if(!f)return; if(!canManageFiles()&&f.owner_consultant_id!==user.id)return bad('فقط ثبت‌کننده فایل یا مدیر می‌تواند ویرایش کند.'); for(const k of ['id','customer_name','title','deal_group','category','area','area_m2','price_text','deposit_amount','monthly_rent','owner_phone','bedrooms','floor','description']) if(editForm.elements[k]) editForm.elements[k].value=editForm.elements[k].matches('[data-group-number]')?formatSlashNumber(f[k]??''):f[k]??''; syncPropertyRentFields(editForm); editModal.classList.remove('hidden'); }
 $('#propertyEditCancel').onclick=()=>editModal.classList.add('hidden');
-editForm.onsubmit=async e=>{e.preventDefault();const id=editForm.elements.id.value;const f=allFiles.find(x=>x.id===id);if(!f||(!canManageFiles()&&f.owner_consultant_id!==user.id))return bad('اجازه ویرایش این فایل را ندارید.');const patch={title:(v(editForm,'category')+' · '+v(editForm,'area')),deal_group:v(editForm,'deal_group'),category:v(editForm,'category'),area:v(editForm,'area'),area_m2:parseLocalNumber(v(editForm,'area_m2'))||null,price_text:v(editForm,'price_text'),deposit_amount:parseLocalNumber(v(editForm,'deposit_amount'))||0,monthly_rent:parseLocalNumber(v(editForm,'monthly_rent'))||0,owner_phone:v(editForm,'owner_phone').trim()||null,bedrooms:parseLocalNumber(v(editForm,'bedrooms'))||null,floor:v(editForm,'floor'),description:v(editForm,'description')};const {error}=await sb.from('properties').update(patch).eq('id',id);if(error)return bad(faErr(error));editModal.classList.add('hidden');ok('تغییرات فایل ذخیره شد.');await files();if(canManageFiles())await loadAdminProperties();};
+editForm.onsubmit=async e=>{e.preventDefault();const id=editForm.elements.id.value;const f=allFiles.find(x=>x.id===id);if(!f||(!canManageFiles()&&f.owner_consultant_id!==user.id))return bad('اجازه ویرایش این فایل را ندارید.');const patch={customer_name:v(editForm,'customer_name'),title:(v(editForm,'category')+' · '+v(editForm,'area')),deal_group:v(editForm,'deal_group'),category:v(editForm,'category'),area:v(editForm,'area'),area_m2:parseLocalNumber(v(editForm,'area_m2'))||null,price_text:v(editForm,'price_text'),deposit_amount:parseLocalNumber(v(editForm,'deposit_amount'))||0,monthly_rent:parseLocalNumber(v(editForm,'monthly_rent'))||0,owner_phone:v(editForm,'owner_phone').trim()||null,bedrooms:parseLocalNumber(v(editForm,'bedrooms'))||null,floor:v(editForm,'floor'),description:v(editForm,'description')};const {error}=await sb.from('properties').update(patch).eq('id',id);if(error)return bad(faErr(error));editModal.classList.add('hidden');ok('تغییرات فایل ذخیره شد.');await files();if(canManageFiles())await loadAdminProperties();};
 $('#fileList').addEventListener('click',async e=>{const edit=e.target.closest('[data-file-edit]');if(edit){e.stopPropagation();openPropertyEdit(edit.dataset.fileEdit);return;}const btn=e.target.closest('[data-file-del]');if(btn){e.stopPropagation();if(!confirm('این فایل حذف شود؟'))return;const {error}=await sb.from('properties').delete().eq('id',btn.dataset.fileDel);if(error)return bad(faErr(error));ok('فایل حذف شد.');await files();return;}const card=e.target.closest('[data-file-card]');if(card&&!e.target.closest('a,input,select,button')){const detail=card.querySelector('.agent-file-full-details');if(detail){detail.classList.toggle('hidden');card.setAttribute('aria-expanded',String(!detail.classList.contains('hidden')));}}});
 
 // ============================================
@@ -1370,6 +1375,8 @@ $('#agentCalculatorToggle')?.addEventListener('click',()=>{const panel=$('#agent
  const panel=document.getElementById('managerCalculatorPanel');
  const close=document.getElementById('managerCalculatorClose');
  if(!btn||!panel)return;
+ // پنل به body منتقل می‌شود تا استایل بخش‌های والد باعث سفید شدن آن در موبایل نشود.
+ document.body.appendChild(panel);
  const setOpen=open=>{
    panel.classList.toggle('hidden',!open);
    panel.hidden=!open;
