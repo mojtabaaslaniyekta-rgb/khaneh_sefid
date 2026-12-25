@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0f2e26">
 <title>املاک خانه سفید</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=20261224-3">
+<link rel="stylesheet" href="style.css?v=20261225-4">
 </head>
 <body>
 
@@ -167,7 +167,8 @@
         <label>گروه معامله<select name="deal_group"><option>رهن و اجاره</option><option>خرید و فروش</option><option>اداری تجاری</option><option>پیش‌فروش</option></select></label>
         <label>دسته‌بندی<select name="category"><option value="آپارتمان">آپارتمان</option><option value="ویلا">ویلا</option><option value="کلنگی">کلنگی</option><option value="زمین">زمین</option><option value="مغازه">مغازه</option><option value="اداری">اداری</option><option value="سایر">سایر</option></select></label>
         <label>محله / محدوده<input name="area" required></label>
-        <label>متراژ<input name="area_m2"  data-group-number inputmode="numeric"></label>
+        <label>نام مشتری / مالک<input name="customer_name" maxlength="120" required></label>
+<label>متراژ<input name="area_m2"  data-group-number inputmode="numeric"></label>
         <label>قیمت کل ملک (تومان)<input name="price_text" data-money-text inputmode="numeric" placeholder="مثلاً ۱۲/۵۰۰/۰۰۰/۰۰۰"><small class="price-per-meter" data-price-per-meter>قیمت هر متر: —</small></label>
         <label data-rent-only-field>مبلغ رهن (تومان؛ فقط رهن و اجاره)<input name="deposit_amount" data-group-number inputmode="numeric" value="0"></label>
         <label data-rent-only-field>اجاره ماهانه (تومان؛ فقط رهن و اجاره)<input name="monthly_rent" data-group-number inputmode="numeric" value="0"></label>
@@ -375,7 +376,8 @@
       <label>گروه معامله<select name="deal_group"><option>رهن و اجاره</option><option>خرید و فروش</option><option>اداری تجاری</option><option>پیش‌فروش</option></select></label>
       <label>دسته‌بندی<select name="category"><option>آپارتمان</option><option>ویلا</option><option>کلنگی</option><option>زمین</option><option>مغازه</option><option>اداری</option><option>سایر</option></select></label>
       <label>محله / محدوده<input name="area" required></label>
-      <label>متراژ<input name="area_m2"  data-group-number inputmode="numeric"></label>
+      <label>نام مشتری / مالک<input name="customer_name" maxlength="120" required></label>
+<label>متراژ<input name="area_m2"  data-group-number inputmode="numeric"></label>
       <label>قیمت کل ملک (تومان)<input name="price_text" data-money-text inputmode="numeric" placeholder="مثلاً ۱۲/۵۰۰/۰۰۰/۰۰۰"><small class="price-per-meter" data-price-per-meter>قیمت هر متر: —</small></label>
       <label data-rent-only-field>مبلغ رهن (تومان؛ فقط رهن و اجاره)<input name="deposit_amount" data-group-number inputmode="numeric"></label>
       <label data-rent-only-field>اجاره ماهانه (تومان؛ فقط رهن و اجاره)<input name="monthly_rent" data-group-number inputmode="numeric"></label>
@@ -409,18 +411,18 @@
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="bank-accounts.js"></script>
-<script src="app.js?v=20261224-3"></script>
+<script src="app.js?v=20261225-4"></script>
 <script>
 if ('serviceWorker' in navigator) {
   let refreshed = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (refreshed) return; refreshed = true;
-    if (!sessionStorage.getItem('khaneh-sefid-sw-refresh-20261224-3')) {
-      sessionStorage.setItem('khaneh-sefid-sw-refresh-20261224-3','1'); location.reload();
+    if (!sessionStorage.getItem('khaneh-sefid-sw-refresh-20261225-4')) {
+      sessionStorage.setItem('khaneh-sefid-sw-refresh-20261225-4','1'); location.reload();
     }
   });
   window.addEventListener('load', async () => {
-    try { const reg = await navigator.serviceWorker.register('./sw.js?v=20261224-3', {updateViaCache:'none'}); await reg.update(); } catch (e) { console.warn('Service worker update failed', e); }
+    try { const reg = await navigator.serviceWorker.register('./sw.js?v=20261225-4', {updateViaCache:'none'}); await reg.update(); } catch (e) { console.warn('Service worker update failed', e); }
   });
 }
 </script>
