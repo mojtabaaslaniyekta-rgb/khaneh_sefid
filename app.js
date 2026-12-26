@@ -247,6 +247,7 @@ async function enter(authUser) {
   tab("dash");
   await loadNotifications();
   rentDueAlert();
+  loadBoard();
   if (!pollTimer) {
     pollTimer = setInterval(loadNotifications, 10000);
     sb.channel('my-notifications').on('postgres_changes',{event:'*',schema:'public',table:'notifications',filter:'user_id=eq.'+user.id},()=>loadNotifications()).subscribe();
@@ -1528,7 +1529,7 @@ $('#managerArchiveList')?.addEventListener('click',async e=>{
  const all=e.target.closest('[data-publish-all]');
  if(all){if(confirm('این فایل با شماره مالک برای همه مشاوران نمایش داده شود؟'))await publishArchive(all.dataset.publishAll,null);return;}
  const one=e.target.closest('[data-publish-one]');if(!one)return;
- const {data,error}=await sb.from('profiles').select('id,full_name').eq('role','consultant').eq('is_active',true).order('full_name');
+ const {data,error}=await sb.from('profiles').select('id,full_name').in('role',['agent','consultant']).eq('is_active',true).order('full_name');
  if(error)return bad(faErr(error));
  const modal=document.createElement('div');modal.className='modal';
  modal.innerHTML='<div class="modal-card"><h3>انتقال به مشاور</h3><select>'+data.map(p=>`<option value="${esc(p.id)}">${esc(p.full_name)}</option>`).join('')+'</select><div class="row-actions"><button type="button" class="primary" data-ok>انتقال</button><button type="button" class="secondary" data-no>انصراف</button></div></div>';
@@ -1619,8 +1620,8 @@ async function rentDueAlert(){
  const due=rows.filter(x=>{if(Number(x.folder_no)!==9)return false;const d=x.data||{};const when=d.reminder_date?new Date(d.reminder_date+'T00:00:00'):addMonthsShared(d.contract_date||d.archive_date,11);return when&&when.getTime()<=limit;});
  if(!due.length)return;
  rentDueRowsCache=new Map(due.map(x=>[String(x.id),x]));
- const html='<b>⚠️ '+due.length.toLocaleString('fa-IR')+' قرارداد اجاره نزدیک یا گذشته از موعد تمدید است</b>'+due.slice(0,20).map(x=>`<div class="rent-due-alert-row"><span>${esc(x.title||x.data?.tenant||'قرارداد اجاره')}<br><small>${x.data?.reminder_date?'تاریخ یادآوری: '+isoToJalali(x.data.reminder_date):x.data?.contract_date?'تاریخ قرارداد: '+isoToJalali(x.data.contract_date):'تاریخ بایگانی: '+isoToJalali(x.data?.archive_date)}</small></span><button type="button" class="secondary" data-rent-alert-edit="${esc(x.id)}">بررسی و اصلاح قرارداد</button></div>`).join('');
- const host=$('#users');if(host){const el=document.createElement('div');el.className='rent-due-banner';el.innerHTML=html;host.prepend(el);}
+ const n=due.length.toLocaleString('fa-IR');
+ document.querySelectorAll('[data-tab="users"],[data-folder-no="9"]').forEach(btn=>{const el=document.createElement('span');el.className='rent-due-banner';el.textContent=n;btn.appendChild(el);});
 }
 function openRentDueArchiveEdit(id){
  if(!admin())return bad('فقط مدیر اصلی می‌تواند قرارداد را اصلاح کند.');
@@ -1642,3 +1643,18 @@ document.addEventListener('click',async e=>{
  if(error)return bad(faErr(error));
  ok('پاداش حذف شد.');await loadAttendanceBoard();
 });
+
+// تابلوی اعلانات عمومی
+async function loadBoard(){
+ let box=$('#noticeBoard');
+ if(!box){box=document.createElement('div');box.id='noticeBoard';box.className='card';$('#dash').prepend(box);}
+ const {data,error}=await sb.from('announcements').select('id,body,created_at').order('created_at',{ascending:false}).limit(10);
+ if(error){box.remove();return;}
+ box.innerHTML='<h3>📌 تابلوی اعلانات</h3>'+(admin()?'<textarea id="noticeText" rows="3" maxlength="1000" placeholder="پیام برای همه مشاوران"></textarea><button type="button" class="primary" data-notice-send>ارسال</button>':'')+(data.length?data.map(x=>`<div class="notice-item"><p>${esc(x.body)}</p><small>${new Date(x.created_at).toLocaleDateString('fa-IR')}</small>${admin()?`<button type="button" class="danger" data-notice-del="${esc(x.id)}">حذف</button>`:''}</div>`).join(''):'<p class="muted">پیامی ثبت نشده است.</p>');
+}
+document.addEventListener('click',async e=>{
+ const send=e.target.closest('[data-notice-send]'),del=e.target.closest('[data-notice-del]');
+ if(send){const body=$('#noticeText').value.trim();if(!body)return;send.disabled=true;const {error}=await sb.from('announcements').insert({body});if(error){send.disabled=false;return bad(faErr(error));}ok('پیام ارسال شد.');await loadBoard();}
+ else if(del&&confirm('این پیام حذف شود؟')){const {error}=await sb.from('announcements').delete().eq('id',del.dataset.noticeDel);if(error)return bad(faErr(error));await loadBoard();}
+});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&user&&!$('#noticeText')?.value)loadBoard();});
