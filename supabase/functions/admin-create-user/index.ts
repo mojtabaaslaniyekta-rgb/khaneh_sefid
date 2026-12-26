@@ -25,28 +25,30 @@ Deno.serve(async (req) => {
     if (authError || !user) return json({ error: "نشست ورود معتبر نیست؛ دوباره وارد شوید." }, 401);
 
     const adminClient = createClient(url, service);
-    const { data: actor, error: actorError } = await adminClient
-      .from("profiles").select("role,is_active").eq("id", user.id).single();
-    if (actorError || !actor || actor.role !== "admin" || !actor.is_active)
-      return json({ error: "فقط مدیر اصلی فعال مجاز به این عملیات است." }, 403);
-
     const body = await req.json().catch(() => ({}));
     const action = String(body.action || "create");
+    const { data: actor, error: actorError } = await adminClient
+      .from("profiles").select("role,is_active").eq("id", user.id).single();
+    const selfPasswordCompletion = action === "complete_password_change";
+    if (actorError || !actor || !actor.is_active || (!selfPasswordCompletion && actor.role !== "admin"))
+      return json({ error: selfPasswordCompletion ? "نشست کاربر معتبر نیست." : "فقط مدیر اصلی فعال مجاز به این عملیات است." }, 403);
 
     if (action === "create") {
       const full_name = String(body.full_name || "").trim();
-      const email = String(body.email || "").trim().toLowerCase();
+      const username = String(body.username || "").trim().toLowerCase();
       const password = String(body.password || "");
-      if (!full_name || !email || password.length < 8)
-        return json({ error: "نام، ایمیل و رمز حداقل ۸ کاراکتری لازم است." }, 400);
-
+      if (!full_name || !/^[a-z0-9._-]{3,32}$/.test(username) || password.length < 8)
+        return json({ error: "نام، نام کاربری معتبر (۳ تا ۳۲ نویسه انگلیسی) و رمز حداقل ۸ کاراکتری لازم است." }, 400);
+      const { data: existing } = await adminClient.from("profiles").select("id").ilike("username", username).maybeSingle();
+      if (existing) return json({ error: "این نام کاربری قبلاً استفاده شده است." }, 409);
+      const email = `${username}@login.khanehsefid.invalid`;
       const { data, error } = await adminClient.auth.admin.createUser({
-        email, password, email_confirm: true, user_metadata: { full_name },
+        email, password, email_confirm: true, user_metadata: { full_name, username },
       });
       if (error) return json({ error: error.message }, 400);
 
       const { error: saveError } = await adminClient.from("profiles").upsert({
-        id: data.user.id, full_name, role: "agent", is_active: false,
+        id: data.user.id, full_name, username, role: "agent", is_active: false, must_change_password: true,
       }, { onConflict: "id" });
       if (saveError) {
         await adminClient.auth.admin.deleteUser(data.user.id);
@@ -55,12 +57,28 @@ Deno.serve(async (req) => {
       return json({ success: true, user_id: data.user.id, message: "حساب مشاور ساخته شد؛ پس از فعال‌سازی مدیر می‌تواند وارد شود." });
     }
 
+    if (action === "complete_password_change") {
+      const { error } = await adminClient.from("profiles").update({ must_change_password: false }).eq("id", user.id);
+      if (error) return json({ error: error.message }, 400);
+      return json({ success: true });
+    }
+
     const targetId = String(body.user_id || "").trim();
     if (!targetId || targetId === user.id) return json({ error: "شناسه کاربر معتبر نیست یا عملیات روی حساب خودتان مجاز نیست." }, 400);
     const { data: target, error: targetError } = await adminClient
       .from("profiles").select("id,role,is_active").eq("id", targetId).single();
     if (targetError || !target) return json({ error: "کاربر موردنظر پیدا نشد." }, 404);
     if (target.role === "admin") return json({ error: "تغییر یا حذف حساب مدیر اصلی مجاز نیست." }, 403);
+
+    if (action === "reset_password") {
+      const password = String(body.password || "");
+      if (password.length < 8) return json({ error: "رمز موقت باید حداقل ۸ کاراکتر باشد." }, 400);
+      const { error } = await adminClient.auth.admin.updateUserById(targetId, { password });
+      if (error) return json({ error: error.message }, 400);
+      const { error: flagError } = await adminClient.from("profiles").update({ must_change_password: true }).eq("id", targetId);
+      if (flagError) return json({ error: "رمز تغییر کرد اما ثبت الزام تغییر رمز ناموفق بود: " + flagError.message }, 500);
+      return json({ success: true, message: "رمز موقت بازنشانی شد." });
+    }
 
     if (action === "activate" || action === "deactivate") {
       const is_active = action === "activate";
