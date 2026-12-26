@@ -797,3 +797,9 @@ body.manager-calculator-open{overflow:hidden}
 .card-files,.category-folder:nth-child(4n+2){--z:#2c5c96!important}
 .card-coop,.category-folder:nth-child(4n+3){--z:#9a6a24!important}
 .card-rank,.category-folder:nth-child(4n){--z:#8c3b3b!important}
+
+.rent-due-banner{display:inline-flex!important;align-items:center;justify-content:center;margin:0 4px!important;min-width:22px;height:22px;padding:0 5px!important;border:0!important;border-radius:11px!important;background:#d62828!important;color:#fff!important;font-size:12px!important;line-height:1}
+#noticeBoard{margin-bottom:12px;border:2px solid #c9962e}
+#noticeBoard textarea{width:100%;box-sizing:border-box;margin-bottom:8px}
+.notice-item{border-top:1px solid #8884;padding:8px 0}
+.notice-item p{margin:0 0 4px;white-space:pre-wrap}
