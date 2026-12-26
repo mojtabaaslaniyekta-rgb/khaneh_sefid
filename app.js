@@ -248,6 +248,8 @@ async function enter(authUser) {
   await loadNotifications();
   rentDueAlert();
   loadBoard();
+  syncCoopFields();
+  adminTools();
   if (!pollTimer) {
     pollTimer = setInterval(loadNotifications, 10000);
     sb.channel('my-notifications').on('postgres_changes',{event:'*',schema:'public',table:'notifications',filter:'user_id=eq.'+user.id},()=>loadNotifications()).subscribe();
@@ -675,7 +677,7 @@ $("#requestForm").onsubmit = async e => {
   const { error } = await sb.from("cooperation_requests").insert({
     requester_id: user.id, customer_ref: v(form, "customer_ref"),
     deal_group: v(form, "deal_group"), area: v(form, "area"),
-    area_m2: parseLocalNumber(v(form, "area_m2"))||null, budget: v(form, "budget"), details: v(form, "details")
+    area_m2: parseLocalNumber(v(form, "area_m2"))||null, budget: v(form, "deal_group")==="رهن و اجاره" ? "رهن: "+(formatSlashNumber(v(form,"coop_deposit"))||"۰")+" · اجاره: "+(formatSlashNumber(v(form,"coop_rent"))||"۰") : v(form, "budget"), details: v(form, "details")
   });
   if (error) return bad(faErr(error));
   form.reset();
@@ -709,7 +711,7 @@ function renderRequests() {
         <b>${esc(r.deal_group || "")} · ${esc(r.area)}</b>
         <span class="badge">${resp.length} پاسخ</span>
         <div class="muted" style="margin-top:6px">نام مشتری: ${esc(r.customer_ref || "—")}</div>
-        <div class="muted">${esc(r.area_m2 || "—")} متر · ${esc(r.budget)}${r.details ? " · " + esc(r.details) : ""}</div>
+        <div class="muted">${esc(r.area_m2 || "—")} متر · ${esc(formatNumericDisplay(r.budget))}${r.details ? " · " + esc(r.details) : ""}</div>
         <small class="muted">درخواست‌کننده: ${esc(displayName(r.requester?.full_name) || "—")} ${r.requester?.phone?"· "+tel(r.requester.phone):""} · ${formatTimestampJalali(r.created_at)}</small>
         <div class="row-actions">
           ${resp.length ? `<button data-show-resp="${r.id}">مشاهده پاسخ‌ها (${resp.length})</button>` : ""}
@@ -1228,6 +1230,7 @@ document.addEventListener('pointerdown',()=>{try{audioCtx=audioCtx||new (window.
 function beep(){if(!audioCtx)return;[0,0.25].forEach(t=>{const o=audioCtx.createOscillator(),g=audioCtx.createGain(),at=audioCtx.currentTime+t;o.frequency.value=880;g.gain.value=0.25;o.connect(g);g.connect(audioCtx.destination);o.start(at);o.stop(at+0.18);});}
 
 async function loadNotifications() {
+  loadMyTurn();
   if (!user) return;
   const { data, error } = await sb.from("notifications")
     .select("*").eq("user_id", user.id).order("created_at", { ascending: false }).limit(20);
@@ -1658,3 +1661,54 @@ document.addEventListener('click',async e=>{
  else if(del&&confirm('این پیام حذف شود؟')){const {error}=await sb.from('announcements').delete().eq('id',del.dataset.noticeDel);if(error)return bad(faErr(error));await loadBoard();}
 });
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&user&&!$('#noticeText')?.value)loadBoard();});
+
+// فیلدهای رهن و اجاره در درخواست همکاری
+function syncCoopFields(){
+ const f=$('#requestForm');if(!f)return;const rent=f.elements.deal_group.value==='رهن و اجاره';
+ f.querySelectorAll('[data-coop]').forEach(l=>l.classList.toggle('hidden',(l.dataset.coop==='rent')!==rent));
+ f.elements.budget.required=!rent;
+}
+$('#requestForm')?.addEventListener('change',syncCoopFields);
+$('#requestForm')?.addEventListener('reset',()=>setTimeout(syncCoopFields));
+// اعلام نوبت روی داشبورد مشاور
+async function loadMyTurn(){
+ if(!user)return;
+ const day=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Tehran'}).format(new Date());
+ const {data}=await sb.from('consultant_queue').select('queue_no').eq('consultant_id',user.id).eq('queue_date',day).eq('status','called').limit(1);
+ $('#myTurn')?.remove();
+ if(!data?.length)return;
+ const el=document.createElement('div');el.id='myTurn';el.className='card';el.innerHTML='<b>🔔 نوبت پذیرش مشتری با شماست</b>';$('#dash').prepend(el);
+}
+// ابزارهای مدیر: پشتیبان دستی و جانشین
+const MAIN_ADMIN='fd9b4580-05cf-4a81-b70c-caebd1cb19cc';
+async function adminTools(){
+ $('#adminTools')?.remove();
+ if(!admin())return;
+ const box=document.createElement('div');box.id='adminTools';box.className='card';
+ box.innerHTML='<h3>💾 پشتیبان‌گیری</h3><button type="button" class="primary" data-backup>دریافت فایل پشتیبان</button>';
+ if(user.id===MAIN_ADMIN){
+  const {data}=await sb.from('profiles').select('id,full_name,role,deputy_prev_role').eq('is_active',true).neq('id',MAIN_ADMIN).order('full_name');
+  if(data)box.innerHTML+='<h3>👤 جانشین مدیر</h3>'+data.map(p=>`<div class="notice-item">${esc(p.full_name)} <button type="button" class="${p.deputy_prev_role?'danger':'secondary'}" data-deputy="${esc(p.id)}" data-on="${p.deputy_prev_role?'':'1'}">${p.deputy_prev_role?'لغو جانشینی':'تعیین جانشین'}</button></div>`).join('');
+ }
+ $('#users').appendChild(box);
+}
+async function downloadBackup(){
+ const out={created_at:new Date().toISOString()},failed=[];
+ for(const t of ['profiles','clients','activity_events','properties','manager_properties','manager_archive_items','rental_contracts','consultant_deposits','consultant_monthly_income','cooperation_requests','cooperation_responses','attendance_records','consultant_queue','attendance_bonuses','attendance_bonus_payments','office_bank_accounts','announcements']){
+  const rows=[];
+  for(let from=0;;from+=1000){const {data,error}=await sb.from(t).select('*').range(from,from+999);if(error){failed.push(t);break;}rows.push(...data);if(data.length<1000)break;}
+  out[t]=rows;
+ }
+ if(failed.length)return bad('پشتیبان کامل نشد: '+failed.join('، '));
+ const url=URL.createObjectURL(new Blob([JSON.stringify(out)],{type:'application/json'}));
+ const link=document.createElement('a');link.href=url;link.download='khaneh-sefid-backup.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),5000);
+ ok('فایل پشتیبان آماده شد.');
+}
+document.addEventListener('click',async e=>{
+ if(e.target.closest('[data-backup]'))return downloadBackup();
+ const d=e.target.closest('[data-deputy]');if(!d)return;
+ if(d.dataset.on&&!confirm('این کاربر دسترسی مدیر، از جمله حذف اطلاعات، پیدا می‌کند. ادامه می‌دهید؟'))return;
+ const {error}=await sb.rpc('set_deputy',{p_user:d.dataset.deputy,p_on:!!d.dataset.on});
+ if(error)return bad(faErr(error));
+ ok('ثبت شد.');await adminTools();
+});
