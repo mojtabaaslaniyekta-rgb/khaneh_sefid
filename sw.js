@@ -1,5 +1,5 @@
-const CACHE_NAME = "khaneh-sefid-20261225-zonkan-v9";
-const CORE = ["./", "./index.html", "./style.css?v=20261225-18", "./app.js?v=20261225-18", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./logo-khaneh-sefid.png", "./bank-accounts.js"];
+const CACHE_NAME = "khaneh-sefid-20261226-username-v1";
+const CORE = ["./", "./index.html", "./style.css?v=20261226-username-1", "./app.js?v=20261226-username-1", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./logo-khaneh-sefid.png", "./bank-accounts.js"];
 const NETWORK_FIRST = new Set(["/", "/index.html", "/app.js", "/style.css", "/sw.js"]);
 self.addEventListener("install", event => { self.skipWaiting(); event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(CORE))); });
 self.addEventListener("activate", event => { event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(key => key !== CACHE_NAME).map(key => caches.delete(key)))).then(() => self.clients.claim())); });
