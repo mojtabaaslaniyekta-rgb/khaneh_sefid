@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#0f2e26">
 <title>املاک خانه سفید</title>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css?v=20261225-18">
+<link rel="stylesheet" href="style.css?v=20261226-username-1">
 </head>
 <body>
 
@@ -21,33 +21,15 @@
         <p class="muted">ورود مدیر و مشاوران</p>
       </div>
       <form id="loginForm">
-        <label>ایمیل<input id="email" type="email" autocomplete="email" required></label>
+        <label>نام کاربری<input id="username" type="text" autocomplete="username" autocapitalize="none" required></label>
         <label>رمز عبور<input id="password" type="password" autocomplete="current-password" required></label>
         <button class="primary">ورود به سامانه</button>
       </form>
       <p id="error" class="error-text"></p>
-      <p class="muted" style="text-align:center">
-        حساب ندارید؟ <a href="#" id="showSignup" class="link">ثبت‌نام مشاور جدید</a>
-      </p>
+      <p class="muted" style="text-align:center">حساب کاربری فقط توسط مدیر اصلی ساخته می‌شود.</p>
     </div>
 
-    <div id="signupBox" class="hidden">
-      <div class="brand">
-        <div class="brand-mark"><img src="logo-khaneh-sefid.png" alt="لوگوی املاک خانه سفید"></div>
-        <h1>ثبت‌نام مشاور</h1>
-        <p class="muted">پس از ثبت‌نام، مدیر حساب شما را فعال می‌کند</p>
-      </div>
-      <form id="signupForm">
-        <label>نام و نام خانوادگی<input id="suName" required></label>
-        <label>ایمیل<input id="suEmail" type="email" autocomplete="email" required></label>
-        <label>رمز عبور (حداقل ۶ کاراکتر)<input id="suPass" type="password" minlength="6" required></label>
-        <button class="primary">ارسال درخواست عضویت</button>
-      </form>
-      <p id="signupError" class="error-text"></p>
-      <p class="muted" style="text-align:center">
-        <a href="#" id="showLogin" class="link">بازگشت به ورود</a>
-      </p>
-    </div>
+
 
   </div>
 </div>
@@ -124,7 +106,7 @@
       </div>
       <h3 class="section-caption">خلاصه فعالیت هفتگی</h3>
       <div id="stats" class="cards"></div>
-      <section class="profile-phone-card"><h3>اطلاعات تماس من</h3><form id="myPhoneForm" class="form"><label>شماره موبایل من<input id="myPhone" name="phone" type="tel" inputmode="tel" placeholder="۰۹۱۲..." maxlength="20"></label><button class="primary" type="submit">ذخیره شماره تماس</button></form></section>
+      <section class="profile-phone-card"><h3>اطلاعات تماس من</h3><form id="myPhoneForm" class="form"><label>شماره موبایل من<input id="myPhone" name="phone" type="tel" inputmode="tel" placeholder="۰۹۱۲..." maxlength="20"></label><button class="primary" type="submit">ذخیره شماره تماس</button></form><h3>تغییر رمز عبور</h3><form id="changePasswordForm" class="form"><label>رمز جدید (حداقل ۸ کاراکتر)<input name="new_password" type="password" minlength="8" autocomplete="new-password" required></label><label>تکرار رمز جدید<input name="confirm_password" type="password" minlength="8" autocomplete="new-password" required></label><button class="primary" type="submit">تغییر رمز عبور</button></form></section>
 
       <p class="muted">رویدادهای ۷ روز گذشته — اطلاعات هر کاربر بر اساس سطح دسترسی.</p>
     </section>
@@ -305,13 +287,10 @@
       <div id="adminView-clients" class="admin-view hidden"><h3>بررسی مشتریان ثبت‌شده</h3><label class="admin-search">جستجوی مشتری<input id="adminClientSearch" type="search" placeholder="نام، شماره تماس یا درخواست"></label><div id="adminClientList" class="list"></div></div>
       <div id="adminView-attendance" class="admin-view hidden">
         <h3>گزارش حضور و غیاب و نوبت پذیرش</h3>
-        <p class="muted">مدیر اصلی فقط گزارش‌ها و سوابق را مشاهده می‌کند؛ ثبت تردد و مدیریت صف بر عهده مدیر داخلی است.</p>
+        <p class="muted">مدیر اصلی گزارش‌ها را مشاهده می‌کند و در صورت نیاز ثبت ورود، خروج یا تحویل مشتری را نیز انجام می‌دهد.</p>
         <div class="attendance-summary" id="attendanceSummary"></div>
         <div id="attendanceBoard" class="list"><p class="muted">برای دریافت اطلاعات، دکمه به‌روزرسانی را بزنید.</p></div>
-        <button type="button" class="secondary" id="attendanceRefresh">به‌روزرسانی گزارش امروز</button>
-        <h3>گزارش عملکرد حضور و غیاب در بازه دلخواه</h3>
-        <div class="form filter-form"><label>از تاریخ<input type="text" id="attendanceRangeStart" data-jalali-date readonly></label><label>تا تاریخ<input type="text" id="attendanceRangeEnd" data-jalali-date readonly></label><button type="button" class="primary" id="runAttendanceRangeReport">نمایش گزارش بازه</button></div>
-        <div id="attendanceRangeReport" class="list"></div><h3>سابقه نوبت‌های پذیرش</h3><div id="attendanceQueueHistory" class="list"></div><h3>دفتر ثبت پرداخت پاداش‌ها</h3><div id="attendanceBonusHistory" class="list"></div>
+        <button type="button" class="secondary" id="attendanceRefresh">به‌روزرسانی صف و حضور</button>
       </div>
       <div id="adminView-cooperation" class="admin-view hidden"><h3>پیگیری درخواست‌های همکاری</h3><label class="admin-search">جستجوی درخواست<input id="adminCooperationSearch" type="search" placeholder="نام مشتری، محله یا وضعیت"></label><div id="adminCooperationList" class="list"></div></div>
       <div id="adminView-performance" class="admin-view hidden">
@@ -333,30 +312,17 @@
         <h3>مبالغ واریزی تأییدشده · ماه و سال</h3><div id="adminHonorReport" class="list"></div>
       </div>
       <div id="adminView-users" class="admin-view hidden">
-        <h3>افزودن مشاور جدید</h3><form id="adminCreateUserForm" class="form"><label>نام و نام خانوادگی<input name="full_name" required></label><label>ایمیل ورود<input name="email" type="email" required></label><label>رمز اولیه (حداقل ۸ کاراکتر)<input name="password" type="password" minlength="8" required></label><button class="primary span2">ایجاد حساب مشاور</button><p class="muted span2">ایجاد حساب از مسیر امن سرور انجام می‌شود؛ تابع admin-create-user باید در Supabase مستقر شود.</p></form>
+        <h3>افزودن کاربر جدید</h3><form id="adminCreateUserForm" class="form"><label>نام و نام خانوادگی<input name="full_name" required></label><label>نام کاربری<input name="username" required minlength="3" maxlength="32" pattern="[A-Za-z0-9._-]+" autocomplete="off"></label><label>رمز اولیه (حداقل ۸ کاراکتر)<input name="password" type="password" minlength="8" required autocomplete="new-password"></label><button class="primary span2">ایجاد حساب کاربری</button><p class="muted span2">نام کاربری و رمز اولیه را مدیر اصلی در اختیار کاربر قرار می‌دهد. کاربر پس از اولین ورود باید رمز خود را تغییر دهد.</p></form>
         <h3>کاربران</h3><div class="form filter-form"><label style="margin:0">جستجو<input id="userSearch"></label><label style="margin:0">نقش<select id="roleFilter"><option value="">همه</option><option value="admin">مدیر</option><option value="agent">مشاور</option><option value="internal_manager">مدیر داخلی</option></select></label><label style="margin:0">وضعیت<select id="userStatusFilter"><option value="active">فقط فعال‌ها</option><option value="inactive">فقط غیرفعال‌ها</option><option value="all">همه وضعیت‌ها</option></select></label><button id="refreshUsers" type="button" class="ghost-btn-dark">به‌روزرسانی</button></div><div id="userList" class="list"></div>
       </div>
     </section>
 
     <section id="internalManager" class="hidden">
-      <h2>پنل عملیاتی مدیر داخلی</h2>
-      <p class="muted">ثبت تردد، مدیریت صف پذیرش و ثبت فایل‌های دفتر از این بخش انجام می‌شود. گزارش‌های مدیریتی و پاداش در اختیار مدیر اصلی است.</p>
-      <div class="manager-operations-grid">
-        <button type="button" class="primary" id="internalRegisterFile">ثبت فایل جدید</button>
-        <button type="button" class="secondary" id="internalOpenFiles">مدیریت و ارجاع فایل‌های دفتر</button>
-        <button type="button" class="secondary" id="internalOpenClients">ثبت و مشاهده مشتریان</button>
-        <button type="button" class="secondary" id="internalOpenCooperation">پیگیری درخواست‌های همکاری</button>
-        <button type="button" class="secondary" id="internalAttendanceRefresh">به‌روزرسانی حضور و صف</button>
-      </div>
-      <div id="internalFileWorkspace" class="internal-workspace hidden"></div>
-      <div id="internalManagerViews" class="internal-workspace">
-        <div id="internalManagerWorkspaceHint" class="muted">برای مدیریت فایل‌ها یا پیگیری همکاری، گزینه مربوط را انتخاب کنید.</div>
-      </div>
-      <div id="internalAttendanceWorkspace">
-        <h3>وضعیت امروز و صف پذیرش</h3>
-        <div class="attendance-summary" id="internalAttendanceSummary"></div>
-        <div id="internalAttendanceBoard" class="attendance-board-grid"><p class="muted">برای دریافت اطلاعات، دکمه به‌روزرسانی را بزنید.</p></div>
-      </div>
+      <h2>پنل اختصاصی مدیر داخلی</h2>
+      <p class="muted">در این پنل فقط عملیات حضور و غیاب و صف پذیرش در دسترس است. دسترسی به بخش‌های مدیریتی اصلی وجود ندارد.</p>
+      <div class="attendance-summary" id="internalAttendanceSummary"></div>
+      <div id="internalAttendanceBoard" class="attendance-board-grid"><p class="muted">برای دریافت اطلاعات، دکمه به‌روزرسانی را بزنید.</p></div>
+      <button type="button" class="secondary" id="internalAttendanceRefresh">به‌روزرسانی صف و حضور</button>
     </section>
 
   </main>
@@ -440,22 +406,23 @@
 <div id="userEditModal" class="modal hidden"><div class="modal-card"><h3>ویرایش اطلاعات کاربر</h3><form id="userEditForm" class="form"><input type="hidden" name="id"><label>نام و نام خانوادگی (فارسی)<input name="full_name" required maxlength="100" autocomplete="name"></label><label>شماره تماس<input name="phone" type="tel"></label><div class="modal-actions span2"><button class="primary">ذخیره تغییرات</button><button type="button" id="userEditCancel" class="ghost-btn-dark">انصراف</button></div></form></div></div>
 <div id="depositEditModal" class="modal hidden"><div class="modal-card"><h3>ویرایش واریزی ارزیابی</h3><form id="depositEditForm" class="form"><input type="hidden" name="id"><label>مشاور<select name="consultant_id" id="depositEditConsultant"></select></label><label>مبلغ واریزی (تومان)<input name="amount"  data-group-number inputmode="numeric" required></label><label>تاریخ واریزی<input name="deposit_date" type="text" data-jalali-date readonly placeholder="۱۴۰۵/۰۹/۲۹" inputmode="numeric" required></label><label>شرح / شماره رسید<input name="memo"></label><div class="modal-actions span2"><button class="primary">ذخیره تغییرات</button><button type="button" id="depositEditCancel" class="ghost-btn-dark">انصراف</button></div></form></div></div>
 
+<div id="forcePasswordModal" class="modal hidden"><div class="modal-card"><h3>تغییر رمز اولیه</h3><p>برای ادامه استفاده از سامانه، رمز اولیه را تغییر دهید.</p><form id="forcePasswordForm" class="form"><label>رمز جدید (حداقل ۸ کاراکتر)<input name="new_password" type="password" minlength="8" autocomplete="new-password" required></label><label>تکرار رمز جدید<input name="confirm_password" type="password" minlength="8" autocomplete="new-password" required></label><button class="primary span2">ثبت رمز جدید و ادامه</button></form></div></div>
 <div id="toastWrap" class="toast-wrap"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="bank-accounts.js"></script>
-<script src="app.js?v=20261225-18"></script>
+<script src="app.js?v=20261226-username-1"></script>
 <script>
 if ('serviceWorker' in navigator) {
   let refreshed = false;
   navigator.serviceWorker.addEventListener('controllerchange', () => {
     if (refreshed) return; refreshed = true;
-    if (!sessionStorage.getItem('khaneh-sefid-sw-refresh-20261225-18')) {
-      sessionStorage.setItem('khaneh-sefid-sw-refresh-20261225-18','1'); location.reload();
+    if (!sessionStorage.getItem('khaneh-sefid-sw-refresh-20261226-username-1')) {
+      sessionStorage.setItem('khaneh-sefid-sw-refresh-20261226-username-1','1'); location.reload();
     }
   });
   window.addEventListener('load', async () => {
-    try { const reg = await navigator.serviceWorker.register('./sw.js?v=20261225-18', {updateViaCache:'none'}); await reg.update(); } catch (e) { console.warn('Service worker update failed', e); }
+    try { const reg = await navigator.serviceWorker.register('./sw.js?v=20261226-username-1', {updateViaCache:'none'}); await reg.update(); } catch (e) { console.warn('Service worker update failed', e); }
   });
 }
 </script>
