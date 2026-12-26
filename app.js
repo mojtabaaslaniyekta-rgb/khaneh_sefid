@@ -924,7 +924,7 @@ function adminView(name) {
   if (name === 'rentals' && !isSoleymani()) return toast('بایگانی اجاره فقط در اختیار سلیمانی است.');
   document.querySelectorAll('.admin-view').forEach(x => x.classList.add('hidden'));
   document.querySelectorAll('[data-admin-view]').forEach(x => x.classList.toggle('active', x.dataset.adminView === name));
-  const panel = $('#adminView-' + name); if (panel) panel.classList.remove('hidden');
+  const panel = $('#adminView-' + name); if (panel) { panel.classList.remove('hidden'); setTimeout(()=>panel.scrollIntoView({behavior:'smooth',block:'start'}),50); }
   if (name === 'properties') loadAdminProperties();
   if (name === 'clients') loadAdminClients();
   if (name === 'attendance') loadAttendanceBoard();
@@ -1588,8 +1588,8 @@ async function handleAttendanceBoardClick(e){
 }
 $('#attendanceBoard')?.addEventListener('click',handleAttendanceBoardClick);
 $('#internalAttendanceBoard')?.addEventListener('click',handleAttendanceBoardClick);
-$('#attendanceRefresh')?.addEventListener('click',loadAttendanceBoard);
-$('#internalAttendanceRefresh')?.addEventListener('click',loadAttendanceBoard);
+$('#attendanceRefresh')?.addEventListener('click',async()=>{await loadAttendanceBoard();toast('فهرست تردد به‌روز شد.');});
+$('#internalAttendanceRefresh')?.addEventListener('click',async()=>{await loadAttendanceBoard();toast('فهرست تردد به‌روز شد.');});
 $('#runAttendanceRangeReport')?.addEventListener('click',loadAttendanceRangeReport);
 $('#internalRegisterFile')?.addEventListener('click',async()=>{if(!internalManager())return toast('ثبت فایل از پنل عملیاتی مدیر داخلی انجام می‌شود.');$('#internalFileWorkspace')?.classList.remove('hidden');document.querySelectorAll('#internalManager .admin-view').forEach(x=>x.classList.add('hidden'));await files();setTimeout(()=>{const f=$('#fileForm');f?.scrollIntoView({behavior:'smooth',block:'start'});f?.querySelector('input:not([type=hidden])')?.focus();},100);});
 $('#internalOpenFiles')?.addEventListener('click',()=>{if(!internalManager())return toast('این عملیات فقط برای مدیر داخلی است.');$('#internalFileWorkspace')?.classList.add('hidden');adminView('properties');});
@@ -1619,7 +1619,7 @@ async function rentDueAlert(){
  const due=rows.filter(x=>{if(Number(x.folder_no)!==9)return false;const d=x.data||{};const when=d.reminder_date?new Date(d.reminder_date+'T00:00:00'):addMonthsShared(d.contract_date||d.archive_date,11);return when&&when.getTime()<=limit;});
  if(!due.length)return;
  rentDueRowsCache=new Map(due.map(x=>[String(x.id),x]));
- const html='<b>⚠️ '+due.length.toLocaleString('fa-IR')+' قرارداد اجاره نزدیک یا گذشته از موعد تمدید است</b>'+due.slice(0,20).map(x=>`<div class="rent-due-alert-row"><span>${esc(x.title||x.data?.tenant||'قرارداد اجاره')}</span><button type="button" class="secondary" data-rent-alert-edit="${esc(x.id)}">بررسی و اصلاح قرارداد</button></div>`).join('');
+ const html='<b>⚠️ '+due.length.toLocaleString('fa-IR')+' قرارداد اجاره نزدیک یا گذشته از موعد تمدید است</b>'+due.slice(0,20).map(x=>`<div class="rent-due-alert-row"><span>${esc(x.title||x.data?.tenant||'قرارداد اجاره')}<br><small>${x.data?.reminder_date?'تاریخ یادآوری: '+isoToJalali(x.data.reminder_date):x.data?.contract_date?'تاریخ قرارداد: '+isoToJalali(x.data.contract_date):'تاریخ بایگانی: '+isoToJalali(x.data?.archive_date)}</small></span><button type="button" class="secondary" data-rent-alert-edit="${esc(x.id)}">بررسی و اصلاح قرارداد</button></div>`).join('');
  const host=$('#users');if(host){const el=document.createElement('div');el.className='rent-due-banner';el.innerHTML=html;host.prepend(el);}
 }
 function openRentDueArchiveEdit(id){
